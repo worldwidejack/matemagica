@@ -7,6 +7,19 @@
 
 ## Stato
 
+**Versione per papà (29/10/2026):** app di main verificata a 375×812, il paese giro 4 per papà su jack-tools (`matemagica-paese/`), messaggio con 3 domande aperte. Si aspettano le sue risposte.
+
+**Mondo 1959 (23/10/2026):** l'ispirazione d'origine è «Paperino nel mondo della Matemagica» (Disney 1959, ancora
+protetto). **Regola del 1959: lo spirito sì, la cosa no** — si prende il meccanismo (il paesaggio è fatto della
+matematica che insegna, cifre comprese: Jack 27/10, «più fedele al film, assolutamente»; prima era «forme e mai
+cifre»), mai personaggi, creature, inquadrature o gag; mai nomi di film/studi nei
+prompt, mai fotogrammi del film ai generatori (film e board solo in `_handoff/mathmagic-1959/`). Libretto, art style,
+mappa dei regni, cast, viaggio e domande a papà sul branch `claude/mondo-1959` (`docs/grafica/stile-1959/`,
+`docs/grafica/mondo/`, `docs/papa/03-il-viaggio.md`). Prova di stile A/B/C/D (Lanterna d8sa32) e mappa dei regni (Lanterna wb532r).
+
+Storia delle versioni del gatto (1★ v8–v15, 2★/3★ v3d, prova Firefly, demo): `_STATO_archivio.md`; metodo in `_handoff/piatto/LEGGIMI.md`.
+
+
 **Ripartiti da zero il 7 ottobre 2026**, dopo l'intervista a Jack e papà. Il lavoro
 precedente (M0/M1, gioco dei segni) è stato accantonato: resta solo nella storia di git.
 
@@ -27,6 +40,21 @@ Le sue risposte entrano in: `src/content/spiegazioni.ts`, `storie.ts`, `sequenze
 ---
 
 ## Visione
+
+**Diorama (ex Atlante, 19 ottobre 2026):** la memoria visiva di Matemagica, nella suite
+con Fenaki: `../jackos-lab/progetti/diorama`, board con `Diorama.command` (porta 8797),
+MCP `diorama` in Claude e Codex. Dentro: regole del mondo (stile S5, «il gatto non vola
+mai»…), gatto definitivo e pose approvate del 18/10, schermate, bilancia, formine, carte;
+candidati da Fenaki e dalla prova Firefly. **Ogni immagine generata in chat va importata
+lì come candidato** (file o link); le decisioni di Jack si registrano lì col motivo.
+Dettagli in `../jackos-lab/progetti/diorama/LEGGIMI.md`.
+
+**Ricerca competitor (19 ottobre 2026):** mappati 60 prodotti e famiglie mobile/web,
+con fonti ufficiali, meccaniche e dieci confronti prioritari in
+`docs/ricerca/competitor-mobile-2026-10-19.md`. Include concorrenti diretti,
+allenamento mentale, puzzle numerici e giochi per famiglie; è ricerca web, non prova giocata.
+Roadmap proposta su richiesta di Jack: ordine delle prossime uscite in `BACKLOG.md`
+(19 ottobre), con beta osservata, ampliamento graduale e apertura italiano/inglese.
 
 **Il Duolingo / Candy Crush della matematica.** Super gamificato, giocoso, da telefono.
 - **Per tutti**: nessun target. Il gioco capisce il tuo livello e si adatta.
