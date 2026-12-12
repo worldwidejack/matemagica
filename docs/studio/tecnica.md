@@ -75,3 +75,11 @@ Chrome 159 e WebKit 27.2, automazione con puntatore touch e tastiera su Mac. Ape
 - Il movimento ridotto sopprime la scossa e lascia leggibile l’errore. La durata CSS globale di 0,01 ms nascondeva anche la barra dei classici a tempo. In Chi è più grande, dopo circa 1,27 s su 4,5 s, la barra misurava 274 px su 343 con movimento ridotto a passi e 245–246 px con movimento continuo su entrambi i motori.
 
 Restano da verificare con persone reali la lettura con VoiceOver e TalkBack, la raggiungibilità della corolla con una sola mano e il comportamento durante chiamate o sospensioni del sistema. Le simulazioni non misurano il comfort fisico o il consumo della batteria.
+
+## Verifica integrata
+
+La build finale locale usa Vite 8.4.2. I due file iniziali di codice e stili pesano 373.877 byte, 111.860 byte gzip con lo stesso metodo iniziale. Il catalogo offline contiene 35 file per 5.540.982 byte. Le riduzioni rispetto all’inizio sono circa il 47% sul primo pacchetto compresso e il 28% sui byte dell’installazione offline. Il catalogo comprende anche la Sala. I giochi storici vengono eseguiti solo all’apertura. La firma di ogni risorsa è stata ricalcolata. La cache completa e la ripresa fuori rete di quotidiano, Sala e bilancia sono state provate con Chrome e WebKit. Il controllo finale sulle dipendenze non ha dato segnalazioni.
+
+Sull’emulatore Android è stata installata la versione 1.1.0 sopra il pacchetto di prova. Dopo aver riaperto una partita su 120 e 5 è stato completato il 115 in modalità aereo con due formule e passaggio del telefono. L’emulatore ha mostrato anche un avviso di attesa dell’interfaccia di sistema all’avvio. Le velocità osservate in emulazione su una macchina impegnata non sono rappresentative di un telefono.
+
+Il controllo di 44.000 sudoku conserva il limite di 5 ms in media e 150 ms al massimo. Registra anche il tempo di CPU del thread del generatore per distinguere una pausa del sistema dal calcolo. In una prova locale sotto carico due generazioni hanno superato la soglia, rispettivamente 162,2 e 175,3 ms trascorsi contro 0,9 e 5,8 ms di CPU. In altre esecuzioni sotto carico sono comparse ulteriori pause. La correttezza matematica e i tempi sono misure separate. La [verifica delle modifiche](../../.github/workflows/verifica.yml) esegue il medesimo comando in un ambiente Linux pulito su ogni pull request verso main.
