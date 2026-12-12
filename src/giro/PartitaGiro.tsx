@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { menoMovimento } from '@/anim/orologio';
 import { accordo, suona, vibra } from '@/audio/sfx';
 import { Freccia, Passero } from '@/citta/Attori';
-import { Scena } from '@/citta/Casa';
 import { Attore } from '@/concerto/Guida';
 import { iniziali, type Tessera } from '@/due/strade';
 import type { Stelle } from '@/engine/regole';
@@ -175,7 +174,6 @@ export function PartitaGiro({ esci }: { esci: () => void }) {
     suona('tap');
   }
   return <main className={'citta giro' + (indice === 2 ? ' al-bersaglio' : '') + (fine ? ' concluso' : '')}>
-    <Scena notte={indice === 2}/>
     <header className="testata">
       <button onClick={esci} aria-label="Esci dal giro"><Icona nome="chiudi"/></button>
       <strong>Giro {numero}

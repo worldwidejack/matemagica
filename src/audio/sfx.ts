@@ -232,3 +232,9 @@ export function accordo(gesto:'tessera'|'segno'|'fusione'|'centro'|'bis'|'dubbio
   const serie=gesto==='bis'?[392,494,587,784,1175]:gesto==='centro'?[392,494,659,784]:[494,659];
   note(serie.map((f,i)=>({f,t:i*.086,dur:i===serie.length-1?.69:.36,tipo:'sine',campana:true,vol:.12})));
 }
+
+// Sette campane. Il primo addendo determina dove la melodia cambia registro.
+export function campana(i: number, cambio: number) {
+  const f = [330,392,440,494,587,659,784][i];
+  if (f) note([{f: i < cambio ? f : f * 1.5, t: 0, dur: .62, tipo:'sine', campana:true, vol:.12}]);
+}

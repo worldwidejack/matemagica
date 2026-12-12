@@ -1,5 +1,8 @@
 /** Test in Node. Tutte le letture e scritture passano per una memoria finta privata. */
 import assert from 'node:assert/strict';
+import { CHIAVE_ACCORDO, primoAccordo, salvaAccordo } from '../src/viaggio/partitura.ts';
+import { titolo, traguardo, invito } from '../src/viaggio/capitoli.ts';
+import { SENTIERO } from '../src/content/sentiero.ts';
 import { archivioProfilo, avvisoMemoria, memoria } from '../src/profilo/memoria.ts';
 
 const archivio = new Map<string, string>();
@@ -103,7 +106,20 @@ archivio.set(k, 'profilo incompleto');
 await carica();
 stato().registraPartita(partita);
 assert.equal(archivio.get(k + '-danneggiato'), 'profilo incompleto');
+assert.equal(primoAccordo(), 3);
+salvaAccordo(4);
+salvaAccordo(17);
+assert.equal(primoAccordo(), 4);
+assert.ok(archivio.has(CHIAVE_ACCORDO));
 stato().azzera();
+assert.ok(!archivio.has(CHIAVE_ACCORDO));
+assert.equal(primoAccordo(), 3);
+for (const l of SENTIERO) {
+  const passo = 1 + (l.numero - 1) % 5;
+  assert.ok(titolo(l.tappa));
+  assert.ok(invito(l.tappa, passo - 1));
+  assert.ok(traguardo(l.tappa, passo));
+}
 assert.equal(dati().state.xp, 0);
 assert.equal(archivio.has(k + '-danneggiato'), false);
 assert.equal(archivio.get(k + '-copia'), archivio.get(k));

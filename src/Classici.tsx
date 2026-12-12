@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 
 import { suona } from '@/audio/sfx';
 import type { GameId } from '@/engine/cartuccia';
@@ -16,17 +16,26 @@ import { Palestra } from '@/ui/Palestra';
 import { SpiegazioneSchermo, StoriaSchermo } from '@/ui/Schede';
 import { PartitaGiro } from '@/giro/PartitaGiro';
 import { Concerto } from '@/concerto/Concerto';
-import { Mappa } from '@/citta/Casa';
+import { Viaggio } from '@/viaggio/Viaggio';
+import '@/viaggio/prove.css';
 import '@/citta/scena.css';
 import { Profilo } from '@/ui/Profilo';
-import { Sentiero } from '@/ui/Sentiero';
-import { SentieroPaese } from '@/ui/SentieroPaese';
 import { testoSfida } from '@/ui/SfidaDelGiorno';
 import { giornoLocale } from '@/profilo/progressione';
 import { sfidaDel } from '@/profilo/sfida';
 
 import type { Classica, Navigazione, Scheda, Schermata } from './navigazione';
-import { StratoScoppi } from '@/anim/scoppi';
+
+// Gli studi storici e i loro atlanti di animazione vivono solo in sviluppo.
+const Sentiero = import.meta.env.DEV
+  ? lazy(() => import('@/ui/Sentiero').then((m) => ({ default: m.Sentiero })))
+  : null;
+const SentieroPaese = import.meta.env.DEV
+  ? lazy(() => import('@/ui/SentieroPaese').then((m) => ({ default: m.SentieroPaese })))
+  : null;
+const StratoScoppi = import.meta.env.DEV
+  ? lazy(() => import('@/anim/scoppi').then((m) => ({ default: m.StratoScoppi })))
+  : null;
 
 /** Tutte le schermate stanno nella colonna di un telefono, anche su tablet e computer. */
 function Colonna({ children, piena }: { children: React.ReactNode; piena?: boolean }) {
@@ -41,14 +50,18 @@ export default function Classici({ nav, cima }: { nav: Navigazione; cima: Classi
   return (
     <>
       <Schermo nav={nav} cima={cima} />
-      <StratoScoppi />
+      {StratoScoppi && (
+        <Suspense fallback={null}>
+          <StratoScoppi />
+        </Suspense>
+      )}
     </>
   );
 }
 function Schermo({ nav, cima }: { nav: Navigazione; cima: Classica }) {
   const viste = useProfilo((p) => p.spiegazioniViste);
   const segnaSpiegazione = useProfilo((p) => p.segnaSpiegazione);
-  const benvenutoFatto = useProfilo((p) => p.benvenuto.fatto);
+  const benvenuto = useProfilo((p) => p.benvenuto);
   const completaBenvenuto = useProfilo((p) => p.completaBenvenuto);
   // Il livello che ha appena preso la prima stella: la mappa lo racconta (salto o scoperta)
   // quando ci torni, poi si dimentica. È navigazione, non profilo: niente migrazione.
@@ -83,7 +96,7 @@ function Schermo({ nav, cima }: { nav: Navigazione; cima: Classica }) {
     );
 
   const entra = (l: Livello) => {
-    if (!benvenutoFatto) completaBenvenuto('', 3);
+    if (!benvenuto.fatto) completaBenvenuto(benvenuto.motivo ?? '', benvenuto.obiettivo);
     suona('tap');
     gioca(l.gioco, l.id);
   };
@@ -96,7 +109,7 @@ function Schermo({ nav, cima }: { nav: Navigazione; cima: Classica }) {
   if (cima.tipo === 'mappa')
     return (
       <Colonna piena>
-        <Mappa entra={entra} indietro={nav.chiudi} />
+        <Viaggio entra={entra} nav={nav} />
       </Colonna>
     );
   if (cima.tipo === 'spiegazione') {
@@ -123,17 +136,27 @@ function Schermo({ nav, cima }: { nav: Navigazione; cima: Classica }) {
           sfida={cima.sfida}
           salto={cima.salto}
           onPrimaStella={setAppenaFatto}
-          onEsci={(dopo) => {
+          onEsci={(continua) => {
             const i = SENTIERO.findIndex((l) => l.id === cima.livello);
             const l = SENTIERO[i + 1];
-            if (dopo && i >= 0 && i < 39 && l && useProfilo.getState().stelleLivelli[cima.livello!]) {
-              const partita: Schermata = { tipo: 'partita', gioco: l.gioco, livello: l.id };
-              nav.sostituisci(
-                viste.includes(l.gioco) || GIOCHI[l.gioco].fluido
-                  ? partita
-                  : { tipo: 'spiegazione', gioco: l.gioco, poi: partita },
-              );
-            } else nav.chiudi();
+            // La vittoria è già la scena trasformata. Entro nella prova successiva
+            // con un tocco oppure, al confine tra due capitoli, attraverso il varco.
+            if (
+              !continua ||
+              i < 0 ||
+              (i + 1) % 5 === 0 ||
+              !l ||
+              !useProfilo.getState().stelleLivelli[cima.livello!]
+            ) {
+              nav.chiudi();
+              return;
+            }
+            const partita: Schermata = { tipo: 'partita', gioco: l.gioco, livello: l.id };
+            nav.sostituisci(
+              viste.includes(l.gioco) || GIOCHI[l.gioco].fluido
+                ? partita
+                : { tipo: 'spiegazione', gioco: l.gioco, poi: partita },
+            );
           }}
         />
       </Colonna>
@@ -151,29 +174,31 @@ function Schermo({ nav, cima }: { nav: Navigazione; cima: Classica }) {
   return (
     <div className="foyer mx-auto min-h-full max-w-md">
       <Intestazione onSfida={giocaSfida} />
-      {import.meta.env.DEV &&
-        cima.scheda === 'sentiero' &&
-        !new URLSearchParams(window.location.search).has('isole') && (
-          <SentieroPaese
-            onLivello={(l) => gioca(l.gioco, l.id)}
-            onSfida={giocaSfida}
-            onDue={() => nav.apri({ tipo: 'due' })}
-            onStoria={(id) => nav.apri({ tipo: 'storia', id, nuova: true })}
-            appenaFatto={appenaFatto}
-            onVisto={() => setAppenaFatto(undefined)}
-          />
-        )}
-      {import.meta.env.DEV &&
-        cima.scheda === 'sentiero' &&
-        new URLSearchParams(window.location.search).has('isole') && (
-          <Sentiero
-            onLivello={(l) => gioca(l.gioco, l.id)}
-            onSfida={giocaSfida}
-            onSalto={giocaSalto}
-            appenaFatto={appenaFatto}
-            onVisto={() => setAppenaFatto(undefined)}
-          />
-        )}
+      <Suspense fallback={null}>
+        {SentieroPaese &&
+          cima.scheda === 'sentiero' &&
+          !new URLSearchParams(window.location.search).has('isole') && (
+            <SentieroPaese
+              onLivello={(l) => gioca(l.gioco, l.id)}
+              onSfida={giocaSfida}
+              onDue={() => nav.apri({ tipo: 'due' })}
+              onStoria={(id) => nav.apri({ tipo: 'storia', id, nuova: true })}
+              appenaFatto={appenaFatto}
+              onVisto={() => setAppenaFatto(undefined)}
+            />
+          )}
+        {Sentiero &&
+          cima.scheda === 'sentiero' &&
+          new URLSearchParams(window.location.search).has('isole') && (
+            <Sentiero
+              onLivello={(l) => gioca(l.gioco, l.id)}
+              onSfida={giocaSfida}
+              onSalto={giocaSalto}
+              appenaFatto={appenaFatto}
+              onVisto={() => setAppenaFatto(undefined)}
+            />
+          )}
+      </Suspense>
       {cima.scheda === 'palestra' && (
         <Palestra onDue={() => nav.apri({ tipo: 'due' })} onGioca={(g) => gioca(g)} onSfida={giocaSfida} />
       )}
@@ -295,7 +320,11 @@ function Partita({
       record={record}
       limiti={fasciaSalto ?? livello?.limiti}
       quesiti={
-        livello?.debutto && !salto && !sfida ? (gioco === 'bersaglio' ? 3 : PARTITA.lunghezzaDebutto) : undefined
+        livello?.debutto && !salto && !sfida
+          ? gioco === 'bersaglio'
+            ? 3
+            : PARTITA.lunghezzaDebutto
+          : undefined
       }
       etichetta={
         salto
@@ -307,7 +336,7 @@ function Partita({
               : 'Palestra'
       }
       inPalestra={!livello && !sfida && !salto}
-      luogo={livello && livello.numero <= 40 && !sfida && !salto ? livello.numero - 1 : undefined}
+      luogo={livello && !sfida && !salto ? livello.numero - 1 : undefined}
       seme={sfida ? sfidaDel(sfida).seme : undefined}
       condividi={
         sfida

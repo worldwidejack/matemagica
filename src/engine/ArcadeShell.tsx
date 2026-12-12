@@ -15,6 +15,7 @@ import {
   stelle as calcolaStelle,
   type Limiti,
 } from './regole';
+import { Suoni } from '@/ui/Suoni';
 import { Risultato } from './Risultato';
 import { FineLuogo } from '@/ui/FineLuogo';
 import { Icona } from '@/ui/kit';
@@ -433,6 +434,7 @@ export function ArcadeShell<R, A>({
             </span>
           ) : null}
         </div>
+        <Suoni />
       </header>
 
       <div className="relative mt-2 flex items-center justify-between text-sm font-bold text-panna-50">

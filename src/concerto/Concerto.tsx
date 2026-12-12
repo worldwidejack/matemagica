@@ -11,6 +11,7 @@ import {Cometa} from './Cometa';
 import {Filo} from './Filo';
 import {Arpa} from './Arpa';
 import {Eclissi} from './Eclissi';
+import {SpartitoIsola} from './Spartito';
 import './concerto.css';
 
 const giochi=[Cometa,Filo,Arpa,Eclissi];
@@ -93,7 +94,8 @@ export function Concerto({avvio,esci}:{avvio:Accesso;esci:()=>void}){
         <button aria-label="Isola successiva" disabled={pagina>=Math.min(2,aperta(s))} onClick={()=>apri(null,pagina+1)}><Icona nome="freccia"/></button>
       </div>
       <div className="alisei">
-        <div className="incisione" style={{backgroundImage:'url(/concerto/'+luogo.scena+'.webp)'}}>
+        <div className="incisione">
+          <SpartitoIsola isola={pagina} note={gruppo(pagina).map(j=>!!s[j])}/>
           {gruppo(pagina).map((j,k)=>{
             const [x,y]=luogo.punti[k]!;
             return <button key={j} className={'sigillo v'+k+(s[j]?' registrata':'')+(prossima(s)===j?' suona-ora':'')}

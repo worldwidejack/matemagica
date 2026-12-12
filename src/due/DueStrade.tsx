@@ -42,11 +42,11 @@ export function DueStrade({ onEsci }: { onEsci: () => void }) {
     <section className={'due' + (turno ? ' due-partita' : '')}>
       <header className="flex items-center justify-between">
         <button onClick={onEsci} className="grid size-11 place-items-center" aria-label="Esci dal gioco in due"><Icona nome="chiudi" /></button>
-        <span className="nt-firma">{turno ? 'Due strade' : 'Matemagica'}</span>
+        <span className="vi-logo">{turno ? 'Due strade' : 'Matemagica'}</span>
         <Suoni />
       </header>
       <div className="due-scena" aria-hidden>
-        <Osservatorio meta={meta} umore={finale && !uguali?'bis':scena==='passa'?'centro':'attesa'}/>
+        <Osservatorio meta={meta} luci={Number(!!prima)+Number(!!seconda)} umore={finale && !uguali?'bis':scena==='passa'?'centro':'attesa'}/>
       </div>
       {turno ? (
         <Turno key={scena + indice} enigma={enigma} numero={scena === 'primo' ? 1 : 2}

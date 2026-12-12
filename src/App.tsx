@@ -1,15 +1,14 @@
-import { Component, lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { Component, useEffect, type ReactNode } from 'react';
 import { setMutoAudio, setVibrazioneAudio } from '@/audio/sfx';
 import { useProfilo } from '@/profilo/store';
 import { useAvvisoMemoria } from '@/profilo/memoria';
 import { useNavigazione } from './navigazione';
 import { DoppioCentro, Menu } from './notturno/DoppioCentro';
 import './notturno/notturno.css';
+import './viaggio/viaggio.css';
 
-const Classici = lazy(() => import('./Classici'));
+import Classici from './Classici';
 
-// Una scheda già aperta può chiedere un modulo della vecchia versione
-// dopo un aggiornamento. Il tavolo resta raggiungibile anche in questo caso.
 class ErroreScena extends Component<{ children: ReactNode }> {
   state = { errore: false };
   static getDerivedStateFromError() {
@@ -58,15 +57,7 @@ export default function App() {
         ) : cima.tipo === 'menu' ? (
           <Menu nav={nav} />
         ) : (
-          <Suspense
-            fallback={
-              <div className="nt-attesa" role="status">
-                Apro il gioco…
-              </div>
-            }
-          >
-            <Classici cima={cima} nav={nav} />
-          </Suspense>
+          <Classici cima={cima} nav={nav} />
         )}
       </ErroreScena>
       <Avviso />

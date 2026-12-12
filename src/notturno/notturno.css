@@ -4,20 +4,14 @@
   font-weight: 100 900;
   font-display: swap;
 }
-@font-face {
-  font-family: Yesteryear;
-  src: url('@fontsource/yesteryear/files/yesteryear-latin-400-normal.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
 :root {
-  --nt-avorio: #fff1cf;
-  --nt-oro: #ffcf61;
-  --nt-golfo: #72ded0;
-  --nt-penna: #0b1936;
-  --nt-cielo: #0d1f4b;
-  --nt-notte: #0b1835;
-  --nt-scritto: Fraunces, Georgia, serif;
+  --nt-avorio: var(--vi-milk);
+  --nt-oro: var(--vi-gold);
+  --nt-golfo: var(--vi-lilac);
+  --nt-penna: var(--vi-ink);
+  --nt-cielo: var(--vi-ink);
+  --nt-notte: var(--vi-ink);
+  --nt-scritto: var(--vi-type);
 }
 .nt-attesa {
   min-height: 100dvh;
@@ -45,12 +39,12 @@
 }
 .nt-mondo {
   isolation: isolate;
-  /* Il fondale prosegue oltre i tetti. Durante una fusione il focus
+  /* La scena prosegue oltre la luna. Durante una fusione il focus
      della tessera non deve poter spostare lateralmente tutto il tavolo. */
   overflow: hidden;
   overflow: clip;
   position: relative;
-  background: linear-gradient(to bottom, var(--nt-cielo) 0 42%, var(--nt-notte) 51%);
+  background: linear-gradient(var(--vi-ink) 12%, var(--vi-dusk) 36%, var(--vi-ink) 52%);
   color: var(--nt-avorio);
   text-align: center;
   font-weight: 750;
@@ -63,7 +57,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  width: min(100%, 500px);
+  width: min(100%, 448px);
   margin: auto;
   height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   min-height: 535px;
@@ -74,20 +68,10 @@
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  padding: 0 4cqw;
-  height: clamp(57px, 10.6cqh, 110px);
+  padding: 0 12px;
+  height: clamp(46px, 8.5cqh, 78px);
   flex-shrink: 0;
   z-index: 2;
-}
-.nt-header h1 {
-  font:
-    400 min(15.7cqw, 7.6cqh)/1 Yesteryear,
-    Georgia,
-    serif;
-  letter-spacing: -0.025em;
-  rotate: -5deg;
-  text-shadow: 0 3px #040d23;
-  margin-top: -0.04em;
 }
 .nt-header button,
 .nt-testo,
@@ -119,7 +103,7 @@
   text-transform: uppercase;
   font-size: clamp(11px, 3.2cqw, 15px);
   font-weight: 900;
-  color: var(--nt-oro);
+  color: var(--vi-lilac);
   line-height: 1.4;
   margin-bottom: 1cqh;
 }
@@ -129,7 +113,7 @@
   width: 6px;
   height: 6px;
   rotate: 45deg;
-  background: var(--nt-oro);
+  background: var(--vi-fire);
 }
 .nt-teatro {
   height: 35cqh;
@@ -163,15 +147,6 @@
   flex: 1 0 auto;
   min-height: 0;
 }
-.nt-banco:before,
-.nt-vittoria:before {
-  content: '';
-  position: absolute;
-  inset: -3.8cqh -100vw 0;
-  background: linear-gradient(transparent, var(--nt-notte) 5.2cqh);
-  pointer-events: none;
-  z-index: -1;
-}
 .nt-conto {
   display: grid;
   place-content: center;
@@ -194,7 +169,7 @@
   font-size: clamp(14px, 4.2cqw, 20px);
   line-height: 1.22;
   text-wrap: balance;
-  color: #cbdaf2;
+  color: var(--vi-lilac);
   padding: 0 2cqw;
 }
 .nt-conto[data-umore='dubbio'] h2 {
@@ -225,9 +200,7 @@
   color: var(--nt-penna);
   background: var(--nt-avorio);
   border-radius: clamp(12px, 4.5cqw, 22px);
-  box-shadow:
-    0 5px #ce8655,
-    0 10px 0 #070f24;
+  box-shadow: -2px 4px var(--vi-soft);
   height: clamp(52px, min(24cqw, 10.25cqh), 110px);
   flex: 1;
   min-width: 0;
@@ -257,18 +230,16 @@
   display: grid;
   place-items: center;
   background: var(--nt-golfo);
-  box-shadow:
-    0 4px #198c99,
-    0 8px #050f26;
+  box-shadow: -1px 3px var(--vi-purple);
 }
 .nt-operatori svg {
   width: 54%;
   height: auto;
 }
 .nt-operatori button:disabled {
-  background: #263c60;
-  color: #b1c8e2;
-  box-shadow: 0 4px #08102a;
+  background: var(--vi-dusk);
+  color: var(--vi-lilac);
+  box-shadow: none;
 }
 .nt-mondo button:active:enabled {
   translate: 0 2px;
@@ -276,9 +247,7 @@
 .nt-tessere button[aria-pressed='true'],
 .nt-operatori button[aria-pressed='true'] {
   translate: 0 -4px;
-  box-shadow:
-    0 5px #e67332,
-    0 9px #070d24;
+  box-shadow: -2px 4px var(--vi-fire);
   background: var(--nt-oro);
   outline: 2px solid var(--nt-avorio);
   outline-offset: 3px;
@@ -327,7 +296,7 @@
   flex-shrink: 0;
 }
 .nt-piede button {
-  color: #c4dbf3;
+  color: var(--vi-milk);
   font-size: clamp(12.5px, 3.85cqw, 18px);
   padding: 0 1.1cqw;
 }
@@ -363,9 +332,7 @@
   flex: none;
   font: 900 clamp(16px, 5cqw, 24px)/1.16 var(--font-corpo);
   padding: 0 1.35em;
-  background: var(--nt-oro);
-  box-shadow: 0 5px #de7739;
-  border-radius: 99px;
+  border-radius: 7px 48px 48px 7px;
   height: auto;
 }
 .nt-finale > div {
@@ -424,11 +391,11 @@
   background: #197060;
 }
 .nt-menu {
-  min-height: 760px;
+  min-height: 646px;
 }
 .nt-menu nav {
   width: 89%;
-  margin: 12px auto;
+  margin: 6px auto;
   display: grid;
   flex: 1;
 }
@@ -438,7 +405,7 @@
   text-align: left;
   gap: 4cqw;
   border-block-start: 1px solid #fdecbd40;
-  padding: 9px 5px;
+  padding: 5px;
 }
 .nt-menu nav button > svg {
   width: 7.6cqw;
@@ -451,12 +418,12 @@
   color: var(--nt-golfo);
 }
 .nt-menu strong {
-  font: 700 clamp(19px, 5.4cqw, 25px)/1.3 var(--nt-scritto);
+  font: 700 clamp(17px, 5.4cqw, 25px)/1.2 var(--nt-scritto);
   letter-spacing: -0.02em;
 }
 .nt-menu small {
   display: block;
-  color: #cadbf2;
+  color: var(--vi-lilac);
   font-size: clamp(13px, 3.5cqw, 16px);
 }
 @container (height < 680px) {
@@ -734,15 +701,6 @@
     scale: 0.95;
   }
 }
-.nt-firma {
-  font:
-    400 32px/1 Yesteryear,
-    Georgia,
-    serif;
-  letter-spacing: -0.02em;
-  color: var(--nt-avorio);
-  rotate: -5deg;
-}
 .foyer .galleria > h2,
 .foyer .cielo-stellato > h2 {
   font: 710 clamp(32px, 9vw, 45px)/1.2 var(--nt-scritto);
@@ -792,11 +750,14 @@
   margin: 1cqh auto 0;
 }
 .nt-settimana h2 {
-  font: 680 clamp(19px, 5.4cqw, 26px) var(--nt-scritto);
+  font: 900 clamp(11px, 3cqw, 13px) var(--font-corpo);
+  text-transform: uppercase;
+  color: var(--vi-lilac);
+  letter-spacing: .14em;
 }
 .nt-settimana > div {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
   margin: 9px auto 4px;
 }
 .nt-settimana button {
@@ -890,10 +851,6 @@
     grid-row: 1/4;
     background: var(--nt-notte);
   }
-  .nt-banco:before,
-  .nt-vittoria:before {
-    display: none;
-  }
   .nt-conto,
   .nt-vie {
     min-height: 57px;
@@ -952,4 +909,46 @@
     grid-row: 4;
     width: 100%;
   }
+}
+
+.nt-mondo:has(.nt-menu) {
+  background: radial-gradient(ellipse at 86% 28%,var(--vi-dusk),var(--vi-ink) 65%);
+}
+.nt-menu nav button > svg:first-child {flex-shrink:0}
+.nt-menu nav button > svg:last-child {flex-shrink:0}
+.nt-menu nav button:first-child > svg:first-child {color:var(--vi-fire)}
+.nt-menu nav button:active {background:var(--vi-dusk)}
+.nt-istruzioni .nt-principale {background: var(--vi-gold);box-shadow:-2px 3px var(--vi-fire)}
+@media(max-height:650px){
+  .nt-menu{min-height:557px}
+  .nt-menu nav button{padding-block:3px}
+  .nt-menu nav button>span small{font-size:12px;line-height:1.2}
+  .nt-menu .nt-settimana button{height:45px}
+  .nt-menu .nt-settimana>div{margin:4px auto}
+  .nt-menu .nt-header{height:46px}
+}
+/* Tutte le uscite verso una nuova partita hanno lo stesso invito del Viaggio. */
+.nt-finale button.nt-principale, .due-foglio button.titolo,
+.sinfonia button.bottone-nota, .giro .arrivo button.sipario {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  text-align:left;
+  min-height:clamp(50px,7.4dvh,68px);
+  width:min(86vw,350px);
+  padding:5px 8px 5px 18px;
+  font:780 clamp(18px,5.25vw,23px)/1.06 var(--vi-type);
+  letter-spacing:-.03em;
+  gap:10px;
+  rotate:none;
+  color:var(--vi-ink);
+  background:var(--vi-milk);
+  border:0;
+  border-radius:7px 45px 45px 7px;
+  box-shadow:-3px 4px var(--vi-soft);
+}
+.nt-finale .nt-principale svg, .due-foglio button.titolo svg,
+.sinfonia button.bottone-nota svg, .giro .arrivo button.sipario svg {
+  background:var(--vi-fire);color:var(--vi-ink);border-radius:50%;
+  width:clamp(39px,5.8dvh,49px);height:auto;padding:8px;flex-shrink:0;
 }

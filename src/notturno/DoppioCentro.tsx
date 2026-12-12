@@ -17,13 +17,13 @@ const dataBreve = (data: string) =>
   new Date(data + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long' });
 const adesso = () => giornoLocale(new Date());
 
-function Testata({ apri, indietro = false }: { apri: () => void; indietro?: boolean }) {
+function Testata({ apri, titolo = 'Matemagica' }: { apri: () => void; titolo?: string }) {
   return (
     <header className="nt-header">
-      <button aria-label={indietro ? 'Indietro' : 'Menu di gioco'} onClick={apri}>
-        {indietro ? <Icona nome="indietro" /> : <Segno nome="menu" />}
+      <button aria-label="Indietro" onClick={apri}>
+        <Icona nome="indietro" />
       </button>
-      <h1>Matemagica</h1>
+      <h1 className="vi-logo">{titolo}</h1>
       <Suoni />
     </header>
   );
@@ -36,10 +36,11 @@ export function Menu({ nav }: { nav: Navigazione }) {
   const libero = carica();
   function vai(p: Pagina) {
     suona('tap');
-    if (p.tipo === 'oggi' && !p.data) nav.inizio();
+    if (p.tipo === 'mappa') nav.inizio();
     else nav.sostituisci(p);
   }
   const scelte: [Pagina, string, string, () => React.ReactNode][] = [
+    [{ tipo: 'oggi' }, 'Doppio centro', 'Oggi · Due modi per fare ' + gioco.g.meta, () => <Icona nome="luna" />],
     [
       { tipo: 'libero' },
       'Gioco libero',
@@ -80,9 +81,9 @@ export function Menu({ nav }: { nav: Navigazione }) {
   return (
     <main className="nt-mondo">
       <div className="nt-menu">
-        <Testata apri={nav.chiudi} indietro />
+        <Testata apri={nav.chiudi} titolo="Modalità" />
         <section className="nt-settimana" aria-label="Rompicapi degli ultimi sette giorni">
-          <h2>Gli ultimi sette giorni</h2>
+          <h2>Doppio centro · Archivio</h2>
           <div>
             {Array.from({ length: 7 }, (_, i) => {
               const data = giornoMeno(oggi, 6 - i);
@@ -454,7 +455,7 @@ export function DoppioCentro({ nav, data, libero }: { nav: Navigazione; data?: s
     suona('tap');
   }
   function tornaOggi() {
-    if (data || libero) nav.inizio();
+    if (data || libero) nav.sostituisci({ tipo: 'oggi' });
     else {
       imposta(carica(oggi));
       commenta(undefined);
@@ -498,11 +499,12 @@ export function DoppioCentro({ nav, data, libero }: { nav: Navigazione; data?: s
           daTastiera.current = false;
         }}
       >
-        <Testata apri={() => (cambia ? tornaOggi() : nav.apri({ tipo: 'menu' }))} indietro={!!cambia} />
+        <Testata apri={nav.chiudi} />
         <div className="nt-data">{modalita}</div>
         <div className="nt-teatro">
           <Osservatorio
             meta={g.meta}
+            luci={soluzioni.length}
             umore={finita ? (doppio ? 'bis' : 'centro') : come}
             x={p.indice === undefined ? undefined : (p.indice * 2) / (tessere.length - 1) - 1}
           />
@@ -552,7 +554,7 @@ export function DoppioCentro({ nav, data, libero }: { nav: Navigazione; data?: s
                 {sessione.data ? (
                   <Condivisione data={sessione.data} meta={g.meta} numeri={g.numeri} />
                 ) : (
-                  <button className="nt-testo" onClick={nav.inizio}>
+                  <button className="nt-testo" onClick={tornaOggi}>
                     Torna a oggi
                   </button>
                 )}

@@ -39,7 +39,7 @@ function Gatto({ umore, x }: { umore: Umore; x?: number }) {
         suona('cip');
       }}
     >
-      <ellipse cx="92" cy="248" rx="50" ry="5" fill="#8f2943" />
+      <ellipse cx="92" cy="248" rx="50" ry="5" fill="var(--vi-aubergine)" />
       <g key={colpetto} className={colpetto ? 'nt-solletico' : ''}>
         <g className="nt-salto">
           <g className="nt-coda">
@@ -136,127 +136,60 @@ const Lontano = memo(function Lontano() {
   return (
     <>
       <defs>
-        <linearGradient id="nt-twilight" x2="0" y2="1">
-          <stop stopColor="#0d1f4b" stopOpacity="0" />
-          <stop offset=".58" stopColor="#25569b" />
-          <stop offset="1" stopColor="#499799" />
-        </linearGradient>
         <path id="nt-etoile" d="M0 -15Q1 -1 10 0Q1 1 0 15Q-1 1 -10 0Q-1 -1 0 -15" />
-        <pattern id="nt-coppi" width="17" height="14" patternUnits="userSpaceOnUse" patternTransform="skewX(-29)">
-          <path d="M1 0H15V13H1Z" fill="#d74d39" />
-          <path d="M1 0H5V12H1Z" fill="#ff8151" />
-          <path d="M1 12H16" stroke="#912741" strokeWidth="2" />
-        </pattern>
       </defs>
-      <path fill="url(#nt-twilight)" d="M-420 0H810V305H-420Z" />
-      <g fill="#ffedbf">
+      <g fill="var(--vi-milk)">
         {Array.from({ length: 51 }, (_, i) => (
-          <circle
-            key={i}
-            cx={((i * 1931) % 581) - 83}
-            cy={(i * 883) % 234}
-            r={i % 4 === 0 ? 1.4 : 0.75}
-            opacity={0.35 + (i % 7) * 0.1}
-          />
+          <circle key={i} cx={((i * 1931) % 581) - 83} cy={(i * 883) % 234}
+            r={i % 4 === 0 ? 1.4 : 0.75} opacity={0.35 + (i % 7) * 0.1} />
         ))}
-        <use href="#nt-etoile" x="42" y="24" />
+        <use href="#nt-etoile" x="30" y="21" />
         <use href="#nt-etoile" transform="translate(114 39) scale(.52)" />
         <use href="#nt-etoile" transform="translate(368 107) scale(.64)" />
         <use href="#nt-etoile" transform="translate(359 189) scale(.38)" />
-        <path d="M-105 146Q23 70 84 52Q14 78 -105 146M313 234Q384 165 473 161Q387 167 313 234" opacity=".56" />
       </g>
-      <path
-        d="M-200 232Q-68 228 15 195Q54 181 110 198Q56 194 -30 228M244 257Q301 219 323 221Q382 212 492 166Q436 213 370 229L248 268"
-        fill="#9adac2"
-        opacity=".73"
-      />
-      <path
-        fill="#216082"
-        d="M-290 258L-62 190L-8 230L32 205L108 265L212 225L234 247L273 218L305 234L331 204L367 223L393 184L600 264V310H-290Z"
-      />
-      <path
-        fill="#1e3b72"
-        d="M-310 238L40 206L131 292L160 259L189 271L249 235L290 265L362 230L408 262L585 180V325H-310Z"
-      />
-      <g transform="translate(326 212) rotate(7)">
-        <path d="M0 0L32 -3L37 78H-3Z" fill="#142858" />
-        <path d="M0 0L13 2L8 78H-5Z" fill="#ca563e" />
-        <path d="M-7 1L12 -30L37 -3Z" fill="#15294e" />
-        <path d="M-6 1L12 -30L10 -1Z" fill="#ff974a" />
-        <path d="M12 -29V-44M2 -37H25" stroke="#ffc561" strokeWidth="1.7" />
-        <path d="M27 -37L21 -40V-34Z" fill="#ffc561" />
-        <circle cx="22" cy="13" r="8" fill="#ffc661" />
-        <path d="M22 7V14L27 12" stroke="#14234d" fill="none" strokeWidth="1.4" />
-        <path d="M19 29h5v9h-5M4 13h3v8H4" fill="#ffd46a" />
+      <g transform="rotate(-16 88 159)">
+        <path d="M-19 159A107 107 0 0 1 195 159" fill="var(--vi-lilac)" />
+        <path d="M-16 171H192A104 104 0 0 1 -16 171" fill="var(--vi-purple)" />
+        <ellipse cx="88" cy="170" rx="188" ry="48" stroke="var(--vi-milk)" fill="none" />
+        <circle cx="-22" cy="209" r="7" fill="var(--vi-fire)" />
       </g>
-      <path
-        fill="#081933"
-        d="M-520 302L-60 247L43 271L126 266L186 287L236 253L277 279L368 233L520 263L780 325H-520Z"
-      />
-      <path d="M260 288L368 228L456 248L367 237Z" fill="#f37649" />
-      <path d="M356 252l19-5v12l-19 6M226 267h8v9h-8M-5 225H6V258H-5" fill="#ffbf51" />
-      <path d="M197 273L235 250L275 276L235 256Z" fill="#fd9756" />
-      <path
-        d="M-354 249L-290 181L-221 234L-138 196L-77 252L-391 260Z M427 249L522 185L572 215L659 182L784 303H432Z"
-        fill="#11234a"
-      />
-      <path
-        d="M-298 195L-282 200V215L-298 211ZM-147 214H-137V234H-147ZM520 209h18v10h-18M550 228h13v13h-13"
-        fill="#ffa851"
-      />
-      <path d="M365 247v17" stroke="#051934" strokeWidth="3" />
+      <path d="M-24 245L165 244L126 277L73 269Z" fill="var(--vi-purple)" />
+      <path d="M-24 245L174 241L154 254L22 256Z" fill="var(--vi-fire)" />
+      <path d="M182 257L290 235L273 250L202 264Z" fill="var(--vi-lilac)" />
+      <path d="M202 264L273 250L236 284Z" fill="var(--vi-purple)" />
     </>
   );
 });
 
-export function Osservatorio({ meta, umore, x }: { meta: number; umore: Umore; x?: number }) {
+// Le due stelle riprendono i segni dell’archivio.
+export function Osservatorio({ meta, umore, x, luci = 0 }: {
+  meta: number; umore: Umore; x?: number; luci?: number;
+}) {
   return (
     <svg className="nt-veduta" viewBox="0 0 390 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <Lontano />
       <g className={'nt-astro ' + (umore === 'centro' || umore === 'bis' ? 'nt-acceso' : '')}>
-        <circle cx="248" cy="122" r="106" fill="none" stroke="#ffca65" strokeWidth=".8" opacity=".78" />
-        <circle cx="248" cy="122" r="98" fill="#ef8f38" />
-        <circle cx="250" cy="119" r="96" fill="#ffcf60" />
-        <path fill="#ffe998" d="M156 105A95 95 0 0 1 335 78Q258 -18 156 105" />
-        <g fill="none" stroke="#fff0bd">
-          <path
-            d="M330 63C452 -3 393 98 296 159C224 204 128 223 142 191"
-            transform="translate(3 5)"
-            strokeWidth="1.3"
-          />
-          <path d="M151 172Q204 249 326 169" strokeWidth="1.2" opacity=".45" />
+        <g transform="rotate(-15 251 122)">
+          <path d="M171 177A100 100 0 1 1 331 177Z" fill="var(--vi-gold)" />
+          <path d="M177 192H325Q251 259 177 192" fill="var(--vi-fire)" />
+          <path d="M184 47Q240 -13 313 38Q236 7 184 47" fill="var(--vi-milk)" opacity=".55"/>
+          <path d="M75 186H440" stroke="var(--vi-milk)" strokeWidth="1.5" />
+          {[0, 1].map((i) => (
+            <g key={i} transform={'translate(' + (215 + i * 70) + ' 185)'}>
+              <circle r="11" fill={i < luci ? 'var(--vi-milk)' : 'var(--vi-ink)'} stroke="var(--vi-milk)" strokeWidth="2"/>
+              <use href="#nt-etoile" transform="scale(.6)" fill={i < luci ? 'var(--vi-fire)' : 'var(--vi-lilac)'}/>
+            </g>
+          ))}
         </g>
-        <g fill="#fff5c8">
-          <use href="#nt-etoile" x="329" y="55" />
-          <use href="#nt-etoile" transform="translate(185 190) scale(.87)" />
-          <use href="#nt-etoile" transform="translate(309 188) scale(.54)" />
-        </g>
-        <text x="248" y="81" fontSize="12" fontWeight="950" textAnchor="middle" fill="#543224" letterSpacing="2.3">
+        <use href="#nt-etoile" x="339" y="58" fill="var(--vi-milk)" />
+        <text x="248" y="73" fontSize="14" fontWeight="950" textAnchor="middle" fill="var(--vi-ink)" letterSpacing="2.3">
           ARRIVA A
         </text>
-        <text
-          className="nt-cible"
-          x="247"
-          y="156"
-          fontSize={meta >= 100 ? 81 : 98}
-          textAnchor="middle"
-          letterSpacing="-4"
-          fill="#0d1a37"
-        >
+        <text className="nt-cible" x="247" y="149" fontSize={meta >= 100 ? 81 : 95}
+          textAnchor="middle" letterSpacing="-4" fill="var(--vi-ink)">
           {meta}
         </text>
-      </g>
-      <path d="M-420 239L136 247L220 291L-420 316Z" fill="#a22f3d" />
-      <path d="M-420 235L137 243L207 285L-420 297Z" fill="url(#nt-coppi)" />
-      <path d="M-420 231L139 241L209 283L136 250L-420 240Z" fill="#ff9a54" />
-      <path d="M46 238L140 240L147 249L42 248Z" fill="#ffbd61" />
-      <path d="M40 248L147 249L145 254L41 253Z" fill="#85203f" />
-      <g transform="translate(-79 178)">
-        <path d="M0 66V5L35 2L38 65Z" fill="#122245" />
-        <path d="M30 4L34 4V65H27Z" fill="#ab3540" />
-        <path d="M-7 12L43 9L40 -3L-9 0Z" fill="#ea613f" />
-        <path d="M-9 0L42 -2L43 2L-10 4Z" fill="#ffb751" />
-        <path d="M3 -12Q-28 -49 25 -63Q71 -83 88 -99Q70 -76 24 -57Q-14 -39 3 -12" fill="#9adac2" opacity=".57" />
       </g>
       <Gatto umore={umore} x={x} />
       {umore !== 'bis' && (
