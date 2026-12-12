@@ -205,3 +205,6 @@
 .ricamo [role=button]:focus:not(:focus-visible){outline:none}
 @media(min-height:701px){.battuta{min-height:max(min(28cqw,13cqh),99px)}}
 @media(max-height:700px){.battuta{min-height:84px}}
+/* Quando il gatto sale sul palco, lascia il fumetto anche nei browser
+   che non sfocano gli elementi dietro al risultato. */
+.prova-nota:has(.applauso)>.battuta{visibility:hidden}
