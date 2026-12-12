@@ -14,8 +14,10 @@ self.addEventListener('install', (evento) => {
       new Request(url, { integrity, cache: url.startsWith('/assets/') ? 'default' : 'no-cache' }),
     );
     await cache.addAll(richieste);
+    // Attiva solo la copia completa. Le schede aperte conservano lo stato
+    // della partita e non devono chiudersi per sbloccare le nuove aperture.
+    await self.skipWaiting();
   })());
-  // Niente skipWaiting: una partita in corso finisce con la versione con cui è iniziata.
 });
 
 self.addEventListener('activate', (evento) => {
@@ -28,12 +30,37 @@ self.addEventListener('activate', (evento) => {
   })());
 });
 
+// La pagina di ingresso è piccola e indica i nomi dei file di questa uscita.
+// In rete chiedila al sito. Fuori rete, con una connessione bloccata o se il
+// server non risponde correttamente, usa l'ultima versione completa.
+async function apriGioco(req) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3500);
+  try {
+    const pagina = await fetch(req, { cache: 'no-store', signal: controller.signal });
+    if (pagina.ok && !pagina.redirected && pagina.headers.get('content-type')?.includes('text/html')) {
+      return pagina;
+    }
+  } catch {
+    // Anche un dispositivo che risulta connesso può essere senza Internet.
+  } finally {
+    clearTimeout(timeout);
+  }
+  const cache = await caches.open(VERSIONE);
+  return (await cache.match('/')) ?? fetch(req);
+}
+
 self.addEventListener('fetch', (evento) => {
   const req = evento.request;
   if (req.method !== 'GET' || req.headers.has('range')) return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  // Anche /?due=22 apre la stessa pagina. La query resta nella barra e la legge l'app.
+  // /gioca passa anche attraverso le vecchie installazioni che servivano
+  // sempre la stessa copia di / e /index.html, indipendentemente dalla query.
+  if (req.mode === 'navigate' && ['/', '/index.html', '/gioca', '/gioca/'].includes(url.pathname)) {
+    evento.respondWith(apriGioco(req));
+    return;
+  }
   const chiave = url.pathname === '/index.html' ? '/' : url.pathname;
   if (!FIRME[chiave]) return;
   evento.respondWith((async () => {

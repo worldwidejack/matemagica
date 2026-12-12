@@ -40,6 +40,9 @@ createRoot(root).render(
 // Funziona anche offline, una volta installato (solo in produzione: in sviluppo darebbe fastidio).
 if (import.meta.env.PROD && location.hostname !== 'appassets.androidplatform.net' && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then((registro) => {
+      // Una versione precedente può essere ferma in attesa di altre schede.
+      if (registro.waiting && !registro.installing) return registro.update();
+    }).catch(() => {});
   });
 }
