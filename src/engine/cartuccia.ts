@@ -56,7 +56,8 @@ export type ArcadeGame<R, A> = {
   title: string;
   /** Una riga. Se ne serve più di una, il gioco è troppo complicato. */
   hint: string;
-  generate(difficulty: number, rng: Rng): R;
+  /** Il misto evita il gioco appena uscito nella stessa partita. */
+  generate(difficulty: number, rng: Rng, precedente?: R): R;
   View: FC<ArcadeViewProps<R, A>>;
   check(round: R, a: A): boolean;
   /** Millisecondi concessi per rispondere. */

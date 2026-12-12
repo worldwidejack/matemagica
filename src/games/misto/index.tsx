@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 import type { ArcadeGame, ArcadeViewProps, GameId } from '@/engine/cartuccia';
-import type { Rng } from '@/engine/caso';
+import { scegli, type Rng } from '@/engine/caso';
 import { piuGrande } from '../piu-grande';
 import { coppieMagiche } from '../coppie';
 import { catena } from '../catena';
@@ -37,32 +37,19 @@ function pezzo<R, A>(g: ArcadeGame<R, A>, d: number, rng: Rng): Pezzo {
   };
 }
 
+function carta<R, A>(gioco: ArcadeGame<R, A>) {
+  return { id: gioco.id, pesca: (d: number, rng: Rng) => pezzo(gioco, d, rng) };
+}
+
 /** Coppie è una griglia intera: esce più di rado degli altri (1 su 7). */
-const MAZZO = [
-  (d: number, rng: Rng) => pezzo(piuGrande, d, rng),
-  (d: number, rng: Rng) => pezzo(stimaLampo, d, rng),
-  (d: number, rng: Rng) => pezzo(catena, d, rng),
-  (d: number, rng: Rng) => pezzo(piuGrande, d, rng),
-  (d: number, rng: Rng) => pezzo(stimaLampo, d, rng),
-  (d: number, rng: Rng) => pezzo(catena, d, rng),
-  (d: number, rng: Rng) => pezzo(coppieMagiche, d, rng),
-];
+const BREVI = [carta(piuGrande), carta(stimaLampo), carta(catena)];
+const MAZZO = [...BREVI, ...BREVI, carta(coppieMagiche)];
 
-/** L'ultimo gioco uscito: il motore chiama `generate` un quesito alla volta. */
-let ultimo: GameId | null = null;
-
-function genera(d: number, rng: Rng): Pezzo {
-  // Mai lo stesso gioco due volte di fila: il bello è il cambio di passo.
-  for (let t = 0; t < 10; t++) {
-    const f = MAZZO[Math.floor(rng() * MAZZO.length)];
-    if (!f) continue;
-    const p = f(d, rng);
-    if (p.gioco !== ultimo || t === 9) {
-      ultimo = p.gioco;
-      return p;
-    }
-  }
-  return pezzo(piuGrande, d, rng);
+function genera(d: number, rng: Rng, precedente?: Pezzo): Pezzo {
+  // Nessuna memoria fra due partite. Anche se si rigenera un doppione,
+  // il gioco da escludere è sempre quello mostrato per ultimo.
+  const gioco = scegli(rng, MAZZO.filter((g) => g.id !== precedente?.gioco));
+  return gioco.pesca(d, rng);
 }
 
 function Vista(props: ArcadeViewProps<Pezzo, unknown>) {

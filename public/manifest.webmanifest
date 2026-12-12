@@ -10,8 +10,29 @@
   "background_color": "#0a134d",
   "theme_color": "#0a134d",
   "icons": [
-    { "src": "/icona-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icona-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/icona-maschera-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/gatto-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/gatto-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "id": "/",
+  "shortcuts": [
+    {
+      "name": "Due strade",
+      "url": "/?due=22",
+      "icons": [
+        {
+          "src": "/gatto-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

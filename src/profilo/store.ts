@@ -41,9 +41,13 @@ type Profilo = {
   /** Sfide del giorno giocate: data → risultato. */
   sfide: Record<string, { punteggio: number; stelle: Stelle; gioco: GameId }>;
   vibrazione: boolean;
+  /** Traguardi raggiunti con due conti diversi. I conti restano solo nella partita. */
+  strade: number[];
 };
 
 export type RiepilogoPartita = {
+  /** Primo risultato della sfida, quello da condividere anche dopo una riprova. */
+  primaSfida?: Profilo['sfide'][string];
   xpGuadagnati: number;
   livelloPrima: number;
   livelloDopo: number;
@@ -100,6 +104,7 @@ type Azioni = {
   saltaATappa: (tappa: number) => void;
   /** Cancella tutto e ricomincia dal benvenuto. */
   azzera: () => void;
+  segnaStrade: (meta: number) => void;
 };
 
 const INIZIALE: Profilo = {
@@ -121,6 +126,7 @@ const INIZIALE: Profilo = {
   giorniGiocati: [],
   sfide: {},
   vibrazione: true,
+  strade: [],
 };
 
 function datiMedaglie(p: Profilo): DatiMedaglie {
@@ -207,7 +213,9 @@ export const useProfilo = create<Profilo & Azioni>()(
           giornata,
           missioniPremiate: [...prima.missioniPremiate.filter((id) => id.startsWith(oggi)), ...missioniNuove.map((m) => m.id)],
           xp: prima.xp + xpGuadagnati,
-          bravura: { ...prima.bravura, [gioco]: bravuraDopo },
+          // La sfida usa una difficoltà comune e si può ripetere a memoria.
+          // Non è una misura affidabile del livello personale.
+          bravura: sfida ? prima.bravura : { ...prima.bravura, [gioco]: bravuraDopo },
           record: { ...prima.record, [gioco]: Math.max(recordPrima, punteggio) },
           stelleMigliori: {
             ...prima.stelleMigliori,
@@ -223,7 +231,8 @@ export const useProfilo = create<Profilo & Azioni>()(
           livelloPrima: livelloDa(prima.xp).livello,
           livelloDopo: livelloDa(prima.xp + xpGuadagnati).livello,
           bravuraPrima: prima.bravura[gioco] ?? 0,
-          bravuraDopo,
+          bravuraDopo: sfida ? (prima.bravura[gioco] ?? 0) : bravuraDopo,
+          primaSfida: sfida ? sfide[sfida] : undefined,
           recordPrima,
           streak: streak.giorni,
           cartaNuova,
@@ -245,6 +254,9 @@ export const useProfilo = create<Profilo & Azioni>()(
         set({ stelleLivelli: stelle });
       },
       azzera: () => set({ ...INIZIALE }),
+      segnaStrade: meta => {
+        if (!get().strade.includes(meta)) set({ strade: [...get().strade, meta] });
+      },
       setMuto: (muto) => set({ muto }),
       completaBenvenuto: (motivo, obiettivo) => set({ benvenuto: { fatto: true, motivo, obiettivo } }),
       setObiettivo: (obiettivo) => set({ benvenuto: { ...get().benvenuto, obiettivo } }),
@@ -257,7 +269,7 @@ export const useProfilo = create<Profilo & Azioni>()(
       // Chiave versionata: se cambia la forma del profilo, si alza il numero
       // e si scrive la migrazione in `migrate`.
       name: 'matemagica-profilo',
-      version: 4,
+      version: 5, // v4 → v5 aggiunge strade vuoto conservando gli altri progressi.
       // v1 → v2 (B2): sentiero, collezione, spiegazioni.
       // v2 → v3: benvenuto, giornata, missioni. Chi ha già giocato salta il benvenuto.
       // v3 → v4: statistiche, salva-fiamma, calendario, sfide del giorno, vibrazione

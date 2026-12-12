@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { precaricaFogli } from '@/anim/precarica';
 import { setMutoAudio, setVibrazioneAudio, suona } from '@/audio/sfx';
 import type { GameId } from '@/engine/cartuccia';
@@ -10,6 +10,7 @@ import { GIOCHI } from '@/games/registro';
 import { useProfilo } from '@/profilo/store';
 import { Collezione } from '@/ui/Collezione';
 import { Intestazione } from '@/ui/Intestazione';
+import { DueStrade } from '@/due/DueStrade';
 import { Icona } from '@/ui/kit';
 import { Palestra } from '@/ui/Palestra';
 import { SpiegazioneSchermo, StoriaSchermo } from '@/ui/Schede';
@@ -24,6 +25,7 @@ import { sfidaDel } from '@/profilo/sfida';
 type Scheda = 'sentiero' | 'palestra' | 'collezione' | 'profilo';
 
 type Schermata =
+  | { tipo: 'due' }
   | { tipo: 'scheda'; scheda: Scheda }
   | { tipo: 'spiegazione'; gioco: GameId; poi: Schermata }
   | { tipo: 'partita'; gioco: GameId; livello?: string; sfida?: string; salto?: number }
@@ -38,13 +40,17 @@ function useNavigazione() {
   const [pila, setPila] = useState<Schermata[]>([{ tipo: 'scheda', scheda: 'sentiero' }]);
 
   useEffect(() => {
-    const indietro = () => setPila((p) => (p.length > 1 ? p.slice(0, -1) : p));
+    const indietro = () => {
+      setPila((p) => (p.length > 1 ? p.slice(0, -1) : p));
+      window.scrollTo(0, 0);
+    };
     window.addEventListener('popstate', indietro);
     return () => window.removeEventListener('popstate', indietro);
   }, []);
 
   const apri = useCallback((s: Schermata) => {
     window.history.pushState(null, '');
+    window.scrollTo(0, 0);
     setPila((p) => [...p, s]);
   }, []);
   const sostituisci = useCallback((s: Schermata) => setPila((p) => [...p.slice(0, -1), s]), []);
@@ -60,8 +66,8 @@ function useNavigazione() {
 }
 
 /** Tutte le schermate stanno nella colonna di un telefono, anche su tablet e computer. */
-function Colonna({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto grid min-h-full max-w-md grid-cols-[minmax(0,1fr)]">{children}</div>;
+function Colonna({ children, piena }: { children: React.ReactNode; piena?: boolean }) {
+  return <div className={'mx-auto grid min-h-full max-w-md grid-cols-[minmax(0,1fr)]' + (piena ? '' : ' cornice')}>{children}</div>;
 }
 
 export default function App() {
@@ -96,15 +102,26 @@ export default function App() {
   const giocaSalto = (tappa: number) => nav.apri({ tipo: 'partita', gioco: 'misto', salto: tappa });
   const giocaSfida = () => {
     const oggi = giornoLocale(new Date());
-    gioca(sfidaDel(oggi).gioco, undefined, oggi);
+    gioca(useProfilo.getState().sfide[oggi]?.gioco ?? sfidaDel(oggi).gioco, undefined, oggi);
   };
 
   const { cima } = nav;
 
+  // Un invito apre il tavolo anche per chi non ha ancora iniziato il viaggio.
+  const [invito, setInvito] = useState(() => new URLSearchParams(location.search).get('due') === '22');
+  if (invito || cima.tipo === 'due') {
+    return <Colonna piena><DueStrade onEsci={() => {
+      if (!invito) return nav.chiudi();
+      history.replaceState(null, '', location.pathname);
+      setInvito(false);
+      if (!benvenutoFatto) completaBenvenuto('', 3);
+    }} /></Colonna>;
+  }
+
   // Prima apertura: benvenuto; il gatto entra dalla porta e si apre il mondo sul primo luogo.
   if (!benvenutoFatto && cima.tipo === 'scheda') {
     return (
-      <Colonna>
+      <Colonna piena>
       <Benvenuto
         onFine={(motivo, obiettivo) => {
           completaBenvenuto(motivo, obiettivo);
@@ -139,7 +156,7 @@ export default function App() {
         sfida={cima.sfida}
         salto={cima.salto}
         onPrimaStella={setAppenaFatto}
-        onEsci={(cartaNuova) => (cartaNuova ? nav.sostituisci({ tipo: 'storia', id: cartaNuova, nuova: true }) : nav.chiudi())}
+        onEsci={nav.chiudi}
       />
       </Colonna>
     );
@@ -160,6 +177,8 @@ export default function App() {
         <SentieroPaese
           onLivello={(l) => gioca(l.gioco, l.id)}
           onSfida={giocaSfida}
+          onDue={() => nav.apri({ tipo: 'due' })}
+          onStoria={id => nav.apri({ tipo: 'storia', id, nuova: true })}
           appenaFatto={appenaFatto}
           onVisto={() => setAppenaFatto(undefined)}
         />
@@ -190,13 +209,13 @@ export default function App() {
 
 function Schede({ attiva, onScheda }: { attiva: Scheda; onScheda: (s: Scheda) => void }) {
   const voci: { s: Scheda; icona: 'mappa' | 'fulmine' | 'carte' | 'persona'; nome: string }[] = [
-    { s: 'sentiero', icona: 'mappa', nome: 'Sentiero' },
+    { s: 'sentiero', icona: 'mappa', nome: 'Viaggio' },
     { s: 'palestra', icona: 'fulmine', nome: 'Palestra' },
-    { s: 'collezione', icona: 'carte', nome: 'Collezione' },
+    { s: 'collezione', icona: 'carte', nome: 'Carte' },
     { s: 'profilo', icona: 'persona', nome: 'Profilo' },
   ];
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 rounded-t-3xl bg-panna-100 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgb(0_0_0/0.25)]">
+    <nav className="menu-gioco fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md pb-[env(safe-area-inset-bottom)]">
       <div className="mx-auto flex max-w-md">
         {voci.map((v) => {
           const on = v.s === attiva;
@@ -207,12 +226,12 @@ function Schede({ attiva, onScheda }: { attiva: Scheda; onScheda: (s: Scheda) =>
                 if (!on) suona('tap');
                 onScheda(v.s);
               }}
-              className={`flex flex-1 flex-col items-center gap-0.5 pt-2.5 pb-2 text-xs ${on ? 'font-bold text-notte-800' : 'text-inchiostro-chiaro'}`}
+              className={`flex flex-1 flex-col items-center gap-0.5 pt-2.5 pb-2 text-xs ${on ? 'font-extrabold text-oro-400' : 'font-bold text-panna-100/80'}`}
               aria-current={on ? 'page' : undefined}
             >
-              <Icona nome={v.icona} className={`h-7 w-7 ${on ? 'fill-azzurro' : ''}`} />
+              <Icona nome={v.icona} className={`h-7 w-7 ${on ? 'fill-oro-400/20' : ''}`} />
               {v.nome}
-              <span className={`mt-0.5 h-0.5 w-6 rounded-full ${on ? 'bg-notte-800' : 'bg-transparent'}`} />
+              <span className={`mt-0.5 h-0.5 w-6 rounded-full ${on ? 'bg-oro-400' : 'bg-transparent'}`} />
             </button>
           );
         })}
@@ -237,14 +256,12 @@ function Partita({
   salto?: number;
   /** Il livello del sentiero ha appena preso la sua prima stella. */
   onPrimaStella: (livello: string) => void;
-  onEsci: (cartaNuova?: string) => void;
+  onEsci: () => void;
 }) {
   const saltaATappa = useProfilo((p) => p.saltaATappa);
   const bravura = useProfilo((p) => p.bravura[gioco] ?? 0);
   const record = useProfilo((p) => p.record[gioco] ?? 0);
   const registra = useProfilo((p) => p.registraPartita);
-  // La carta vinta in una partita si mostra quando si esce dal risultato.
-  const carta = useRef<string | undefined>(undefined);
 
   const onFine = useCallback(
     (f: FinePartita) => {
@@ -262,7 +279,6 @@ function Partita({
         risolti: f.risolti,
         sfida,
       });
-      if (r.cartaNuova) carta.current = r.cartaNuova;
       if (primaVolta && livello) onPrimaStella(livello.id);
       // Test di salto superato (almeno 2 stelle): le tappe prima si aprono. Se il 5° sasso
       // dell'isola sotto prende così la sua prima stella, sulla mappa le nuvole si aprono.
@@ -295,12 +311,14 @@ function Partita({
         salto ? `Salta ${versoTappa(salto)} · servono 2 stelle` : sfida ? 'Sfida del giorno' : livello ? `Livello ${livello.numero}` : 'Palestra'
       }
       inPalestra={!livello && !sfida && !salto}
-      luogo={livello && !sfida && !salto ? livello.numero - 1 : undefined}
+      luogo={livello && livello.numero <= 40 && !sfida && !salto ? livello.numero - 1 : undefined}
       seme={sfida ? sfidaDel(sfida).seme : undefined}
-      condividi={sfida ? (f) => testoSfida(sfida, f.punteggio, f.stelle) : undefined}
+      condividi={sfida ? (f) => {
+        const primo = useProfilo.getState().sfide[sfida] ?? f;
+        return testoSfida(sfida, primo.punteggio, primo.stelle);
+      } : undefined}
       onFine={onFine}
-      // La carta vinta si mostra uscendo, anche se nel frattempo hai rigiocato e sei uscito con ✕.
-      onEsci={() => onEsci(carta.current)}
+      onEsci={onEsci}
     />
   );
 }

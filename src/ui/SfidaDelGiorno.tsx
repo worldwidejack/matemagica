@@ -9,7 +9,7 @@ import { Icona, IconaGioco, Stelline } from './kit';
 
 export function testoSfida(giorno: string, punteggio: number, stelle: number): string {
   const s = sfidaDel(giorno);
-  const g = GIOCHI[s.gioco];
+  const g = GIOCHI[useProfilo.getState().sfide[giorno]?.gioco ?? s.gioco];
   return `Matemagica · Sfida del ${dataBreve(giorno)}\n${g.icona} ${g.titolo}\n${stelleTesto(stelle)}  ${punteggio} punti\n${indirizzo()}`;
 }
 
@@ -21,7 +21,8 @@ export function SfidaDelGiorno({ onGioca, compatta }: { onGioca: () => void; com
   const oggi = giornoLocale(new Date());
   const fatta = useProfilo((p) => p.sfide[oggi]);
   const sfida = sfidaDel(oggi);
-  const g = GIOCHI[sfida.gioco];
+  const gioco = fatta?.gioco ?? sfida.gioco;
+  const g = GIOCHI[gioco];
   const [copiato, setCopiato] = useState(false);
 
   if (compatta) {
@@ -34,7 +35,7 @@ export function SfidaDelGiorno({ onGioca, compatta }: { onGioca: () => void; com
         }}
         className="animate-pop flex min-h-12 items-center gap-1.5 rounded-full border-[1.5px] border-inchiostro bg-oro-400 py-1 pr-3.5 pl-1 text-inchiostro shadow-[3px_4px_0_rgb(0_0_0/0.28)] active:translate-y-0.5"
       >
-        <IconaGioco gioco={sfida.gioco} className="h-8 w-8" />
+        <IconaGioco gioco={gioco} className="h-8 w-8" />
         <span className="titolo text-left text-sm leading-tight font-semibold">
           Sfida
           <br />
@@ -47,7 +48,7 @@ export function SfidaDelGiorno({ onGioca, compatta }: { onGioca: () => void; com
   return (
     <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-oro-300 to-oro-500 p-4 text-inchiostro shadow-[0_6px_0_var(--color-oro-600),0_10px_24px_rgb(0_0_0/0.25)]">
       <div className="flex items-center gap-3">
-        <IconaGioco gioco={sfida.gioco} className="h-16 w-16" />
+        <IconaGioco gioco={gioco} className="h-16 w-16" />
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase">
             <Icona nome="calendario" className="h-4 w-4" /> Sfida del {dataBreve(oggi)}

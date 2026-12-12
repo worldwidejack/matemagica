@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { suona } from '@/audio/sfx';
-import { doveTappa, nomeDellaTappa } from '@/content/isole';
+import { nomeTappa } from '@/content/sentiero';
 import { OBIETTIVI, avanzamento, completata, giornataVuota, missioniDel } from '@/profilo/giornata';
-import { giornoLocale, livelloDa, statoFiamma } from '@/profilo/progressione';
+import { giornoLocale, statoFiamma } from '@/profilo/progressione';
 import { useProfilo } from '@/profilo/store';
 import { Icona, Scheda } from './kit';
 import { livelloCorrente } from './progressi';
@@ -10,7 +10,6 @@ import { SfidaDelGiorno } from './SfidaDelGiorno';
 
 /** Barra in cima: fiamma, stelle, il cerchio "Oggi" (obiettivo + missioni), suono. */
 export function Intestazione({ onSfida }: { onSfida: () => void }) {
-  const xp = useProfilo((p) => p.xp);
   const streak = useProfilo((p) => p.streak);
   const muto = useProfilo((p) => p.muto);
   const setMuto = useProfilo((p) => p.setMuto);
@@ -29,29 +28,16 @@ export function Intestazione({ onSfida }: { onSfida: () => void }) {
   const missioni = missioniDel(oggi);
   const fatte = missioni.filter((m) => completata(m, giornata)).length;
   const quota = Math.min(1, giornata.partite / obiettivo);
-  const liv = livelloDa(xp);
   const tappa = Math.floor(livelloCorrente(stelleLivelli) / 5) + 1;
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex items-center gap-2 bg-notte-900/85 px-3 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-2 backdrop-blur-md">
-        <div className="titolo mr-auto flex items-baseline gap-2 text-panna-50">
-          <span className="text-xl font-semibold">Matemagica</span>
-          <span className="text-xs whitespace-nowrap text-panna-100/60">liv. {liv.livello}</span>
-        </div>
-        <Chip>
-          {/* La fiamma è grigia finché oggi non giochi; il ghiaccio dice che la tiene un salva-fiamma. */}
-          <span aria-hidden className={giocatoOggi ? '' : 'opacity-60 grayscale'}>
-            {protetta ? '🧊' : '🔥'}
-          </span>
-          <span className={fiamma > 0 ? '' : 'opacity-50'}>{fiamma}</span>
-        </Chip>
-        <Chip>
-          <span className="text-oro-500" aria-hidden>
-            ★
-          </span>
-          {stelle}
-        </Chip>
+      <header className="barra sticky top-0 z-30 flex items-center gap-2">
+        <div className="titolo mr-auto text-xl font-extrabold text-panna-50">Mate<span className="text-oro-400">magica</span></div>
+        {fiamma > 0 && <span className="titolo text-sm font-bold" aria-label={fiamma + ' giorni di fila'}>
+          <span aria-hidden className={giocatoOggi ? '' : 'opacity-60 grayscale'}>{protetta ? '🧊' : '🔥'}</span> {fiamma}
+        </span>}
+        <span className="titolo text-sm font-bold" aria-label={stelle + ' stelle'}><span className="text-oro-400">★</span> {stelle}</span>
         <button
           onClick={() => {
             suona('tap');
@@ -62,7 +48,7 @@ export function Intestazione({ onSfida }: { onSfida: () => void }) {
         >
           <Anello quota={quota} />
           <span className="titolo absolute inset-0 flex items-center justify-center text-sm font-semibold text-panna-50">
-            {fatte}/3
+            {Math.min(giornata.partite, obiettivo)}/{obiettivo}
           </span>
         </button>
         <button onClick={() => setMuto(!muto)} className="-m-2 p-3 text-panna-100/80" aria-label={muto ? 'Attiva i suoni' : 'Togli i suoni'}>
@@ -72,7 +58,7 @@ export function Intestazione({ onSfida }: { onSfida: () => void }) {
 
       {aperta && (
         <div className="fixed inset-0 z-40 flex items-end bg-notte-950/60 backdrop-blur-sm" onClick={() => setAperta(false)}>
-          <div className="animate-sale mx-auto w-full max-w-md p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]" onClick={(e) => e.stopPropagation()}>
+          <div className="animate-sale mx-auto max-h-[92dvh] w-full max-w-md overflow-y-auto p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]" onClick={(e) => e.stopPropagation()}>
             <Scheda className="p-5">
               <div className="flex items-center gap-4">
                 <div className="relative h-16 w-16 shrink-0">
@@ -134,7 +120,7 @@ export function Intestazione({ onSfida }: { onSfida: () => void }) {
                 />
               </div>
               <p className="mt-4 text-center text-sm text-inchiostro-chiaro">
-                Sei {doveTappa(tappa)} · {nomeDellaTappa(tappa)}
+                {tappa <= 8 ? 'Tappa ' + tappa + ' di 8' : nomeTappa(tappa)}
                 {salvaFiamma > 0 && ` · 🧊 ×${salvaFiamma}`}
               </p>
             </Scheda>
@@ -142,14 +128,6 @@ export function Intestazione({ onSfida }: { onSfida: () => void }) {
         </div>
       )}
     </>
-  );
-}
-
-function Chip({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="titolo flex items-center gap-1 rounded-full bg-panna-100/95 px-2.5 py-1 text-base font-semibold text-inchiostro tabular-nums shadow">
-      {children}
-    </span>
   );
 }
 

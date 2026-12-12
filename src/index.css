@@ -338,7 +338,7 @@ body::after {
   to { opacity: 1; }
 }
 
-/* «Perché sei qui?»: la notte scende dall'alto sulla soglia, così titolo e riquadri si leggono. */
+/* L’ingresso: la notte scende dall'alto sulla soglia, così titolo e riquadri si leggono. */
 .velo-soglia {
   background: linear-gradient(rgb(3 12 36 / 0.75) 0%, rgb(3 12 36 / 0.4) 38%, rgb(3 12 36 / 0) 60%);
 }
@@ -372,7 +372,7 @@ body::after {
   100% { opacity: 0; }
 }
 .luce-svanisce {
-  animation: luce-svanisce 1.4s ease-out forwards;
+  animation: luce-svanisce .75s ease-out forwards;
 }
 @keyframes nasce {
   0% { transform: translate(-50%, -50%) scale(0.4); }
@@ -384,4 +384,118 @@ body::after {
 }
 @media (prefers-reduced-motion: reduce) {
   .linea-via, .scoppia, .anello-luce, .luce-svanisce, .nasce { animation-duration: 1ms; }
+}
+
+/* Dal portale al sentiero. La cornice scura continua il bordo del dipinto. */
+@theme {
+  --color-mezzanotte: #070f32;
+  --color-rame: #dd7939;
+}
+:root {
+  --testata: calc(60px + env(safe-area-inset-top));
+  --piede: calc(72px + env(safe-area-inset-bottom));
+}
+body { padding-block: 0; background-color: var(--color-mezzanotte); }
+#root { background: var(--color-mezzanotte); min-height: 100dvh; }
+#root > div:first-child { background-color: var(--color-mezzanotte); }
+.cornice { padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom); }
+.cornice > div { background-color: var(--color-notte-900); }
+.cornice > .fine-luogo { min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+button:focus-visible, [role=button]:focus-visible { outline: 3px solid var(--color-oro-300); outline-offset: 4px; }
+.occhiello {
+  font: 900 12px/1.3 var(--font-corpo);
+  color: var(--color-oro-400); letter-spacing: .16em;
+  text-transform: uppercase; text-align: center;
+}
+.tessera {
+  color: var(--color-inchiostro); background: var(--color-panna-50);
+  border-radius: 17px 19px 16px 18px; height: clamp(52px,8.5svh,78px);
+  display: grid; place-items: center; padding-top: 5px;
+  font: 800 clamp(30px,8.5vw,41px)/1 var(--font-display);
+  box-shadow: inset 0 -2px var(--color-panna-100),0 6px var(--color-panna-200),0 10px 0 rgb(0 0 0/.15);
+  transition: translate .16s var(--ease-rimbalzo),background-color .12s;
+}
+.tessera[aria-pressed=true] {
+  background: var(--color-oro-400); translate: 0 -6px;
+  box-shadow: 0 6px var(--color-rame),0 9px 0 rgb(0 0 0/.2);
+}
+.tessera:active { translate: 0 3px; }
+.due-tavolo .tessera { font-size: clamp(24px,7vw,34px); }
+.invito {
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  padding: calc(env(safe-area-inset-top) + clamp(38px, 7.5svh, 80px)) 18px 0;
+  transition: opacity .32s ease, translate .34s;
+}
+.invito-aperto { pointer-events: none; opacity: 0; translate: 0 -16px; }
+.invito-suoni { position: absolute; top: calc(4px + env(safe-area-inset-top)); right: 7px; color: var(--color-panna-100); }
+.marchio {
+  color: var(--color-panna-50); font-size: clamp(40px,12.7vw,59px); line-height: 1;
+  font-weight: 850; letter-spacing: -.055em; rotate: -4deg;
+  text-shadow: 0 4px 0 var(--color-notte-700); position: relative;
+  margin-bottom: clamp(26px,4.4svh,50px);
+}
+.marchio span span { color: var(--color-oro-400); }
+.marchio::before,.marchio::after { position: absolute; content: '✦'; font-size: .5em; color: var(--color-oro-300); }
+.marchio::before { top: -.5em; left: -.55em; }
+.marchio::after { right: -.56em; bottom: -.14em; color: var(--color-panna-50); }
+.istruzione { font-size: clamp(17px,5vw,22px); font-weight: 650; margin: 8px 0 17px; }
+.chiavi { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; width: min(100%,324px); }
+.chiavi button:nth-child(odd) { rotate: -3deg; }
+.chiavi button:nth-child(even) { rotate: 3deg; }
+.soglia .velo-soglia { background: linear-gradient(var(--color-mezzanotte),transparent 58%); }
+.barra {
+  height: var(--testata); padding: env(safe-area-inset-top) 16px 0;
+  background: var(--color-mezzanotte); color: var(--color-panna-50);
+}
+.menu-gioco { background: var(--color-mezzanotte); border-top: 1px solid rgb(255 246 230/.12); }
+.viaggio {
+  min-height: 466px; height: calc(100dvh - var(--testata) - var(--piede));
+  position: relative; background: var(--color-mezzanotte);
+  isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  margin-bottom: var(--piede);
+}
+.panorama { position: absolute; top: 7%; bottom: 11%; inset-inline: 0; z-index: 0; overflow: hidden; }
+.panorama::after { content: ''; pointer-events: none; position: absolute; inset: 0; z-index: 10;
+  background: linear-gradient(var(--color-mezzanotte),transparent 29%,transparent 73%,var(--color-mezzanotte) 100%); }
+.titolo-luogo { padding: clamp(8px,2.4dvh,26px) 8px 0; z-index: 1; text-align: center; pointer-events: none; }
+.titolo-luogo h1 { margin-top: 7px; font-size: clamp(25px,7.8vw,36px); font-weight: 770; line-height: 1.08; text-shadow: 0 3px 1px var(--color-mezzanotte); }
+.stelle-tappa { display: flex; align-items: center; justify-content: center; margin: 8px 0; gap: 14px; }
+.stelle-tappa span { color: var(--color-panna-100); opacity: .48; font-size: 15px; }
+.stelle-tappa .presa { color: var(--color-oro-400); opacity: 1; }
+.stelle-tappa .qui { color: var(--color-oro-400); opacity: 1; scale: 1.55; }
+.azioni-viaggio { z-index: 11; display: grid; width: min(100% - 32px,358px); gap: 12px; padding-bottom: 5px; }
+.gioca { padding: 8px 17px 8px 10px; min-height: 58px; justify-content: space-between; gap: 5px; font-size: clamp(17px,5vw,21px); font-weight: 770; }
+.gioca > span { display: flex; align-items: center; gap: 10px; }
+.alternative { display: grid; grid-template-columns: 1fr 1fr; position: relative; }
+.alternative::after { content: ''; position: absolute; top: 23%; bottom: 23%; left: 50%; width: 1px; background: rgb(255 242 207/.24); }
+.alternative button, .premio-carta { font-size: 15px; color: var(--color-panna-50); font-weight: 800; display: flex; gap: 7px; align-items: center; justify-content: center; min-height: 46px; }
+.alternative svg { color: var(--color-oro-400); }
+.premio-carta { background: var(--color-panna-50); color: var(--color-inchiostro); border-radius: 25px; padding: 0 16px; justify-self: center; }
+@media (max-width: 359px) {
+  .barra { gap: 4px; padding-inline: 10px; }
+  .barra .text-xl { font-size: 17px; }
+  .alternative button { font-size: 14px; }
+}
+@media (max-height: 670px) {
+  .invito { padding-top: calc(34px + env(safe-area-inset-top)); }
+  .marchio { font-size: 39px; margin-bottom: 20px; }
+  .istruzione { margin: 5px 0 13px; }
+  .titolo-luogo { padding-top: 9px; }
+  .titolo-luogo h1 { font-size: 25px; }
+  .azioni-viaggio { gap: 7px; padding-bottom: 1px; }
+}
+.cartolina {
+  position: relative; display: flex; flex-direction: column; isolation: isolate;
+  align-items: center; justify-content: space-between;
+  overflow: hidden; width: 100%; aspect-ratio: .95;
+  border-radius: 20px; padding: 14px 6px; background-size: cover;
+  background-position: center; border: 2px solid rgb(255 246 230/.24);
+}
+.cartolina::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(rgb(7 15 50/.61),rgb(7 15 50/.5),rgb(7 15 50/.95)); }
+.cartolina.aperta { border-color: var(--color-oro-400); }
+.cartolina.aperta::before { background: linear-gradient(rgb(7 15 50/.75),transparent,rgb(7 15 50/.94)); }
+.numero-carta { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .16em; }
+@media (max-width: 359px) {
+  .due-tavolo .tessera[data-lunga=true] { min-width: 63px; }
+  .due-foglio { padding-inline: 14px; }
 }

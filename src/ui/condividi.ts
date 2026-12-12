@@ -28,5 +28,6 @@ export function stelleTesto(n: number): string {
 }
 
 export function indirizzo(): string {
-  return typeof location === 'undefined' ? '' : location.origin;
+  if (typeof location === 'undefined') return '';
+  return location.hostname === 'appassets.androidplatform.net' ? 'https://matemagica-teal.vercel.app' : location.origin;
 }

@@ -74,7 +74,16 @@ function Vista({ round, onAnswer, locked, given, correct }: ArcadeViewProps<Roun
         onPointerDown={giu(lato)}
         onPointerMove={muovi}
         onPointerUp={su}
-        onPointerCancel={su}
+        onPointerCancel={() => { inizio.current = null; setPremuto(null); }}
+        role="button"
+        tabIndex={locked ? -1 : 0}
+        aria-label={e.testo}
+        onKeyDown={(ev) => {
+          if (!locked && !feedback && (ev.key === 'Enter' || ev.key === ' ')) {
+            ev.preventDefault();
+            dai(lato);
+          }
+        }}
         className={[
           'absolute bottom-full mb-1 flex h-[88px] w-[47%] touch-none flex-col items-center justify-center rounded-2xl border-2 px-2 select-none',
           lato === 'a' ? 'left-0' : 'right-0',
@@ -104,7 +113,7 @@ function Vista({ round, onAnswer, locked, given, correct }: ArcadeViewProps<Roun
 
   return (
     <div className="flex flex-col items-center">
-      <p className="mb-2 text-center text-panna-100/60">Spingi giù il più pesante</p>
+      <p className="mb-2 titolo text-center text-xl font-bold text-panna-50">Tocca il valore più grande</p>
       <div className="relative mt-[104px] h-[110px] w-full max-w-[360px]">
         {/* L'asse: ruota attorno al perno; i pesi ci stanno sopra e girano con lui. */}
         <div
