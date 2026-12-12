@@ -1,6 +1,6 @@
 # Matemagica
 
-**[Gioca a Matemagica](https://matemagica-teal.vercel.app/)**
+**[Gioca a Matemagica](https://matemagica-teal.vercel.app/gioca)**
 
 Un gatto nero, un filo pieno di uccellini e una città in bilico. Giochi brevi di numeri, logica e intuito. Un progetto di Jack e suo papà.
 
@@ -26,5 +26,7 @@ npm run preview
 ```
 
 Per verificare il gioco offline usa la build di produzione in locale o su HTTPS. Il service worker si genera durante la build.
+
+Per verificare un aggiornamento lascia aperta una scheda con la versione precedente. Apri `/gioca` nello stesso browser. Questa pagina usa lo stesso salvataggio di `/` e raggiunge il sito anche con le prime versioni della cache offline. Dopo l’installazione verifica anche `/`, poi riapri entrambi gli indirizzi senza rete. La partita nella prima scheda deve rimanere al suo posto.
 
 [Compilazione per Android](android/README.md) · [Ricerca sul gioco](docs/ricerca/partita-12-dicembre.md)
