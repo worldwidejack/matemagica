@@ -119,8 +119,9 @@
   margin-bottom: 5px;
 }
 
-/* Le coppie accendono la costellazione sotto le zampe del gatto. */
-.osservatorio[data-gioco='coppie'] > .assistente {
+/* La bilancia e le coppie hanno già il loro gatto, anche in Lampo misto. */
+.osservatorio[data-gioco='coppie'] > .assistente,
+.osservatorio[data-gioco='misto']:has(.coppie-stelle, .confronto) > .assistente {
   display: none;
 }
 .osservatorio .coppie-stelle {
@@ -441,6 +442,12 @@
   opacity: 0.68;
 }
 @media (max-height: 700px) {
+  .osservatorio[data-gioco='misto']:has(.coppie-stelle, .confronto) main > div > p:first-child {
+    display: none;
+  }
+  .osservatorio[data-gioco='misto'] main > div {
+    gap: 5px;
+  }
   .osservatorio[data-gioco] > main {
     padding-block: 5px;
   }

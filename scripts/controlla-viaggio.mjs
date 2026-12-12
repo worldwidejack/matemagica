@@ -60,6 +60,8 @@ async function misura(etichetta) {
     const dx = v.scrollWidth - innerWidth,
       dy = v.scrollHeight - innerHeight;
     const errori = [];
+    const doppio = document.querySelector('.osservatorio:has(.coppie-stelle, .confronto) > .assistente');
+    if (doppio?.getClientRects().length) errori.push('Secondo gatto visibile');
     if (dx > 1 || dy > 1) errori.push('pagina +' + dx + ' × ' + dy + ' px');
     for (const e of document.querySelectorAll('button, [role=button]')) {
       if (!e.getClientRects().length || getComputedStyle(e).visibility === 'hidden') continue;
