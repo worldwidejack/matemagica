@@ -45,7 +45,10 @@
 }
 .nt-mondo {
   isolation: isolate;
+  /* Il fondale prosegue oltre i tetti. Durante una fusione il focus
+     della tessera non deve poter spostare lateralmente tutto il tavolo. */
   overflow: hidden;
+  overflow: clip;
   position: relative;
   background: linear-gradient(to bottom, var(--nt-cielo) 0 42%, var(--nt-notte) 51%);
   color: var(--nt-avorio);
