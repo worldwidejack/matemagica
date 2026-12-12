@@ -1,14 +1,14 @@
 {
   "name": "Matemagica",
   "short_name": "Matemagica",
-  "description": "Allena la mente, un gioco alla volta.",
+  "description": "Un numero al giorno. Due modi di arrivarci.",
   "lang": "it",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0a134d",
-  "theme_color": "#0a134d",
+  "background_color": "#0d1f4b",
+  "theme_color": "#0d1f4b",
   "icons": [
     {
       "src": "/gatto-192.png",

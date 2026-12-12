@@ -1,0 +1,952 @@
+@font-face {
+  font-family: Fraunces;
+  src: url('@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Yesteryear;
+  src: url('@fontsource/yesteryear/files/yesteryear-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  --nt-avorio: #fff1cf;
+  --nt-oro: #ffcf61;
+  --nt-golfo: #72ded0;
+  --nt-penna: #0b1936;
+  --nt-cielo: #0d1f4b;
+  --nt-notte: #0b1835;
+  --nt-scritto: Fraunces, Georgia, serif;
+}
+.nt-attesa {
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 26px;
+  font-weight: 800;
+}
+.nt-avviso {
+  position: fixed;
+  bottom: env(safe-area-inset-bottom);
+  font-weight: 800;
+  left: 50%;
+  translate: -50%;
+  width: max-content;
+  max-width: 100%;
+  text-align: center;
+  z-index: 90;
+  padding: 2px 10px;
+  color: var(--nt-penna);
+  background: var(--nt-oro);
+  font-size: 13px;
+  pointer-events: none;
+}
+.nt-mondo {
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+  background: linear-gradient(to bottom, var(--nt-cielo) 0 42%, var(--nt-notte) 51%);
+  color: var(--nt-avorio);
+  text-align: center;
+  font-weight: 750;
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.nt-scena,
+.nt-menu {
+  container-type: size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 500px);
+  margin: auto;
+  height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  min-height: 535px;
+  max-height: 1050px;
+}
+.nt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 0 4cqw;
+  height: clamp(57px, 10.6cqh, 110px);
+  flex-shrink: 0;
+  z-index: 2;
+}
+.nt-header h1 {
+  font:
+    400 min(15.7cqw, 7.6cqh)/1 Yesteryear,
+    Georgia,
+    serif;
+  letter-spacing: -0.025em;
+  rotate: -5deg;
+  text-shadow: 0 3px #040d23;
+  margin-top: -0.04em;
+}
+.nt-header button,
+.nt-testo,
+.nt-principale,
+.nt-comandi button,
+.nt-piede button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  font-weight: 840;
+  line-height: 1.13;
+}
+.nt-header button {
+  min-width: 44px;
+}
+.nt-header svg {
+  width: 26px;
+  height: 26px;
+}
+.nt-data {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  z-index: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: clamp(11px, 3.2cqw, 15px);
+  font-weight: 900;
+  color: var(--nt-oro);
+  line-height: 1.4;
+  margin-bottom: 1cqh;
+}
+.nt-data:before,
+.nt-data:after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  rotate: 45deg;
+  background: var(--nt-oro);
+}
+.nt-teatro {
+  height: 35cqh;
+  width: 100%;
+  display: flex;
+  position: relative;
+  align-items: end;
+  justify-content: center;
+}
+.nt-veduta {
+  height: 100%;
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+.nt-cible {
+  font-family: var(--nt-scritto);
+  font-weight: 790;
+  font-variant-numeric: lining-nums;
+}
+.nt-gatto {
+  cursor: pointer;
+}
+.nt-banco,
+.nt-vittoria {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  flex: 1 0 auto;
+  min-height: 0;
+}
+.nt-banco:before,
+.nt-vittoria:before {
+  content: '';
+  position: absolute;
+  inset: -3.8cqh -100vw 0;
+  background: linear-gradient(transparent, var(--nt-notte) 5.2cqh);
+  pointer-events: none;
+  z-index: -1;
+}
+.nt-conto {
+  display: grid;
+  place-content: center;
+  gap: 0.45cqh;
+  min-height: 10.1cqh;
+  width: 98%;
+}
+.nt-conto h2,
+.nt-vittoria h2,
+.nt-istruzioni h2 {
+  font: 730 clamp(21px, min(7.5cqw, 4cqh), 38px)/1.08 var(--nt-scritto);
+  letter-spacing: -0.025em;
+}
+.nt-conto small {
+  color: var(--nt-golfo);
+  font-size: clamp(13px, 3.65cqw, 18px);
+}
+.nt-conto p,
+.nt-vittoria > p {
+  font-size: clamp(14px, 4.2cqw, 20px);
+  line-height: 1.22;
+  text-wrap: balance;
+  color: #cbdaf2;
+  padding: 0 2cqw;
+}
+.nt-conto[data-umore='dubbio'] h2 {
+  color: #ffb089;
+  font-size: min(6.3cqw, 3.6cqh);
+  animation: nt-testa 0.36s;
+}
+.nt-conto[data-umore='aiuto'] h2 {
+  color: var(--nt-oro);
+}
+.nt-tessere,
+.nt-operatori,
+.nt-comandi,
+.nt-piede {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 87cqw;
+  gap: 3.3cqw;
+}
+.nt-tessere {
+  padding-block: 1.25cqh 1.65cqh;
+}
+.nt-tessere button,
+.nt-operatori button,
+.nt-principale {
+  font: 730 min(12cqw, 6.45cqh)/1 var(--nt-scritto);
+  color: var(--nt-penna);
+  background: var(--nt-avorio);
+  border-radius: clamp(12px, 4.5cqw, 22px);
+  box-shadow:
+    0 5px #ce8655,
+    0 10px 0 #070f24;
+  height: clamp(52px, min(24cqw, 10.25cqh), 110px);
+  flex: 1;
+  min-width: 0;
+  max-width: 34cqw;
+  transition:
+    translate 0.17s,
+    background-color 0.17s,
+    box-shadow 0.16s;
+}
+.nt-tessere button[data-cifre='3'] {
+  font-size: min(9.8cqw, 5.2cqh);
+}
+.nt-tessere button[data-cifre='4'],
+.nt-tessere button[data-cifre='5'] {
+  font-size: min(8.7cqw, 4.6cqh);
+}
+.nt-operatori {
+  gap: 4.7cqw;
+  padding: 1.1cqh 0;
+}
+.nt-operatori button {
+  max-width: min(17.5cqw, 8.5cqh);
+  border-radius: 50%;
+  height: auto;
+  min-width: 44px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: var(--nt-golfo);
+  box-shadow:
+    0 4px #198c99,
+    0 8px #050f26;
+}
+.nt-operatori svg {
+  width: 54%;
+  height: auto;
+}
+.nt-operatori button:disabled {
+  background: #263c60;
+  color: #b1c8e2;
+  box-shadow: 0 4px #08102a;
+}
+.nt-mondo button:active:enabled {
+  translate: 0 2px;
+}
+.nt-tessere button[aria-pressed='true'],
+.nt-operatori button[aria-pressed='true'] {
+  translate: 0 -4px;
+  box-shadow:
+    0 5px #e67332,
+    0 9px #070d24;
+  background: var(--nt-oro);
+  outline: 2px solid var(--nt-avorio);
+  outline-offset: 3px;
+}
+.nt-mondo button:focus-visible {
+  outline: 3px dashed var(--nt-golfo);
+  outline-offset: 4px;
+}
+.nt-comandi {
+  justify-content: space-between;
+  gap: 0;
+  min-height: 48px;
+}
+.nt-comandi button,
+.nt-testo {
+  font-size: clamp(14px, 4.1cqw, 19px);
+  white-space: nowrap;
+  min-width: 44px;
+}
+.nt-comandi button:disabled {
+  color: #8798b6;
+}
+.nt-comandi button:first-child {
+  justify-content: start;
+  flex: 1;
+}
+.nt-comandi button:last-child {
+  color: var(--nt-oro);
+  justify-content: end;
+  flex: 1;
+}
+.nt-comandi svg,
+.nt-piede svg,
+.nt-testo svg {
+  width: 1.38em;
+  height: 1.38em;
+  flex-shrink: 0;
+}
+.nt-piede {
+  margin: 0 auto;
+  width: 92cqw;
+  gap: 0;
+  justify-content: space-evenly;
+  border-top: 1px solid #7990b055;
+  height: clamp(47px, 7.75cqh, 82px);
+  flex-shrink: 0;
+}
+.nt-piede button {
+  color: #c4dbf3;
+  font-size: clamp(12.5px, 3.85cqw, 18px);
+  padding: 0 1.1cqw;
+}
+.nt-piede svg {
+  color: var(--nt-golfo);
+}
+.nt-vittoria h2 {
+  font-size: min(11.25cqw, 6.3cqh);
+  color: var(--nt-oro);
+}
+.nt-vie {
+  display: grid;
+  gap: 1cqh;
+}
+.nt-vie p {
+  font: 680 clamp(19px, 6.3cqw, 30px)/1.3 var(--nt-scritto);
+  letter-spacing: -0.02em;
+}
+.nt-vie em {
+  color: var(--nt-golfo);
+  font-style: normal;
+}
+.nt-finale {
+  display: grid;
+  justify-items: center;
+  gap: 1.7cqh;
+  width: 96%;
+}
+.nt-principale {
+  width: fit-content;
+  max-width: 96%;
+  min-height: clamp(48px, 7.5cqh, 76px);
+  flex: none;
+  font: 900 clamp(16px, 5cqw, 24px)/1.16 var(--font-corpo);
+  padding: 0 1.35em;
+  background: var(--nt-oro);
+  box-shadow: 0 5px #de7739;
+  border-radius: 99px;
+  height: auto;
+}
+.nt-finale > div {
+  display: flex;
+  gap: 6.5cqw;
+}
+.nt-istruzioni {
+  margin: auto;
+  position: fixed;
+  width: min(90vw, 390px);
+  border: 0;
+  border-radius: 20px;
+  max-height: 88dvh;
+  background: var(--nt-avorio);
+  color: var(--nt-penna);
+  text-align: left;
+}
+.nt-istruzioni::backdrop {
+  background: #010923bd;
+}
+.nt-istruzioni > div {
+  padding: 24px;
+  display: grid;
+  gap: 15px;
+  font-size: 16px;
+  line-height: 1.36;
+}
+.nt-istruzioni h2 {
+  text-align: center;
+}
+.nt-istruzioni button {
+  margin: auto;
+  min-height: 48px;
+  font-size: 18px;
+}
+.nt-esempio {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  align-items: center;
+  font: 700 26px var(--nt-scritto);
+}
+.nt-esempio svg {
+  width: 22px;
+}
+.nt-esempio b {
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  width: 44px;
+  height: 46px;
+  background: var(--nt-penna);
+  color: var(--nt-avorio);
+}
+.nt-esempio b:last-child {
+  background: #197060;
+}
+.nt-menu {
+  min-height: 760px;
+}
+.nt-menu nav {
+  width: 89%;
+  margin: 12px auto;
+  display: grid;
+  flex: 1;
+}
+.nt-menu nav button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 4cqw;
+  border-block-start: 1px solid #fdecbd40;
+  padding: 9px 5px;
+}
+.nt-menu nav button > svg {
+  width: 7.6cqw;
+  height: auto;
+  color: var(--nt-oro);
+}
+.nt-menu nav button > svg:last-child {
+  margin-left: auto;
+  width: 5.4cqw;
+  color: var(--nt-golfo);
+}
+.nt-menu strong {
+  font: 700 clamp(19px, 5.4cqw, 25px)/1.3 var(--nt-scritto);
+  letter-spacing: -0.02em;
+}
+.nt-menu small {
+  display: block;
+  color: #cadbf2;
+  font-size: clamp(13px, 3.5cqw, 16px);
+}
+@container (height < 680px) {
+  .nt-teatro {
+    height: 29cqh;
+  }
+  .nt-tessere {
+    padding-block: 7px 10px;
+  }
+  .nt-operatori {
+    padding: 7px 0;
+  }
+  .nt-conto p {
+    font-size: 14px;
+  }
+  .nt-conto h2 {
+    font-size: 22px;
+  }
+  .nt-vie p {
+    font-size: min(6.2cqw, 23px);
+  }
+  .nt-piede {
+    height: 46px;
+  }
+  .nt-conto {
+    min-height: 63px;
+  }
+  .nt-data {
+    margin: 0;
+  }
+}
+@media (min-width: 535px) {
+  .nt-mondo {
+    display: grid;
+    place-items: center;
+  }
+  .nt-scena {
+    max-height: 980px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nt-oeil {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: nt-battito 6.8s infinite;
+  }
+  .nt-oreille {
+    transform-origin: 53px 98px;
+    animation: nt-ascolta 8.3s infinite;
+  }
+  .nt-oreille-d {
+    transform-origin: 133px 100px;
+    transition: rotate 0.21s;
+  }
+  .nt-dubbio .nt-oreille-d {
+    rotate: 31deg;
+  }
+  .nt-pupille {
+    transition: translate 0.12s;
+  }
+  .nt-menton {
+    transform-origin: 99px 171px;
+    transition: rotate 0.32s cubic-bezier(0.2, 1.56, 0.36, 1) 0.06s;
+  }
+  .nt-coda {
+    transform-origin: 76px 237px;
+    animation: nt-coda 6s ease-in-out infinite;
+  }
+  .nt-seta {
+    transform-origin: 86px 179px;
+    animation: nt-seta 5.7s infinite;
+  }
+  .nt-piuma {
+    animation: nt-cip 6.2s ease-in-out infinite;
+  }
+  .nt-dubbio .nt-tete {
+    transform-origin: 92px 157px;
+    animation: nt-testa 0.43s;
+  }
+  .nt-conta .nt-tete,
+  .nt-aiuto .nt-tete {
+    transform-origin: 92px 157px;
+    animation: nt-assenso 0.58s both;
+  }
+  .nt-centro .nt-salto,
+  .nt-bis .nt-salto,
+  .nt-solletico {
+    transform-origin: 90px 248px;
+    animation: nt-salto 0.73s both;
+  }
+  .nt-bis .nt-piuma {
+    animation: nt-atterra 0.93s both;
+  }
+  .nt-acceso {
+    transform-origin: 248px 122px;
+    animation: nt-fuoco 0.48s both;
+  }
+  .nt-festa h2,
+  .nt-festa .nt-vie p:last-child {
+    animation: nt-compare 0.38s cubic-bezier(0.17, 1.56, 0.45, 1) backwards;
+  }
+  .nt-festa .nt-vie p:last-child {
+    animation-delay: 0.14s;
+  }
+}
+@keyframes nt-battito {
+  0%,
+  36%,
+  39%,
+  73%,
+  76%,
+  80%,
+  83%,
+  100% {
+    scale: 1;
+  }
+  37.8%,
+  74.4%,
+  81.2% {
+    scale: 1 0.06;
+  }
+}
+@keyframes nt-ascolta {
+  0%,
+  31%,
+  36%,
+  40%,
+  100% {
+    rotate: 0deg;
+  }
+  32%,
+  37% {
+    rotate: -13deg;
+  }
+  34%,
+  39% {
+    rotate: 5deg;
+  }
+}
+@keyframes nt-coda {
+  0%,
+  40%,
+  75%,
+  100% {
+    rotate: 0deg;
+  }
+  50% {
+    rotate: -10deg;
+  }
+  62% {
+    rotate: 4deg;
+  }
+}
+@keyframes nt-seta {
+  0%,
+  49%,
+  81%,
+  100% {
+    rotate: 0deg;
+  }
+  56%,
+  68% {
+    rotate: -7deg;
+  }
+  62% {
+    rotate: 6deg;
+  }
+}
+@keyframes nt-cip {
+  0%,
+  38%,
+  45%,
+  100% {
+    transform: none;
+  }
+  39% {
+    transform: scale(1.17, 0.77);
+  }
+  42% {
+    transform: translateY(-13px);
+  }
+  44% {
+    transform: scale(1.1, 0.9);
+  }
+}
+@keyframes nt-testa {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  23% {
+    rotate: -5deg;
+  }
+  57% {
+    rotate: 3deg;
+  }
+}
+@keyframes nt-assenso {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  32% {
+    rotate: 8deg;
+    translate: 0 4px;
+  }
+  65% {
+    rotate: -2deg;
+  }
+}
+@keyframes nt-salto {
+  0%,
+  100% {
+    transform: none;
+  }
+  18% {
+    transform: scale(1.1, 0.8);
+  }
+  30% {
+    transform: translateY(-14px) scale(0.93, 1.08);
+  }
+  45% {
+    transform: translateY(-34px) rotate(4deg);
+  }
+  55% {
+    transform: translateY(-32px) rotate(5deg);
+  }
+  75% {
+    transform: scale(1.09, 0.86);
+  }
+  88% {
+    transform: scale(0.97, 1.04);
+  }
+}
+@keyframes nt-atterra {
+  0%,
+  14% {
+    transform: translate(137px, 206px) rotate(8deg) scale(0.86);
+  }
+  21% {
+    transform: translate(137px, 206px) rotate(8deg) scale(0.99, 0.69);
+  }
+  46% {
+    transform: translate(112px, 48px) rotate(24deg) scale(0.85, 1.06);
+  }
+  62% {
+    transform: translate(59px, -12px) rotate(7deg);
+  }
+  78% {
+    transform: translate(0, 0) rotate(-6deg) scale(1.15, 0.75);
+  }
+  90% {
+    transform: scale(0.98, 1.05);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes nt-fuoco {
+  0%,
+  100% {
+    scale: 1;
+  }
+  37% {
+    scale: 1.1;
+  }
+  63% {
+    scale: 0.98;
+  }
+}
+@keyframes nt-compare {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+    scale: 0.95;
+  }
+}
+.nt-firma {
+  font:
+    400 32px/1 Yesteryear,
+    Georgia,
+    serif;
+  letter-spacing: -0.02em;
+  color: var(--nt-avorio);
+  rotate: -5deg;
+}
+.foyer .galleria > h2,
+.foyer .cielo-stellato > h2 {
+  font: 710 clamp(32px, 9vw, 45px)/1.2 var(--nt-scritto);
+  rotate: 0deg;
+  letter-spacing: -0.04em;
+}
+.foyer .locandine strong,
+.foyer .titolo {
+  font-family: var(--nt-scritto);
+}
+.foyer .locandine strong {
+  font-weight: 680;
+  line-height: 1.16;
+}
+.foyer .galleria .locandine li {
+  rotate: 0deg;
+}
+.nt-scena {
+  z-index: 0;
+}
+.nt-teatro {
+  z-index: -2;
+}
+.nt-veduta {
+  pointer-events: auto;
+}
+.nt-teatro .nt-gatto {
+  pointer-events: visiblePainted;
+}
+.nt-banco,
+.nt-vittoria {
+  isolation: isolate;
+}
+
+@media (min-width: 535px) {
+  .nt-teatro {
+    mask-image: linear-gradient(to right, transparent, #000 26% 74%, transparent);
+    width: 170%;
+    margin-left: -35%;
+    overflow: visible;
+  }
+}
+
+.nt-settimana {
+  width: min(calc(100% - 8px), 92cqw);
+  min-width: min(100%, 308px);
+  margin: 1cqh auto 0;
+}
+.nt-settimana h2 {
+  font: 680 clamp(19px, 5.4cqw, 26px) var(--nt-scritto);
+}
+.nt-settimana > div {
+  display: flex;
+  justify-content: space-between;
+  margin: 9px auto 4px;
+}
+.nt-settimana button {
+  height: 56px;
+  flex: auto;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  border-radius: 12px;
+  font-size: 16px;
+}
+.nt-settimana button[aria-current] {
+  background: var(--nt-avorio);
+  color: var(--nt-penna);
+  font-size: 14px;
+}
+.nt-fari {
+  display: flex;
+  gap: 5px;
+}
+.nt-fari i {
+  width: 6px;
+  height: 6px;
+  rotate: 45deg;
+  border: 1px solid currentColor;
+  opacity: 0.5;
+}
+.nt-fari i[data-accesa='true'] {
+  opacity: 1;
+  background: var(--nt-oro);
+  border-color: #d69131;
+}
+
+.nt-copia {
+  display: grid;
+  justify-items: center;
+  font-size: 13px;
+  color: var(--nt-golfo);
+}
+.nt-copia input {
+  user-select: text;
+  -webkit-user-select: text;
+  width: 43vw;
+  max-width: 210px;
+  color: white;
+  text-align: left;
+  background: #193462;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.nt-mondo:has(~ .nt-avviso) .nt-scena {
+  height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 38px);
+  min-height: 510px;
+}
+@media (min-width: 535px) and (max-height: 535px) and (orientation: landscape) {
+  .nt-mondo {
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    background: var(--nt-cielo);
+  }
+  .nt-scena,
+  .nt-mondo:has(~ .nt-avviso) .nt-scena {
+    width: min(100%, 960px);
+    min-height: 308px;
+    display: grid;
+    grid-template-columns: 42% 58%;
+    grid-template-rows: 17% 8% 1fr 46px;
+  }
+  .nt-header {
+    height: 100%;
+    padding: 0 1.4cqw;
+  }
+  .nt-header h1 {
+    font-size: min(5.3cqw, 10cqh);
+  }
+  .nt-data {
+    font-size: clamp(10px, 1.62cqw, 13px);
+    letter-spacing: 0.08em;
+    margin: 0;
+    gap: 6px;
+  }
+  .nt-teatro {
+    height: 100%;
+    margin: 0;
+    width: 100%;
+    mask-image: linear-gradient(90deg, transparent, #000 12% 91%, transparent);
+  }
+  .nt-banco,
+  .nt-vittoria {
+    grid-column: 2;
+    grid-row: 1/4;
+    background: var(--nt-notte);
+  }
+  .nt-banco:before,
+  .nt-vittoria:before {
+    display: none;
+  }
+  .nt-conto,
+  .nt-vie {
+    min-height: 57px;
+    gap: 1px;
+  }
+  .nt-conto h2,
+  .nt-conto[data-umore='dubbio'] h2 {
+    font-size: clamp(19px, 5.7cqh, 27px);
+  }
+  .nt-conto small {
+    font-size: 13px;
+  }
+  .nt-conto p,
+  .nt-vittoria > p {
+    font-size: 14px;
+  }
+  .nt-tessere,
+  .nt-operatori,
+  .nt-comandi {
+    width: 90%;
+    gap: 2.6cqw;
+  }
+  .nt-tessere button {
+    font-size: 9cqh;
+    border-radius: 14px;
+    height: clamp(47px, 15cqh, 84px);
+  }
+  .nt-tessere button[data-cifre='3'],
+  .nt-tessere button[data-cifre='4'] {
+    font-size: 7.8cqh;
+  }
+  .nt-operatori button {
+    max-width: 13cqh;
+  }
+  .nt-comandi {
+    gap: 0;
+    min-height: 44px;
+  }
+  .nt-comandi button,
+  .nt-testo,
+  .nt-piede button {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .nt-vittoria h2 {
+    font-size: 8.5cqh;
+  }
+  .nt-vie p {
+    font-size: 5.7cqh;
+  }
+  .nt-principale {
+    font-size: 17px;
+  }
+  .nt-piede {
+    grid-column: 1/3;
+    grid-row: 4;
+    width: 100%;
+  }
+}

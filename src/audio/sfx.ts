@@ -1,7 +1,6 @@
 /**
  * Effetti sonori sintetizzati al volo con Web Audio: zero file da scaricare,
- * zero dipendenze. Sono segnaposto: i suoni veri arrivano con l'identità (B8),
- * e basterà cambiare questo file.
+ * zero dipendenze.
  *
  * 23/11: il «giusto» sale di un semitono per ogni risposta giusta di fila (tetto 8),
  * le stelle salgono di tono una dopo l'altra, l'errore è una nota morbida che scende
@@ -16,11 +15,13 @@ export type Suono = 'cip' | 'tap' | 'tick' | 'giusto' | 'sbagliato' | 'combo' | 
 let ctx: AudioContext | null = null;
 /** Il bus d'uscita: un compressore leggero e un filo d'eco, come in una piazza di sera. */
 let uscita: AudioNode | null = null;
+let volume: GainNode | null = null;
 let muto = false;
 let vibrazione = true;
 
 export function setMutoAudio(m: boolean): void {
   muto = m;
+  if(volume && ctx) volume.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, .008);
 }
 
 export function setVibrazioneAudio(v: boolean): void {
@@ -36,7 +37,7 @@ function contesto(): AudioContext | null {
       return null;
     }
   }
-  if (ctx.state === 'suspended') void ctx.resume();
+  if (ctx.state === 'suspended') void ctx.resume().catch(()=>{});
   if (!uscita) {
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -18;
@@ -53,7 +54,8 @@ function contesto(): AudioContext | null {
     ingresso.connect(eco);
     eco.connect(ritorno).connect(eco);
     eco.connect(umido).connect(comp);
-    comp.connect(ctx.destination);
+    volume = ctx.createGain();
+    comp.connect(volume).connect(ctx.destination);
     uscita = ingresso;
   }
   return ctx;
@@ -63,8 +65,9 @@ function contesto(): AudioContext | null {
 type Nota = { f: number; t: number; dur: number; tipo?: OscillatorType; vol?: number; aF?: number; campana?: boolean };
 
 function note(lista: Nota[]): void {
+  if (muto) return;
   const c = contesto();
-  if (!c || muto) return;
+  if (!c) return;
   const ora = c.currentTime + 0.01;
   const dest = uscita ?? c.destination;
   const suonaUna = (n: Nota) => {
@@ -214,4 +217,18 @@ export function strumento(voce:number,grado:number,ritardo=0,volume=1){
 /** A parità di tensione e massa per unità di lunghezza, metà corda suona un'ottava sopra. */
 export function pizzica(lunghezza:number){
   note([{f:1320/lunghezza,t:0,dur:.67,tipo:'triangle',campana:true,vol:.105}]);
+}
+
+// Il tavolo ha una frase sola. Il legno del tocco precede due note di
+// vibrafono. Al secondo centro il passero risponde una quinta più in alto.
+export function accordo(gesto:'tessera'|'segno'|'fusione'|'centro'|'bis'|'dubbio', grado=0){
+  if (muto) return;
+  const f=[392,440,523.25,587.33][grado%4] ?? 392;
+  if(gesto==='tessera'||gesto==='segno')return note([
+    {f:f*(gesto==='tessera'?1:1.5),dur:.21,t:0,vol:.095,tipo:'sine',campana:true},
+    {f:1480,aF:135,t:0,dur:.045,vol:.06},
+  ]);
+  if(gesto==='dubbio')return note([{f:370,aF:294,t:0,dur:.24,vol:.09,tipo:'sine'},{f:247,t:.09,dur:.24,vol:.07}]);
+  const serie=gesto==='bis'?[392,494,587,784,1175]:gesto==='centro'?[392,494,659,784]:[494,659];
+  note(serie.map((f,i)=>({f,t:i*.086,dur:i===serie.length-1?.69:.36,tipo:'sine',campana:true,vol:.12})));
 }

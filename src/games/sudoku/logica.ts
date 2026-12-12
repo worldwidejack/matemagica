@@ -1,5 +1,5 @@
 import type { Rng } from '../../engine/caso.ts';
-import { intero } from '../../engine/caso.ts';
+import { intero, rngConSeme } from '../../engine/caso.ts';
 
 /**
  * «Mini sudoku» (chiesto da papà): una griglia 4 × 4 (riquadri 2 × 2), dalla difficoltà 6
@@ -48,7 +48,15 @@ export const colonna = (f: Forma, i: number) => i % f.n;
 export const riquadro = (f: Forma, i: number) =>
   Math.floor(riga(f, i) / f.rh) * (f.n / f.rw) + Math.floor(colonna(f, i) / f.rw);
 
-type Geo = { unita: Unita[]; unitaSenza: Unita[]; vicini: number[][]; viciniSenza: number[][] };
+type Incrocio = { verso: Unita; dentro: number[]; fuori: number[]; resto: number[] };
+type Geo = {
+  gruppi: Unita[][];
+  incastri: { da: Unita; incroci: Incrocio[] }[];
+  unita: Unita[];
+  unitaSenza: Unita[];
+  vicini: number[][];
+  viciniSenza: number[][];
+};
 const geoCache = new Map<number, Geo>();
 
 function geo(f: Forma): Geo {
@@ -63,7 +71,20 @@ function geo(f: Forma): Geo {
   const unitaSenza = [...righe, ...colonne];
   const viciniDi = (us: Unita[]) =>
     celle.map((i) => [...new Set(us.filter((u) => u.celle.includes(i)).flatMap((u) => u.celle))].filter((j) => j !== i));
-  const nuova = { unita, unitaSenza, vicini: viciniDi(unita), viciniSenza: viciniDi(unitaSenza) };
+  // Le intersezioni fra riga/colonna e riquadro sono fisse per ogni formato.
+  const incastri = [...riquadri, ...unitaSenza].map((da) => ({
+    da,
+    incroci: (da.tipo === 'riquadro' ? unitaSenza : riquadri)
+      .filter((verso) => verso.celle.some((i) => da.celle.includes(i)))
+      .map((verso) => ({
+        verso,
+        dentro: da.celle.filter((i) => verso.celle.includes(i)),
+        fuori: da.celle.filter((i) => !verso.celle.includes(i)),
+        resto: verso.celle.filter((i) => !da.celle.includes(i)),
+      })),
+  }));
+  const gruppi = celle.map((i) => unita.filter((u) => u.celle.includes(i)));
+  const nuova = { gruppi, incastri, unita, unitaSenza, vicini: viciniDi(unita), viciniSenza: viciniDi(unitaSenza) };
   geoCache.set(f.n, nuova);
   return nuova;
 }
@@ -221,12 +242,14 @@ export function risolvi(
   const cand = new Array<number>(v.length);
   const pieno = tutti(n);
   let vuote = 0;
-  for (let i=0; i<v.length; i++) {
-    if (v[i]) { cand[i]=bit(v[i]!); continue; }
-    vuote++;
-    let m = pieno;
-    for (const j of vicini[i]!) if (v[j]) m &= ~bit(v[j]!);
-    cand[i] = m;
+  // Zero per le caselle già piene. I bit delle altre rappresentano
+  // esclusivamente candidati attivi, anche negli incroci tra unità.
+  cand.fill(pieno);
+  for (let i = 0; i < v.length; i++) {
+    if (!v[i]) { vuote++; continue; }
+    cand[i] = 0;
+    const escludi = ~bit(v[i]!);
+    for (const j of vicini[i]!) cand[j]! &= escludi;
   }
   /** Le caselle a cui un segno ha tolto dei candidati: serve a spiegare i passi. */
   const toccate = new Set<number>();
@@ -234,7 +257,7 @@ export function risolvi(
 
   const metti = (i: number, x: number) => {
     v[i] = x;
-    cand[i] = bit(x);
+    cand[i] = 0;
     vuote--;
     for (const j of vicini[i]!) cand[j]! &= ~bit(x);
   };
@@ -245,11 +268,12 @@ export function risolvi(
     while (cambiato) {
       cambiato = false;
       for (const { a, b } of segni) {
-        const ca = cand[a]!;
-        const cb = cand[b]!;
+        const ca = v[a] ? bit(v[a]!) : cand[a]!;
+        const cb = v[b] ? bit(v[b]!) : cand[b]!;
         if (!ca || !cb) return false;
         const na = ca & (bit(massimo(cb)) - 1);
         const nb = cb & ~((bit(minimo(ca)) << 1) - 1);
+        if (!na || !nb) return false;
         if (na !== ca) {
           cand[a] = na;
           toccate.add(a);
@@ -274,7 +298,7 @@ export function risolvi(
       if (v[i]) continue;
       const m = cand[i]!;
       if (!m) return null;
-      if (sola < 0 && (m & (m - 1)) === 0) sola = i;
+      if ((m & (m - 1)) === 0) { sola = i; break; }
     }
     if (sola >= 0) {
       const x = minimo(cand[sola]!);
@@ -292,16 +316,13 @@ export function risolvi(
       let presenti = 0;
       let esclusi = 0;
       for (const i of u.celle) {
-        if (v[i]) esclusi |= bit(v[i]!);
-        else {
-          esclusi |= presenti & cand[i]!;
-          presenti |= cand[i]!;
-        }
+        esclusi |= presenti & cand[i]!;
+        presenti |= cand[i]!;
       }
       const unici = presenti & ~esclusi;
       if (!unici) continue;
       const x = minimo(unici);
-      const i = u.celle.find((j) => !v[j] && cand[j]! & bit(x))!;
+      const i = u.celle.find((j) => cand[j]! & bit(x))!;
       passi.push({ tipo: 'nascosta', cella: i, valore: x, unita: u, segno: u.celle.some((j) => j !== i && !v[j] && toccate.has(j)) });
       metti(i, x);
       fatto = true;
@@ -311,41 +332,45 @@ export function risolvi(
     if (livello < 2) return null;
 
     // 3a. Incastro: in un riquadro il numero sta tutto in una riga (o colonna), o viceversa.
-    const righeColonne = unita.filter((u) => u.tipo !== 'riquadro');
-    const riquadri = unita.filter((u) => u.tipo === 'riquadro');
-    const coppie: [Unita[], Unita[]][] = [
-      [riquadri, righeColonne],
-      [righeColonne, riquadri],
-    ];
-    for (const [da, verso] of coppie) {
-      for (const u of da) {
-        for (let x = 1; x <= n && !fatto; x++) {
-          const posti = u.celle.filter((i) => !v[i] && cand[i]! & bit(x));
-          if (posti.length < 2) continue;
-          const w = verso.find((w) => posti.every((i) => w.celle.includes(i)));
-          if (!w) continue;
-          const tolte = w.celle.filter((i) => !u.celle.includes(i) && !v[i] && cand[i]! & bit(x));
-          if (!tolte.length) continue;
-          for (const i of tolte) cand[i]! &= ~bit(x);
-          passi.push({ tipo: 'incastro', valore: x, da: u, verso: w, tolte });
-          fatto = true;
+    for (const { da, incroci } of conRiquadri ? g.incastri : []) {
+      // Un numero deve comparire dentro, mai fuori, e togliere almeno un
+      // candidato dall'altra unità. Da solo sarebbe già emerso al passo 2.
+      let migliore: Incrocio | undefined;
+      let scelto = 0;
+      for (const incrocio of incroci) {
+        let possibili = 0;
+        for (const i of incrocio.dentro) possibili |= cand[i]!;
+        for (const i of incrocio.fuori) possibili &= ~cand[i]!;
+        if (!possibili) continue;
+        let resto = 0;
+        for (const i of incrocio.resto) resto |= cand[i]!;
+        possibili &= resto;
+        if (!possibili) continue;
+        const primo = possibili & -possibili;
+        if (!scelto || primo < scelto) {
+          migliore = incrocio;
+          scelto = primo;
         }
-        if (fatto) break;
       }
-      if (fatto) break;
+      if (!migliore) continue;
+      const tolte = migliore.resto.filter((i) => cand[i]! & scelto);
+      for (const i of tolte) cand[i]! &= ~scelto;
+      passi.push({ tipo: 'incastro', valore: minimo(scelto), da, verso: migliore.verso, tolte });
+      fatto = true;
+      break;
     }
     if (fatto) continue;
 
     // 3b. Coppia: due caselle di un'unità con gli stessi due candidati se li tengono loro.
     for (const u of unita) {
-      const due = u.celle.filter((i) => !v[i] && conta(cand[i]!) === 2);
+      const due = u.celle.filter((i) => conta(cand[i]!) === 2);
       for (let p = 0; p < due.length && !fatto; p++) {
         for (let q = p + 1; q < due.length && !fatto; q++) {
           const a = due[p]!;
           const b = due[q]!;
           const m = cand[a]!;
           if (cand[b] !== m) continue;
-          const tolte = u.celle.filter((i) => i !== a && i !== b && !v[i] && cand[i]! & m);
+          const tolte = u.celle.filter((i) => i !== a && i !== b && cand[i]! & m);
           if (!tolte.length) continue;
           for (const i of tolte) cand[i]! &= ~m;
           const [x, y] = valori(m);
@@ -437,7 +462,7 @@ function accanto(f: Forma): [number, number][] {
   return out;
 }
 
-function prova(F: Fascia, conSegni: boolean, rng: Rng, minimoTecnica: 0 | 1 | 2): RoundSudoku | null {
+function prova(F: Fascia, conSegni: boolean, rng: Rng): RoundSudoku | null {
   const f = FORMA[F.n];
   const sol = riempi(f, rng);
   let segni: Segno[] = conSegni
@@ -456,12 +481,38 @@ function prova(F: Fascia, conSegni: boolean, rng: Rng, minimoTecnica: 0 | 1 | 2)
   const basta = () => {
     if (!strada) return false;
     const l = LIVELLO[strada.tecnica];
-    if (l < minimoTecnica || l > F.max) return false;
-    if (minimoTecnica > 0 && F.blocchi > 1 && blocchiDi(strada) < F.blocchi) return false;
+    if (l < F.min || l > F.max) return false;
+    if (F.blocchi > 1 && blocchiDi(strada) < F.blocchi) return false;
     if (F.riquadri && contaSoluzioni(f, g, segni, false) < 2) return false;
     return true;
   };
-  const vicini = geo(f).vicini;
+  const { vicini, gruppi } = geo(f);
+  const forzata = (i: number, x: number) => {
+    let altri = tutti(f.n) & ~bit(x);
+    for (const j of vicini[i]!) {
+      if (g[j]) altri &= ~bit(g[j]!);
+      if (!altri) return true;
+    }
+    if (!F.max) return false;
+    // Anche un numero che può stare solo qui si recupera in un passo.
+    for (const u of gruppi[i]!) {
+      let altra = false;
+      for (const j of u.celle) {
+        if (j === i || g[j]) continue;
+        let vede = false;
+        for (const k of vicini[j]!) if (g[k] === x) {
+          vede = true;
+          break;
+        }
+        if (!vede) {
+          altra = true;
+          break;
+        }
+      }
+      if (!altra) return true;
+    }
+    return false;
+  };
   for (const i of mescola(rng, g.map((_, i) => i))) {
     if (indizi <= fondo) break;
     if (indizi <= obiettivo && basta()) break;
@@ -470,16 +521,10 @@ function prova(F: Fascia, conSegni: boolean, rng: Rng, minimoTecnica: 0 | 1 | 2)
     // Prima di valutare la difficoltà, un indizio forzato dai vicini si
     // può sempre ricostruire con un solo passo. Evita una soluzione completa
     // per ogni cancellazione iniziale. Dall’obiettivo in poi si misura tutto.
-    if (indizi > obiettivo + 1) {
-      let altri = tutti(f.n) & ~bit(x);
-      for (const j of vicini[i]!) {
-        if (g[j]) altri &= ~bit(g[j]!);
-        if (!altri) break;
-      }
-      if (!altri) {
-        indizi--;
-        continue;
-      }
+    if (indizi > obiettivo + 1 && forzata(i, x)) {
+      strada = null;
+      indizi--;
+      continue;
     }
     const s = risolvi(f, g, segni, F.max);
     if (s) {
@@ -487,6 +532,7 @@ function prova(F: Fascia, conSegni: boolean, rng: Rng, minimoTecnica: 0 | 1 | 2)
       indizi--;
     } else g[i] = x;
   }
+  strada ??= risolvi(f, g, segni, F.max);
   if (conSegni) {
     // Via i segni che non servono: ognuno di quelli rimasti toglie qualcosa.
     for (const segno of mescola(rng, segni)) {
@@ -502,26 +548,33 @@ function prova(F: Fascia, conSegni: boolean, rng: Rng, minimoTecnica: 0 | 1 | 2)
   if (!strada || !basta()) return null;
   // Controllo finale a forza bruta: una soluzione sola.
   if (contaSoluzioni(f, g, segni) !== 1) return null;
-  return { ...f, soluzione: sol, date: g.map((x) => x > 0), segni, tecnica: strada.tecnica };
+  const round = { ...f, soluzione: sol, date: g.map((x) => x > 0), segni, tecnica: strada.tecnica };
+  strade.set(round, strada);
+  return round;
 }
 
 /** Per la verifica: quanti tentativi e quante volte è servita la rete di sicurezza. */
 export const contatori = { tentativi: 0, ripieghi: 0 };
 
+// Anche con una sorgente di numeri casuali bloccata il gioco deve partire.
+// Il seme 173 supera i controlli di tutte le fasce, sia con sia senza segni.
+// Lo riproviamo in verifica-sudoku-carico.ts a ogni modifica del generatore.
+export function riserva(d: number, conSegni: boolean): RoundSudoku {
+  const r = prova(fascia(d), conSegni, rngConSeme(173));
+  if (!r) throw new Error('Mini sudoku: griglia di riserva non valida');
+  return r;
+}
+
 export function genera(d: number, rng: Rng): RoundSudoku {
   const F = fascia(d);
   const conSegni = F.segni > 0 && rng() < F.segni;
-  for (let t = 0; t < 300; t++) {
+  for (let t = 0; t < 128; t++) {
     contatori.tentativi++;
-    const r = prova(F, conSegni && t < 150, rng, F.min);
+    const r = prova(F, conSegni, rng);
     if (r) return r;
   }
-  // Rete di sicurezza (non dovrebbe servire: la verifica la conta e la vuole a zero).
   contatori.ripieghi++;
-  for (;;) {
-    const r = prova(F, false, rng, 0);
-    if (r) return r;
-  }
+  return riserva(d, conSegni);
 }
 
 // ── Controllo e conflitti ───────────────────────────────────────────────

@@ -1,3 +1,4 @@
+import { menoMovimento } from '@/anim/orologio';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PuzzleGame } from './cartuccia';
 import { SCOSSA, type FinePartita, type PlayProps } from './partita';
@@ -129,7 +130,7 @@ export function PuzzleShell<R, A>({
     }
     suona('sbagliato');
     vibra(100);
-    campo.current?.animate(SCOSSA, { duration: 400, easing: 'ease-in-out' });
+    if (!menoMovimento()) campo.current?.animate(SCOSSA, { duration: 400, easing: 'ease-in-out' });
     setSt({ ...st, sbagliQui: st.sbagliQui + 1 });
   };
 

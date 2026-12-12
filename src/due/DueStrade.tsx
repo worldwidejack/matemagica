@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { GattoFine, GattoVivo } from '@/anim/Attore';
+import { Osservatorio } from '@/notturno/Osservatorio';
+import { uguali as stessaIdea, vie } from '@/giro/doppio';
 import { suona } from '@/audio/sfx';
 import { Bottone, Icona } from '@/ui/kit';
 import { Coriandoli } from '@/ui/Coriandoli';
 import { useProfilo } from '@/profilo/store';
 import { Suoni } from '@/ui/Suoni';
 import type { Op } from '@/games/bersaglio/logica';
-import { applica, combina, ENIGMI, iniziali, SEGNI, soluzioni, type Enigma, type Tessera } from './strade';
+import { applica, combina, ENIGMI, iniziali, SEGNI, type Enigma, type Tessera } from './strade';
 import './due.css';
 
 type Scena = 'invito' | 'primo' | 'passa' | 'secondo' | 'finale';
@@ -22,7 +23,7 @@ export function DueStrade({ onEsci }: { onEsci: () => void }) {
   const [seconda, setSeconda] = useState<Tessera>();
   const enigma = ENIGMI[indice]!;
   const { meta, numeri } = enigma;
-  const uguali = prima && seconda && prima.chiave === seconda.chiave;
+  const uguali = prima && seconda && stessaIdea(prima,seconda);
   const turno = scena === 'primo' || scena === 'secondo';
   const finale = scena === 'finale';
   const vai = (s: Scena) => { cambia(s); window.scrollTo(0, 0); };
@@ -38,33 +39,27 @@ export function DueStrade({ onEsci }: { onEsci: () => void }) {
     vai('primo');
   };
   return (
-    <section className={'due cielo-stellato' + (turno ? ' due-partita' : '')}>
+    <section className={'due' + (turno ? ' due-partita' : '')}>
       <header className="flex items-center justify-between">
         <button onClick={onEsci} className="grid size-11 place-items-center" aria-label="Esci dal gioco in due"><Icona nome="chiudi" /></button>
-        <span className="titolo font-bold text-xl">{turno ? 'Due strade' : 'Matemagica'}</span>
+        <span className="nt-firma">{turno ? 'Due strade' : 'Matemagica'}</span>
         <Suoni />
       </header>
       <div className="due-scena" aria-hidden>
-        <div className="due-bosco" style={{ backgroundImage: 'url(/paese/p' + (indice % 8 + 1) + '.webp)' }} />
-        <div className="due-luna titolo" key={meta}>{meta}</div>
-        <div className="due-micio">
-          {finale || scena === 'passa' ?
-            <GattoFine key={scena} stelle={finale && !uguali ? 3 : 1} altezza={102} /> :
-            <GattoVivo altezza={turno ? 78 : 110} />}
-        </div>
+        <Osservatorio meta={meta} umore={finale && !uguali?'bis':scena==='passa'?'centro':'attesa'}/>
       </div>
       {turno ? (
         <Turno key={scena + indice} enigma={enigma} numero={scena === 'primo' ? 1 : 2}
-          escludi={scena === 'secondo' ? prima?.chiave : undefined}
+          escludi={scena === 'secondo' ? prima : undefined}
           onFine={(risultato) => {
             if (scena === 'primo') {
               setPrima(risultato);
               suona('livello');
               vai('passa');
             } else {
-              if (prima && prima.chiave !== risultato.chiave) segna(meta);
+              if (prima && !stessaIdea(prima,risultato)) segna(meta);
               setSeconda(risultato);
-              suona(prima?.chiave === risultato.chiave ? 'livello' : 'festa');
+              suona(prima && stessaIdea(prima,risultato) ? 'livello' : 'festa');
               vai('finale');
             }
           }} />
@@ -95,12 +90,12 @@ export function DueStrade({ onEsci }: { onEsci: () => void }) {
               <small>{i === 0 ? 'Primo turno' : 'Secondo turno'}</small>
               <strong className="titolo">{t.testo} = {meta}</strong>
             </div>)}
-            <p>{uguali ? 'Avete trovato lo stesso conto. Ne cercate un altro insieme?' : fatte.length === ENIGMI.length ? 'Tutti e dodici! Quale vi ha fatto discutere di più?' : 'Voi da quale numero siete partiti?'}</p>
+            <p>{uguali ? 'Avete trovato lo stesso conto. Ne cercate un altro insieme?' : fatte.length === ENIGMI.length ? 'Tutti e dodici! Quale vi ha fatto discutere di più?' : 'Come avete scelto la prima mossa?'}</p>
             <Bottone freccia onClick={uguali ? () => vai('secondo') : altro}>
               {uguali ? 'Cambiamo strada' : fatte.length === ENIGMI.length ? 'Un altro giro' : 'Un altro numero'}
             </Bottone>
             <button className="min-h-11 font-extrabold text-panna-100" onClick={uguali ? altro : onEsci}>
-              {uguali ? 'Passa al numero successivo' : 'Torna al viaggio'}
+              {uguali ? 'Passa al numero successivo' : 'Esci dalla partita'}
             </button>
           </>}
         </div>
@@ -110,7 +105,7 @@ export function DueStrade({ onEsci }: { onEsci: () => void }) {
 }
 
 function Turno({ enigma, numero, escludi, onFine }: {
-  enigma: Enigma; numero: number; escludi?: string; onFine: (risultato: Tessera) => void;
+  enigma: Enigma; numero: number; escludi?: Tessera; onFine: (risultato: Tessera) => void;
 }) {
   const [passi, setPassi] = useState<Fotografia[]>(() => [{ t: iniziali(enigma), conto: '' }]);
   const [indice, scegli] = useState<number>();
@@ -148,7 +143,7 @@ function Turno({ enigma, numero, escludi, onFine }: {
     pulisci();
   };
   const aiuta = () => {
-    const m = soluzioni(t, enigma.meta, escludi).next().value?.[0];
+    const m = vie(t, enigma.meta, escludi).next().value?.[0];
     suona('tap');
     scegli(undefined);
     segno(undefined);
@@ -169,9 +164,9 @@ function Turno({ enigma, numero, escludi, onFine }: {
         {t.map((x, i) => <button key={i} className="tessera" data-lunga={x.n >= 100} aria-pressed={i === indice} disabled={finito} onClick={() => tocca(i)}>{x.n}</button>)}
       </div>
       <div className="due-segni">
-        {SEGNI.map(s => <button key={s} disabled={finito} onClick={() => {
+        {SEGNI.map(s => <button key={s} disabled={finito || !a} onClick={() => {
           suona('tap');
-          if (!a) return avvisa('Prima scegli una tessera in alto.');
+
           avvisa('');
           segno(op === s ? undefined : s);
         }} aria-pressed={s === op}>{s}</button>)}

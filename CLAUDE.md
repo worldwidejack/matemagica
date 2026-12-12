@@ -7,6 +7,8 @@
 
 ## Stato
 
+**12 dicembre 2026 · Doppio centro.** Il primo schermo è la partita del giorno. Il catalogo in `src/giro/doppio.ts` garantisce almeno due idee diverse per ogni tavola. Una seconda persona può provare gli stessi numeri a conto coperto. Gioco libero con sei fasce e ripresa, bilancia accessibile dal tavolo. Ultime sette date e classici nel menu. I giochi storici si caricano a richiesta. Conservare il profilo v6, la sosta della bilancia e il libro di mosse del Notturno. L’ordine delle tavole è parte del salvataggio. Verifiche e decisioni in [docs/studio](docs/studio/README.md). Prima di cambiare di nuovo l’apertura osservare se dopo il primo centro viene voglia di cercare il secondo. Le voci successive descrivono le versioni storiche.
+
 **12 dicembre 2026 · Due confronti e un bersaglio.** Gioca apre un giro breve senza timer. Ogni giro comprende un maggiore e un minore in ordine variabile. I risultati corretti entrano nel bersaglio anche dopo un errore. Ogni espressione valida conta, la seconda strada è facoltativa e non assegna XP doppi. I giri usano il generatore dei confronti e il risolutore di Due strade. La difficoltà va da 0 a 5 e può aggiungere una quarta tessera. Si salvano i giri finiti e la difficoltà nel profilo v6, separati da record e livelli classici. La prova diretta è `/gioca?gioco=giro`. Gli originali sono liberi in Giochi. Il concerto rimane nella barra inferiore. Verifiche in `scripts/verifica-giro.ts`.
 
 **12 dicembre 2026 · Il gatto e i numeri.** Le quattro prove del concerto chiedono di ragionare sull’ordine delle operazioni, sui vertici dispari, sulle somme di coppie e sui giri dei pianeti. Il gatto mostra la consegna e reagisce alle mosse. Il punto interrogativo apre un esempio animato separato dall’indizio. I copioni sono in `src/concerto/Guida.tsx`, le pose in `src/citta/Attori.tsx`. Per provare la prima cometa con un profilo già avviato usa `/gioca?gioco=cometa`. Il percorso e le note salvate restano accessibili.
@@ -288,6 +290,8 @@ l'inizio annoia), monete/valuta, app nativa, i18n, impostazioni oltre al mute.
 ---
 
 ## Deviazioni dal piano
+
+- *(2026-12-12, Doppio centro)* Il giocatore deve poter pensare al primo conto appena entra. Sono state rimosse la copertina obbligatoria e la progressione forzata della Sala. Il Viaggio conserva il percorso. Per gli stessi contorni delle cifre e della firma anche senza rete sono stati aggiunti Fraunces e Yesteryear tramite Fontsource. La scena è SVG con animazione CSS e Web Animations. La build distribuisce solo le viste di gioco. Le vecchie mappe e gli studi restano disponibili in sviluppo.
 
 Se una scelta si rivela sbagliata sul campo, cambiarla è legittimo: annotala qui col perché.
 

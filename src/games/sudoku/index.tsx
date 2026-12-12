@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { menoMovimento } from '@/anim/orologio';
 import { suona, vibra } from '@/audio/sfx';
 import type { PuzzleGame, PuzzleViewProps } from '@/engine/cartuccia';
-import { aiuti, colonna, conflitti, corretta, genera, riga, soluzione, unitaDi, type RoundSudoku, type Unita } from './logica';
+import { aiuti, colonna, conflitti, corretta, genera, riga, soluzione, testoCella, unitaDi, type RoundSudoku, type Unita } from './logica';
 import './stile.css';
 
 /**
@@ -46,7 +46,11 @@ type Errore = ReturnType<typeof conflitti>;
 
 function Vista({ round, onTry, locked, sbagli, risolto }: PuzzleViewProps<RoundSudoku, Risposta>) {
   const { n, date, soluzione: sol, segni } = round;
-  const m = MISURE[n];
+  const [larghezza, misura] = useState(0);
+  const base = MISURE[n];
+  const spazi = (n - 1) * base.g + (n / round.rw - 1) * (base.G - base.g);
+  const cella = Math.max(1, Math.floor((larghezza - spazi) / n));
+  const m = { ...base, cella: larghezza ? Math.min(base.cella, cella) : base.cella };
   const anello = n === 6 ? 62 : 56;
   const esteso = anello + PETALO / 2 + 6;
 
@@ -63,6 +67,14 @@ function Vista({ round, onTry, locked, sbagli, risolto }: PuzzleViewProps<RoundS
   const visti = useRef(sbagli);
   const valoriRif = useRef(valori);
   const onTryRif = useRef(onTry);
+  useLayoutEffect(() => {
+    const area = radice.current!;
+    const aggiorna = () => misura(area.clientWidth);
+    aggiorna();
+    const observer = new ResizeObserver(aggiorna);
+    observer.observe(area);
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
     onTryRif.current = onTry;
     valoriRif.current = valori;
@@ -99,13 +111,11 @@ function Vista({ round, onTry, locked, sbagli, risolto }: PuzzleViewProps<RoundS
     return () => window.clearTimeout(t);
   }, [piena, bloccato, aperta, chiave]);
 
-  // Sbagliato: righe, colonne e riquadri in conflitto tremano e si vedono per 0,6 s. I numeri restano.
+  // La scossa dura un istante, l'indicazione dell'errore resta fino alla correzione.
   useEffect(() => {
     if (sbagli <= visti.current) return;
     visti.current = sbagli;
     setErrore(conflitti(round, valoriRif.current));
-    const t = window.setTimeout(() => setErrore(null), 600);
-    return () => window.clearTimeout(t);
   }, [sbagli, round]);
 
   // Risolto: righe, poi colonne, poi riquadri si accendono in cascata.
@@ -163,8 +173,10 @@ function Vista({ round, onTry, locked, sbagli, risolto }: PuzzleViewProps<RoundS
   }
 
   function metti(i: number, x: number) {
+    if (bloccato || date[i] || valori[i] === x) return;
+    inviata.current = '';
+    setErrore(null);
     setValori((v) => {
-      if (v[i] === x) return v;
       const nuovi = [...v];
       nuovi[i] = x;
       return nuovi;
@@ -178,16 +190,20 @@ function Vista({ round, onTry, locked, sbagli, risolto }: PuzzleViewProps<RoundS
     if (bloccato || (aperta && !aperta.ferma)) return;
     const i = cellaDa(e);
     if (i < 0 || date[i]) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    apri(i, e);
+  }
+
+  function apri(i: number, e?: PointerEvent<HTMLDivElement>) {
     const g = griglia.current?.getBoundingClientRect();
     const r = radice.current?.getBoundingClientRect();
     if (!g || !r) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
     // La corolla non esce dallo schermo: ai bordi si sposta verso l'interno.
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const vx = Math.min(Math.max(g.left + xDi(i) + m.cella / 2, esteso + 4), vw - esteso - 4);
     const vy = Math.min(Math.max(g.top + yDi(i) + m.cella / 2, esteso + 4), vh - esteso - 4);
-    setAperta({ cella: i, vx, vy, x: vx - r.left, y: vy - r.top, x0: e.clientX, y0: e.clientY, pid: e.pointerId, scelto: null, mosso: false, ferma: false });
+    setAperta({ cella: i, vx, vy, x: vx - r.left, y: vy - r.top, x0: e?.clientX ?? vx, y0: e?.clientY ?? vy, pid: e?.pointerId ?? -1, scelto: null, mosso: false, ferma: !e });
     suona('tap');
     vibra(8);
   }
@@ -224,23 +240,36 @@ function Vista({ round, onTry, locked, sbagli, risolto }: PuzzleViewProps<RoundS
     if (aperta && !aperta.ferma && aperta.pid === e.pointerId) setAperta(null);
   }
 
+  function chiudi() {
+    setAperta(null);
+    griglia.current?.querySelector<HTMLButtonElement>(`[data-cella="${aperta?.cella}"]`)?.focus({ preventScroll: true });
+  }
+
+  function descrivi(i: number, x: number) {
+    const vincoli = segni.flatMap(({a, b}) => {
+      if (i === a) return ['minore di ' + testoCella(round, b)];
+      if (i === b) return ['maggiore di ' + testoCella(round, a)];
+      return [];
+    });
+    return [`${date[i] ? 'Indizio' : 'Casella'} ${testoCella(round, i)}`, x || 'vuota', ...vincoli].join(', ');
+  }
+
   // ── Disegno ──
   const mostrati = risolto && !giusta ? sol : valori;
   const segnoSbagliato = new Set(errore?.segni ?? []);
   const angolo = (k: number) => ((-90 + (k * 360) / n) * Math.PI) / 180;
+  const compatto = larghezza < 300 && segni.length > 0;
 
   return (
-    <div ref={radice} className="relative flex select-none flex-col items-center gap-2" style={{ WebkitTouchCallout: 'none' }}>
-      <div className="text-center text-sm leading-5 text-panna-100/75">
-        <p>
-          Righe, colonne e riquadri: da 1 a {n}, senza ripetere.
-        </p>
-        {segni.length > 0 && <p className="text-turchese-300">La punta di &lt; &gt; indica il numero più piccolo.</p>}
+    <div ref={radice} className={`relative flex w-full select-none flex-col items-center ${compatto ? 'gap-1' : 'gap-2'}`} style={{ WebkitTouchCallout: 'none' }}>
+      <div className={`text-center text-sm text-panna-100 ${compatto ? 'leading-4' : 'leading-5'}`}>
+        <p>Da 1 a {n} per riga, colonna e riquadro.</p>
+        {segni.length > 0 && <p className="text-turchese-300">La punta indica il numero minore.</p>}
       </div>
 
       <div
         ref={griglia}
-        role="grid"
+        role="group"
         aria-label={`Sudoku ${n} per ${n}`}
         className="relative touch-none"
         style={{ width: largo, height: alto, touchAction: 'none' }}
@@ -278,16 +307,31 @@ function Vista({ round, onTry, locked, sbagli, risolto }: PuzzleViewProps<RoundS
                   ? 'border-2 border-dashed border-turchese-300/60 text-turchese-300'
                   : x
                     ? 'border-2 border-oro-600 bg-notte-950/50 text-oro-300'
-                    : 'border-2 border-dashed border-panna-100/30 bg-notte-950/20';
+                    : 'border-2 border-dashed border-panna-100/55 bg-notte-950/20';
           return (
-            <div
+            <button
               key={i}
-              aria-label={`${data ? 'Indizio' : 'Casella'} riga ${riga(round, i) + 1} colonna ${colonna(round, i) + 1}${x ? `: ${x}` : ', vuota'}`}
+              data-cella={i}
+              disabled={data || bloccato}
+              aria-label={descrivi(i, x) + (doppia ? ', numero ripetuto' : '')}
+              onClick={(e) => {
+                // Il tocco è già gestito dal trascinamento. Tastiera e lettori di schermo inviano un clic senza puntatore.
+                if (e.detail === 0) {
+                  if (x) metti(i, 0);
+                  else apri(i);
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Delete' || e.key === 'Backspace') {
+                  e.preventDefault();
+                  metti(i, 0);
+                } else if (e.key >= '1' && e.key <= String(n) && e.key.length === 1) metti(i, Number(e.key));
+              }}
               className={`titolo absolute flex items-center justify-center rounded-xl font-semibold tabular-nums transition-colors duration-150 ${m.testo} ${stato} ${scelta ? 'ring-4 ring-oro-400/70' : ''}`}
               style={{ left: xDi(i), top: yDi(i), width: m.cella, height: m.cella, cursor: data || bloccato ? 'default' : 'pointer' }}
             >
               {x ? x : ''}
-            </div>
+            </button>
           );
         })}
 
@@ -303,7 +347,7 @@ function Vista({ round, onTry, locked, sbagli, risolto }: PuzzleViewProps<RoundS
           return (
             <svg
               key={`s${k}`}
-              aria-label={`${stessaRiga ? 'Segno fra due caselle vicine' : 'Segno fra due caselle una sopra l’altra'}`}
+              aria-hidden
               viewBox="-12 -12 24 24"
               className={`pointer-events-none absolute ${rotto && !meno ? 'sudoku-trema' : ''}`}
               style={{ left: cx - 12, top: cy - 12, width: 24, height: 24 }}
@@ -341,18 +385,36 @@ function Vista({ round, onTry, locked, sbagli, risolto }: PuzzleViewProps<RoundS
         )}
       </div>
 
-      <p className="min-h-5 text-center text-sm text-panna-100/60">{toccato || bloccato ? '' : 'Tieni premuta una casella vuota e scorri sul numero.'}</p>
+      <p role="status" className={`text-center text-sm text-panna-100 ${compatto ? 'min-h-4 leading-4' : 'min-h-5'}`}>
+        {bloccato ? '' : errore ? errore.segni.length ? 'Controlla i segni fra le caselle.' : 'Controlla i numeri ripetuti.'
+          : toccato ? 'Tocca di nuovo per cancellare.' : 'Tocca una casella e scegli un numero.'}
+      </p>
 
       {aperta && (
         <div
           ref={corolla}
+          role="group"
           aria-label="Scegli il numero"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') chiudi();
+            if (e.key >= '1' && e.key <= String(n) && e.key.length === 1) {
+              metti(aperta.cella, Number(e.key));
+              chiudi();
+            }
+          }}
+          onBlur={(e) => {
+            if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setAperta(null);
+          }}
           className={`absolute z-50 ${aperta.ferma ? '' : 'pointer-events-none'} ${meno ? '' : 'sudoku-corolla'}`}
           style={{ left: aperta.x - esteso, top: aperta.y - esteso, width: esteso * 2, height: esteso * 2, touchAction: 'none' }}
         >
           <div className="absolute inset-0 rounded-full border-2 border-notte-600 bg-notte-950/85 shadow-[0_10px_24px_var(--color-notte-950)]" />
           {Array.from({ length: n }, (_, k) => {
             const sel = aperta.scelto === k;
+            const scegli = () => {
+              metti(aperta.cella, k + 1);
+              chiudi();
+            };
             const st: CSSProperties = {
               left: esteso + Math.cos(angolo(k)) * anello - PETALO / 2,
               top: esteso + Math.sin(angolo(k)) * anello - PETALO / 2,
@@ -361,26 +423,22 @@ function Vista({ round, onTry, locked, sbagli, risolto }: PuzzleViewProps<RoundS
               transform: sel ? 'scale(1.18)' : undefined,
             };
             return (
-              <div
+              <button
                 key={k}
-                role="button"
+                autoFocus={aperta.ferma && k === 0}
+                disabled={!aperta.ferma}
                 aria-label={`Metti ${k === 0 ? "l'1" : `il ${k + 1}`}`}
-                onPointerDown={
-                  aperta.ferma
-                    ? (e) => {
-                        e.stopPropagation();
-                        metti(aperta.cella, k + 1);
-                        setAperta(null);
-                      }
-                    : undefined
-                }
+                // Safari può indirizzare il clic successivo al tocco di apertura
+                // al petalo appena apparso sotto il dito. Serve un nuovo contatto.
+                onPointerDown={(e) => { e.preventDefault(); scegli(); }}
+                onClick={(e) => { if (e.detail === 0) scegli(); }}
                 className={`titolo absolute flex items-center justify-center rounded-full text-2xl font-semibold tabular-nums transition-transform duration-100 ${
                   sel ? 'bg-oro-400 text-inchiostro shadow-[0_4px_0_var(--color-oro-600)]' : 'bg-panna-100 text-inchiostro'
                 }`}
                 style={st}
               >
                 {k + 1}
-              </div>
+              </button>
             );
           })}
         </div>

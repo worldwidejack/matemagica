@@ -1,3 +1,4 @@
+import { menoMovimento } from '@/anim/orologio';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ArcadeGame } from './cartuccia';
 import { SCOSSA, type FinePartita, type PlayProps } from './partita';
@@ -120,7 +121,7 @@ function punisci<R, A>(st: Stato<R, A>, campo: HTMLDivElement | null): void {
   st.colpoErrore = st.colpo;
   suona('sbagliato');
   vibra(120);
-  campo?.animate(SCOSSA, { duration: 400, easing: 'ease-in-out' });
+  if (!menoMovimento()) campo?.animate(SCOSSA, { duration: 400, easing: 'ease-in-out' });
 }
 
 /**
@@ -449,7 +450,15 @@ export function ArcadeShell<R, A>({
           <div
             key={st.nRound}
             className="animate-timer h-full rounded-full bg-oro-400"
-            style={{ animationDuration: `${st.budget}ms` }}
+            ref={(barra) => {
+              // La durata globale ridotta a 0,01 ms nasconderebbe il tempo
+              // rimasto. Conserva la scadenza e avanza di circa un passo al secondo.
+              if (!barra) return;
+              barra.style.setProperty('animation-duration', `${st.budget}ms`, 'important');
+              barra.style.animationTimingFunction = menoMovimento()
+                ? `steps(${Math.ceil(st.budget / 1000)}, end)`
+                : 'linear';
+            }}
           />
         )}
       </div>
