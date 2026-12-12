@@ -111,7 +111,12 @@ export default function App() {
   const { cima } = nav;
 
   // Un invito apre il tavolo anche per chi non ha ancora iniziato il viaggio.
+  const [cometa,mostraCometa]=useState(()=>new URLSearchParams(location.search).get('gioco')==='cometa');
   const [invito, setInvito] = useState(() => new URLSearchParams(location.search).get('due') === '22');
+  if(cometa)return <Colonna piena><Concerto avvio="cometa" esci={()=>{
+    history.replaceState(null,'',location.pathname);
+    mostraCometa(false);
+  }}/></Colonna>;
   if (invito || cima.tipo === 'due') {
     return <Colonna piena><DueStrade onEsci={() => {
       if (!invito) return nav.chiudi();

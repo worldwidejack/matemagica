@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
+import {Attore} from './Guida';
 import {Micio,Passero} from '@/citta/Attori';
 import {Icona} from '@/ui/kit';
 import {Suoni} from '@/ui/Suoni';
@@ -16,10 +17,6 @@ const giochi=[Cometa,Filo,Arpa,Eclissi];
 const risultati=['Centro!','Un pesce!','Che armonia!','Tutti in cima!',
   'Che rimbalzo!','Una barca!','Che duetto!','Sincronizzati!',
   'Una cometa!','Sono io!','Che quintetto!','Eclissi perfetta!'];
-const scoperte=['La cometa esce dalla sponda con lo stesso angolo con cui entra.',
-  'I due punti con un numero dispari di fili sono la partenza e l’arrivo.',
-  'A metà lunghezza la stessa corda suona un’ottava più in alto.',
-  'Ogni pianeta conta a modo suo. Un giro intero lo riporta al punto di partenza.'];
 export function Simbolo({n}:{n:number}){
   return <svg viewBox="0 0 42 42" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
     {n===0?<><path d="M5 33L15 10L32 27M5 11H25"/><circle cx="32" cy="27" r="6" fill="currentColor"/></>:
@@ -51,12 +48,13 @@ function Frase({frase,voce}:{frase:number[];voce:number}){
   </button>
 }
 
-type Accesso='mappa'|'gioca';
+type Accesso='mappa'|'gioca'|'cometa';
 export function Concerto({avvio,esci}:{avvio:Accesso;esci:()=>void}){
   const [s,aggiorna]=useState(leggi);
   const [pagina,vai]=useState(()=>Math.min(2,aperta(s)));
-  const [i,gioca]=useState<number|null>(()=>avvio==='mappa'?null:prossima(s));
+  const [i,gioca]=useState<number|null>(()=>avvio==='mappa'?null:avvio==='cometa'?0:prossima(s));
   const [aiuto,spiega]=useState(false);
+  const [scoperta,racconta]=useState('');
   const [vinta,chiudi]=useState(false);
   const [premio,mostra]=useState(false);
   const [problema,memoria]=useState(false);
@@ -75,13 +73,13 @@ export function Concerto({avvio,esci}:{avvio:Accesso;esci:()=>void}){
     vai(a);chiudi(false);mostra(false);spiega(false);sblocca(false);ripeti(j!==null&&!!s[j]);gioca(j);
     suona('tap');window.scrollTo(0,0);
   }
-  function salva(melodia:number[]){
+  function salva(melodia:number[],conto:string){
     if(i===null||vinta)return;
     // Raccogli anche i motivi trovati in un'altra scheda nel frattempo.
     const nuovo={...s,...leggi(),[i]:melodia};
     sblocca(aperta(nuovo)>aperta(s));
     try{localStorage.setItem(CHIAVE,JSON.stringify(nuovo));memoria(false)}catch{memoria(true)}
-    aggiorna(nuovo);chiudi(true);vibra(26);suona('stella',2/3);
+    racconta(conto);aggiorna(nuovo);chiudi(true);vibra(26);suona('stella',2/3);
   }
   if(i===12)return <Finale s={s} esci={esci} mappa={()=>apri(null,Math.max(0,[0,1,2].find(a=>raccolte(s,a)<4)??2))}/>;
   if(i===null){
@@ -138,11 +136,11 @@ export function Concerto({avvio,esci}:{avvio:Accesso;esci:()=>void}){
     </div>
     {premio&&<div className="applauso" role="dialog" aria-modal aria-label="Prova superata">
       <div className="accordo">
-        <div className="maestro"><Micio umore="felice" salta/></div>
+        <div className="maestro"><Attore tipo="festa" premio={i%4}/></div>
         <small>{nuova?atto===2?'Il concerto è pronto!':'Nuova isola!':ripetuta?'Nuova melodia':quanti===4?'Tutte le voci!':quanti+' di 3 per '+(atto===2?'il finale':'la prossima isola')}</small>
         <h2>{ripetuta&&i%4===1?'Un gioiello!':risultati[i]}</h2>
         <Frase frase={s[i]!} voce={i%4}/>
-        <p>{problema?'Il browser non può salvare. I progressi restano in questa scheda.':scoperte[i%4]}</p>
+        <p>{problema?'Il browser non può salvare. I progressi restano in questa scheda.':scoperta}</p>
         <button autoFocus className="bottone-nota" onClick={prossimo}>{passa?'Scopri l’isola':finale?'Dirigi il concerto':TITOLI[dopo]} <Icona nome="freccia"/></button>
         <button className="rientra" onClick={()=>apri(null)}>Scegli tu · {n}/12</button>
       </div>
@@ -189,7 +187,7 @@ function Finale({s,mappa,esci}:{s:Spartito;mappa:()=>void;esci:()=>void}){
       <div className="rosoni" style={{animationPlayState:via?"running":"paused"}}>
         {Array.from({length:24},(_,j)=><i key={j} style={{rotate:j*15+'deg',height:(via?38+10*Math.sin(j/3+battito*.6):38)+'%',background:['#fbd25e','#fa7658','#76dbdb'][j%3]}}/>)}
       </div>
-      <div className="direttore" style={{rotate:(via?Math.sin(battito*.77)*7:0)+'deg'}}><Micio umore={via?'felice':'attento'} sguardo={battito%8<4?1:-1}/></div>
+      <div className="direttore" style={{rotate:(via?Math.sin(battito*.77)*7:0)+'deg',animationDuration:periodo*2+'ms'}}><Micio posa={via?'dirige':'conta'} umore={via?'felice':'attento'} sguardo={battito%8<4?1:-1}/></div>
       {[0,1].map(k=><div key={k} className={'corista u'+k} style={{translate:'0 '+(via&&(battito+k)%2?'-29%':'0')}}><Passero verso={k?-1:1} tono={k}/></div>)}
     </div>
     <div className="pulpito">

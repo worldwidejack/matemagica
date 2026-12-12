@@ -1,90 +1,94 @@
-import {nuovoTiro} from './variazioni';
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { strumento, suona, vibra } from '@/audio/sfx';
-import { Micio } from '@/citta/Attori';
-import { PARTENZA, bersagli, colpo, limita, lungo, tiri, traccia, type Prova } from './regole';
-
-const punti = (x:number,y:number,r:number) => Array.from({length:10},(_,i)=>{
-  const d=i%2?r*.46:r,a=i*Math.PI/5;
-  return [x+Math.sin(a)*d,y-Math.cos(a)*d].join(',');
-}).join(' ');
+import {useEffect,useRef,useState,type PointerEvent} from 'react';
+import {strumento,suona,vibra} from '@/audio/sfx';
+import {menoMovimento} from '@/anim/orologio';
+import {Guida,useReazione} from './Guida';
+import {PARTENZA,limita,lungo,type Prova} from './regole';
+import {flipper,punteggi} from './flipper';
 
 export function Cometa({atto,vinci,aiuto,finita,bis}:Prova){
-  const [angolo,sposta]=useState([-18,14,-37][atto]!);
-  const [presa,tieni]=useState<number>();
+  const [tavolo]=useState(()=>flipper(atto,bis?Math.random:undefined));
+  const {piste,via,segni,punti,meta,centro,iniziale}=tavolo;
+  const [scelta,sposta]=useState(()=>piste.findIndex(p=>p.angolo===iniziale));
+  const presa=useRef<number>(undefined);
   const [tempo,tic]=useState<number>();
   const anim=useRef(0);
-  const tentativi=useRef(0);
-  const [esito,dici]=useState('');
+  const [errore,avvisa]=useState(false);
+  const {evento,reagisci}=useReazione();
   const volo=tempo!==undefined;
   const bloccato=volo||finita;
-  const [mira]=useState(()=>bis?nuovoTiro(atto,Math.random):tiri[atto]!);
-  const stelle=bersagli(atto,mira);
-  const s=traccia(angolo,atto);
-  const lunghezza=s.at(-1)!.fine;
-  const impatti=stelle.map(p=>colpo(s,p,mira.r+10));
-  const raggiunte=impatti.map(u=>u<=(tempo??-1));
-  const pos=lungo(s,tempo??0);
-  const direzione=tempo??(aiuto?lunghezza:atto===0?285:189);
-  const linea=(fine:number)=>[PARTENZA,...s.filter(t=>t.fine<fine).map(t=>t.a),lungo(s,fine)].map(p=>p.x+','+p.y).join(' ');
-  const punta=(a:number)=>{
-    if(!bloccato){sposta(limita(Math.round(a*2)/2,-68,68));dici('')}
-  };
-  const leggi=(e:PointerEvent<SVGSVGElement>)=>{
+  const {angolo,tratti,urti}=piste[scelta]!;
+  const valori=punteggi(via,segni,urti), totale=valori.at(-1)!;
+  const ultimo=urti.at(-1)!.t;
+  const toccate=urti.filter(u=>u.t<=(tempo??-1)).length;
+  const pos=lungo(tratti,tempo??0);
+  const rotta=[PARTENZA,...tratti.filter(t=>t.fine<ultimo).map(t=>t.a),lungo(tratti,ultimo)]
+    .map(p=>p.x+','+p.y).join(' ');
+  function punta(j:number){
+    if(bloccato||scelta===j||!piste[j])return;
+    sposta(j);avvisa(false);suona('tick',j/10);reagisci('pensa');
+  }
+  function leggi(e:PointerEvent<SVGSVGElement>){
     const inv=e.currentTarget.getScreenCTM()?.inverse();
     if(!inv)return;
     const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(inv);
-    punta(Math.atan2(p.x-170,Math.max(58,354-p.y))*180/Math.PI);
-  };
+    const a=Math.atan2(p.x-170,Math.max(28,354-p.y))*180/Math.PI;
+    punta(piste.reduce((m,p,i)=>Math.abs(p.angolo-a)<Math.abs(piste[m]!.angolo-a)?i:m,0));
+  }
   useEffect(()=>()=>cancelAnimationFrame(anim.current),[]);
   function tira(){
-    if(bloccato||presa!==undefined)return;
-    let istante:number|undefined;
-    const durata=Math.min(1950,lunghezza*1.52+180);
-    let ultima=-1;
+    if(bloccato||presa.current!==undefined)return;
+    let inizio:number|undefined;
+    let contate=0;
     const frase:number[]=[];
-    const note=[3,5,7,9];
-    const mano=angolo<0?1:0;
-    tentativi.current++;
-    suona('cip',.2);dici('');tic(0);
+    const quiete=menoMovimento();
+    suona('cip',.2);avvisa(false);reagisci('tiro');tic(0);
+    // Ferma per un istante la cometa a ogni operazione, anche quando due
+    // stelle sono vicine. Il tempo è indipendente dai fotogrammi del telefono.
     function fotogramma(t:number){
-      istante??=t;
-      const ora=limita((t-istante)/durata,0,1)*lunghezza;
-      tic(ora);
-      s.slice(0,-1).forEach((tr,i)=>{
-        if(tr.fine>ultima&&tr.fine<=ora){suona('tick',i/6);frase.push(2+i)}
-      });
-      impatti.forEach((v,i)=>{
-        if(v>ultima&&v<=ora){
-          const n=note[i]!+mano+Math.floor(Math.abs(angolo)/24);strumento(0,n);frase.push(n);vibra(10);
-        }
-      });
-      ultima=ora;
-      if(ora<lunghezza){anim.current=requestAnimationFrame(fotogramma);return}
-      if(impatti.every(Number.isFinite))vinci(frase);
-      else{
-        const quante=impatti.filter(Number.isFinite).length;
-        dici((quante?quante+' su '+stelle.length+'! ':'')+(tentativi.current>=2&&!aiuto?'Prova la scia dorata con Indizio.':'Ritocca la mira e rilancia.'));
-        tic(undefined);
+      inizio??=t;
+      const ms=t-inizio;
+      const tratto=quiete?1:335, pausa=quiete?175:270;
+      const passo=tratto+pausa;
+      const k=Math.min(urti.length-1,Math.floor(ms/passo));
+      const da=urti[k-1]?.t??0;
+      const ora=da+(urti[k]!.t-da)*limita((ms-passo*k)/tratto,0,1);
+      const n=Math.min(urti.length,Math.floor((ms+pausa)/passo));
+      tic(n>k?urti[k]!.t:ora);
+      while(contate<n){
+        const grado=2+Math.abs(valori[++contate]!)%8;
+        frase.push(grado);strumento(0,grado);vibra(10);
+      }
+      if(ms<passo*urti.length){anim.current=requestAnimationFrame(fotogramma);return}
+      if(totale===meta){
+        vinci(frase,urti.map(({i},k)=>valori[k]+' '+segni[i]![0]+' '+segni[i]!.slice(1)+' = '+valori[k+1]).join('  ·  '));
+      }else{
+        suona('sbagliato');reagisci('male');avvisa(true);tic(undefined);
       }
     }
     anim.current=requestAnimationFrame(fotogramma);
   }
   const bordo=atto>0?'M24 354V26H316V354':'M24 354V26 M316 354V26';
-  const vicino=angolo>0?1:-1;
+  const r=27-atto*2;
+  const vedi=errore?urti.length:toccate;
+  const colpita=urti[toccate-1];
+  const testo=finita?'Tutte le stelle al loro posto!':
+    volo?(colpita?valori[toccate-1]+' '+segni[colpita.i]![0]+' '+segni[colpita.i]!.slice(1)+' = '+valori[toccate]:'Si parte da '+via+'…'):
+    aiuto?(angolo===centro?'Ora lancia!':'Usa la freccia a '+(centro>angolo?'destra':'sinistra')+' fino a '+centro+'°.'):
+    errore?(totale>meta?'Hai fatto '+(totale-meta)+' di troppo.':'Ti mancano '+(meta-totale)+'!')+' Cambia mira.':
+    'Trascina per mirare. Fai i conti nell’ordine, poi lancia!';
   return <>
-    <p className="consegna-nota">Prendi {stelle.length===2?'entrambe le stelle':'tutte le stelle'} in un tiro.<br/>{atto?'Rimbalzi anche sul soffitto.':'Tieni premuto e sposta la mira.'}</p>
+    <Guida gioco={0} titolo={'Da '+via+' a '+meta+' in un tiro'} evento={evento} finita={finita} aiuto={aiuto&&!volo}
+      sguardo={volo?(pos.x-170)/150:Math.sign(angolo)}>{testo}</Guida>
     <div className="teatro">
-      <svg viewBox="0 0 340 402" className="cometa" aria-label="Mira la cometa" role="slider" aria-valuemin={-68} aria-valuemax={68}
-        aria-valuenow={angolo} tabIndex={0} onKeyDown={e=>{
-          if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();punta(angolo+(e.key==='ArrowRight'?1:-1))}
+      <svg viewBox="0 0 340 402" className="cometa" aria-label="Mira la cometa" role="slider" aria-valuemin={piste[0]!.angolo} aria-valuemax={piste.at(-1)!.angolo}
+        aria-valuenow={angolo} aria-valuetext={angolo+' gradi, '+urti.map(u=>segni[u.i]).join(' poi ')} tabIndex={0} onKeyDown={e=>{
+          if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();punta(scelta+(e.key==='ArrowRight'?1:-1))}
           if(e.key==='Enter'||e.key===' '){e.preventDefault();tira()}
         }}
-        onPointerDown={e=>{if(bloccato||presa!==undefined)return;e.currentTarget.setPointerCapture(e.pointerId);tieni(e.pointerId);leggi(e)}}
-        onPointerMove={e=>{if(e.pointerId===presa)leggi(e)}}
-        onPointerUp={e=>{if(e.pointerId===presa)tieni(undefined)}} onPointerCancel={()=>tieni(undefined)}>
+        onPointerDown={e=>{if(bloccato||presa.current!==undefined)return;e.currentTarget.setPointerCapture(e.pointerId);presa.current=e.pointerId;leggi(e)}}
+        onPointerMove={e=>{if(e.pointerId===presa.current)leggi(e)}}
+        onPointerUp={()=>{presa.current=undefined}} onPointerCancel={()=>{presa.current=undefined}}>
         <defs>
-          <linearGradient id="ottone-sponda" x2="0" y2="1"><stop stopColor="#fff5a2"/><stop offset=".43" stopColor="#f9a128"/><stop offset=".68" stopColor="#ffdc72"/><stop offset="1" stopColor="#ed9441"/></linearGradient>
           <radialGradient id="nebulosa"><stop stopColor="#22adc7" stopOpacity=".33"/><stop offset="1" stopColor="#121b63" stopOpacity=".1"/></radialGradient>
         </defs>
         <rect x="22" y="21" width="297" height="336" fill="url(#nebulosa)"/>
@@ -100,39 +104,43 @@ export function Cometa({atto,vinci,aiuto,finita,bis}:Prova){
           <circle cx={x} cy="354" r="13" fill="#cf4137" stroke="#ffcf4d" strokeWidth="4"/>
           <circle cx={x-3} cy="351" r="4" fill="#fff5c3"/>
         </g>)}
-        {aiuto&&!bloccato&&<polyline points={[PARTENZA,...traccia(mira.angolo,atto).map(t=>t.a)].map(p=>p.x+','+p.y).join(' ')} stroke="#ffca31" strokeWidth="4" opacity=".8" strokeDasharray="10 10" fill="none"/>}
         <g strokeLinecap="round" fill="none">
-          {esito&&<polyline points={linea(lunghezza)} stroke="#f59bad" strokeWidth="3" strokeDasharray="5 7" opacity=".6"/>}
-          <polyline points={linea(direzione)} stroke="#68f5f7" strokeWidth={volo?8:4} opacity=".35"/>
-          <polyline points={linea(direzione)} stroke="#fffddd" strokeWidth={volo?3:5} strokeDasharray={volo?undefined:'1 14'} className={volo?'':'polvere'}/>
+          <polyline points={rotta} stroke="#68f5f7" strokeWidth="7" opacity=".34"/>
+          <polyline points={rotta} stroke="#fffddd" strokeWidth="5" strokeDasharray="1 14" className="polvere"/>
         </g>
-        {s.slice(0,-1).filter(t=>t.fine<direzione).map(t=><circle key={t.fine} cx={t.a.x} cy={t.a.y} r="7" fill="#fff8b1"/>)}
-        {stelle.map(({x,y},i)=><g key={i} transform={'translate('+x+' '+y+')'}>
-          <g className={raggiunte[i]?'stella-presa':'gemma'}>
-            <circle r={mira.r} fill={raggiunte[i]?'#ffcd42':'#281e64'} stroke="#ffc63f" strokeWidth="2"/>
-            <polygon points={punti(0,0,mira.r*.87)} fill={raggiunte[i]?'#fffbd6':'#ffce3c'}/>
-            <path d={'M0 '+(-mira.r*.87)+'L0 0L-6 -6Z'} fill="#fff4ae"/>
-          </g>
-        </g>)}
-        <g transform={'translate('+(vicino>0?42:208)+' 311)'}><foreignObject width="90" height="83">
-          <Micio sguardo={vicino} umore={finita?'felice':esito?'sorpreso':'attento'} salta={finita}/>
-        </foreignObject></g>
+        {tratti.filter(t=>t.fine<ultimo).map(t=><circle key={t.fine} cx={t.a.x} cy={t.a.y} r="7" fill="#fff8b1"/>)}
+        {punti.map(({x,y},i)=>{
+          const ordine=urti.findIndex(u=>u.i===i),attiva=ordine>=0,presa=attiva&&ordine<toccate;
+          return <g key={i} transform={'translate('+x+' '+y+')'}>
+            <g className={presa?'stella-presa':attiva?'gemma':''}>
+              <path d="M0 -36L10 -22L33 -14L23 5L22 30L0 24L-22 30L-23 5L-33 -14L-10 -22Z"
+                transform={'scale('+r/27+')'} fill={attiva?'#ffbf35':'#4060a1'} stroke={attiva?'#ffeb99':'#8fa2cd'} strokeWidth="2"/>
+              <circle r={r*.86} fill={presa?'#60ffe8':attiva?'#ffe478':'#192e60'}/>
+              <text y="2" dominantBaseline="middle" textAnchor="middle" fill={attiva?'#151337':'#fff2cf'} fontSize={r*.82} fontWeight="950">{segni[i]}</text>
+            </g>
+          </g>;
+        })}
         <g transform={'translate(170 354) rotate('+angolo+')'}>
           <circle r="30" fill="#b83835" stroke="#ffce54" strokeWidth="4"/>
           <path d="M-23 13L-14 -36H14L23 13Q0 24-23 13" fill="#0b2152" stroke="#fbb349" strokeWidth="3"/>
           <path d="M-19 -34H19V-24H-19Z" fill="#ffca4c"/><path d="M-9 -22L-14 3" stroke="#26739a" strokeWidth="6"/>
         </g>
         <g className="luce-palla" transform={'translate('+pos.x+' '+pos.y+')'}>
-          <circle r="13" fill="#ff6f48" stroke="#fff4ac" strokeWidth="3"/><circle cx="-3" cy="-4" r="5" fill="#ffffdd"/>
+          <circle r={volo?22:19} fill="#fc503d" stroke="#fff4ac" strokeWidth="3"/>
+          <text y="1" dominantBaseline="middle" textAnchor="middle" fill="white" fontWeight="950" fontSize={valori[toccate]!>=100?17:22}>{valori[toccate]}</text>
         </g>
+        <text x="238" y="365" fill="#fff2cf" fontSize="18" fontWeight="850">{angolo}°</text>
       </svg>
     </div>
     <div className="battiti">
-      <p role="status">{esito|| (aiuto?'Segui l’oro. Mira a '+mira.angolo+'°.':volo?raggiunte.filter(Boolean).length+' / '+stelle.length:'Mira '+angolo+'°')}</p>
+      <p className="calcolo" role="status" aria-label={'Parti da '+via+', '+urti.map(u=>segni[u.i]).join(' poi ')+', risultato '+(errore||finita?totale:'da trovare')}>
+        <b>{via}</b>{urti.map(({i},k)=><span key={k} className={vedi>k?'fatta':''}>
+          <i>→</i>{segni[i]}</span>)}<i>{volo&&!finita?'→':'='}</i><b className={errore?'fuori':''}>{errore||finita?totale:volo?valori[toccate]:'?'}</b>
+      </p>
       <div className="leve">
-        <button aria-label="Mira a sinistra" disabled={bloccato} onClick={()=>punta(angolo-1)}>−</button>
+        <button aria-label="Mira a sinistra" disabled={bloccato||!scelta} onClick={()=>punta(scelta-1)}>←</button>
         <button className="lancia" onClick={tira} disabled={bloccato}>Lancia</button>
-        <button aria-label="Mira a destra" disabled={bloccato} onClick={()=>punta(angolo+1)}>+</button>
+        <button aria-label="Mira a destra" disabled={bloccato||scelta===piste.length-1} onClick={()=>punta(scelta+1)}>→</button>
       </div>
     </div>
   </>;
