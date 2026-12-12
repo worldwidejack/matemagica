@@ -93,6 +93,8 @@ body,
   flex: 1;
   min-height: 0;
   position: relative;
+  /* La WebView Android può ridisegnare una striscia di cielo sulla didascalia. */
+  contain: paint;
   background: linear-gradient(var(--vi-ink), var(--vi-dusk) 67%, var(--vi-ink));
 }
 .vi-scena > svg {
@@ -105,6 +107,8 @@ body,
 }
 .vi-bottom {
   width: 100%;
+  position: relative;
+  background-color: var(--vi-ink);
   padding: 0 6%;
 }
 .vi-sub {
