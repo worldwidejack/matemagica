@@ -1,0 +1,158 @@
+/* Le scene verticali condividono una cornice. Il tavolo al centro rimane in scala. */
+.sinfonia{--giallo:#ffd053;--inchiostro:#0a153e;--panna:#fff2cf;--ombra:#030c32;--acqua:#86f5e5;--vela:#21256c;display:flex;flex-direction:column;align-items:stretch;position:relative;isolation:isolate;width:100%;height:100dvh;min-height:535px;container-type:size;text-align:center;overflow:hidden;color:var(--panna);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:var(--ombra);font-weight:780;animation:sipario-in .4s both}
+@keyframes sipario-in{from{opacity:.3}to{opacity:1}}
+.sinfonia:before,.sinfonia:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1}
+.sinfonia:before{background:url('/citta/cielo.webp') 50% 50%/100% 100%}
+.sinfonia:after{background:linear-gradient(180deg,var(--ombra),transparent 25%,transparent 71%,var(--ombra) 96%),radial-gradient(ellipse at center,color-mix(in srgb,var(--vela) 76%, transparent),transparent 88%)}
+.sinfonia.colore-0{--vela:#014870;--ombra:#120c42}
+.sinfonia.colore-1{--vela:#471979;--ombra:#1c0c43}
+.sinfonia.colore-2{--vela:#10664e;--ombra:#021837}
+.sinfonia.colore-3{--vela:#822448;--ombra:#200b3d}
+.sinfonia .testata{height:56px;flex-shrink:0}
+.sinfonia h1,.sinfonia h2{line-height:1.04;font-weight:840;letter-spacing:-.03em;text-shadow:0 3px var(--inchiostro);text-wrap:balance}
+.sinfonia h1{font-size:clamp(25px,min(9.8cqw,5.25cqh),44px);rotate:-3deg;margin:1.2cqh 0 1.8cqh}
+.sinfonia .testata .percorso{display:flex;width:auto;height:44px;background:none;border:0;gap:12px}
+.percorso span,.sfoglia small,.accordo small{text-transform:uppercase;letter-spacing:.13em;font-weight:950;font-size:12px}
+.fanfara{display:flex;gap:4px;justify-content:center;align-items:center}
+.fanfara i{display:block;color:#a6b0d1;opacity:.5;border-radius:50%;font:900 20px/1 system-ui;rotate:-12deg}
+.fanfara i.piena{opacity:1;color:#ffcd3f;filter:drop-shadow(0 0 3px #ffd0509e)}
+.fanfara i.attuale{opacity:1;color:white}
+.consegna-nota,.battiti p,.atlante footer p,.bis>p{font-size:clamp(14px,min(4.65cqw,2.52cqh),19px);font-weight:850;line-height:1.24;text-shadow:0 2px 6px var(--ombra);padding-inline:6px;min-height:2.55em}
+.teatro{flex:1;min-height:0;position:relative;margin:1.25cqh 7px;isolation:isolate;container-type:size}
+.teatro>svg{width:100%;height:100%;overflow:visible;display:block;margin:auto;touch-action:none}
+.teatro .cometa{cursor:crosshair}
+.battiti{display:grid;justify-items:center;gap:1.15cqh}
+.battiti p{color:#ffdc88;min-height:1.3em;font-size:clamp(13px,min(4.3cqw,2.33cqh),17px)}
+.leve{display:flex;align-items:center;justify-content:center;gap:clamp(10px,4cqw,19px)}
+.leve button,.bottone-nota{font:810 clamp(16px,min(5.2cqw,3cqh),23px)/1.12 var(--font-display);letter-spacing:-.025em;min-height:clamp(46px,6.65cqh,60px);min-width:48px;display:inline-flex;align-items:center;justify-content:center;gap:.45em;background:#1a3064;color:var(--panna);border:2px solid #ffedc3;box-shadow:0 4px #050e2f;border-radius:41% 52% 43% 46% / 46% 37% 44% 46%;padding:5px 15px 3px}
+.leve button:disabled{opacity:.56}
+.leve button:active:enabled,.bottone-nota:active,.scelte button:active{translate:0 3px;scale:.96}
+.sinfonia .lancia,.bottone-nota{background:#ffcf39;min-width:38cqw;border:2.5px solid #120d36;box-shadow:inset 0 4px #ffed9d,0 5px #f46732,0 8px #111032;color:#0c143b;rotate:-2deg;font-size:clamp(21px,6.4cqw,27px)}
+.bottone-nota{min-width:57cqw;min-height:clamp(54px,7.3cqh,67px);padding:5px 23px 3px}
+.scelte{display:flex;align-items:center;justify-content:space-between;margin:1.8cqh 3.2cqw .65cqh}
+.scelte button,.rientra,.pentimento{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding-inline:8px;font-size:clamp(14px,4.2cqw,17px);font-weight:900;text-shadow:0 2px 4px #10133b}
+.scelte button:last-child,.rientra{color:#ffda64}
+.scelte svg{width:20px}
+.gemma,.dorata{filter:drop-shadow(0 0 5px #ffca4599)}
+.luce-palla{filter:drop-shadow(0 0 9px #ffaf39)}
+.stella-presa{animation:toc-nota .36s ease-out both;filter:drop-shadow(0 0 20px #ffcb36)}
+@keyframes toc-nota{from{scale:1.4;rotate:18deg}to{scale:.85;rotate:0deg}}
+.polvere{animation:scia .55s linear infinite}
+@keyframes scia{to{stroke-dashoffset:-15}}
+.ricamo [role=button]{cursor:pointer}
+.gatto-filo,.gatto-orbita{position:absolute;width:min(28cqw,24cqh);bottom:0;left:50%;translate:-50% 0;pointer-events:none;z-index:-1}
+.gatto-filo{bottom:-2%;mask-image:linear-gradient(black 66%,transparent)}
+.indica{animation:asola 3s linear infinite}
+@keyframes asola{to{stroke-dashoffset:64}}
+.gatto-orbita{width:min(35cqw,30cqh);bottom:54%;translate:-50% 50%}
+.gatto-orbita.piccolo{width:min(22cqw,18cqh)}
+.orologio .via-lattea{transition:transform .81s cubic-bezier(.44,.07,.29,1)}
+.battiti.tempo{gap:4px}
+.ore{gap:min(2.6cqw,12px);margin-top:5px}
+.ore button{min-width:0;width:clamp(42px,12.85cqw,57px);font-size:clamp(17px,5.2cqw,23px);padding:1px;color:#0e153d;background:#ffd263;border-color:#fff1b6}
+.ore button.usata{opacity:.36;background:#2c3457;color:#fff4d2}
+.pentimento{min-height:39px}
+.pentimento:disabled{opacity:.6}
+.tempo+.scelte{margin-top:-.6cqh}
+.suggerita{filter:drop-shadow(0 0 11px #ffdd36);outline:2.5px dashed #fff8ae;outline-offset:3px}
+.arpa{height:96cqh;position:relative;margin:auto;width:min(94cqw,88cqh);padding-top:17cqh}
+.architrave{position:relative;height:5.5%;background:#ffe17f;border-block:3px solid #f2882e;box-shadow:inset 0 4px #fff3c1,0 5px #923039;border-radius:15px;z-index:2}
+.architrave i{position:absolute;width:14%;aspect-ratio:1;border:5px solid #ffbd3c;border-radius:50%;left:-5%;top:-85%;background:radial-gradient(circle,#092752 15%,#ffb34e 17% 39%,#f35c41 41% 67%,#9f303c 70%)}
+.architrave i+i{left:91%}
+.gatto-arpa{position:absolute;bottom:81%;left:50%;width:30%;translate:-50% 0}
+.corde{height:94%;display:flex;justify-content:space-evenly}
+.corda{height:100%;flex:1;position:relative}
+.corda:after,.filo-arpa{content:'';position:absolute;left:50%;translate:-50% 0;top:0;width:2px;height:93%;background:#ffc55350;z-index:-1}
+.filo-arpa{background:#ffcf63;width:4px;box-shadow:0 0 6px #ffdd7790;transition:height .14s;z-index:0}
+.tacca{position:absolute;left:50%;translate:-50% -50%;width:13%;height:3px;background:#ffe696ad}
+.nido,.cante,.capotasto{position:absolute;left:50%;translate:-50% -50%;border-radius:50%;aspect-ratio:1}
+.capotasto{top:8%;width:clamp(22px,6.9cqw,29px);font:800 16px/1 var(--font-display);display:grid;place-items:center;z-index:3;background:#152253;border:2px solid #ffc859}
+.corda.attiva .capotasto{background:#ffd163;color:#11193b}
+.corda.vicina .capotasto{border-style:dashed}
+.nido{border:3px dashed #ffd756;width:min(98%,15cqh);background:#ffd64b16}
+.nido.casa-piena{border-style:solid;border-color:#64ffe0;box-shadow:0 0 19px #3cdabc98}
+.cante{touch-action:none;transition:top .15s;width:max(44px,min(93%,15cqh));cursor:grab;filter:drop-shadow(0 3px #0e1e4b);z-index:3}
+.cante:active{cursor:grabbing;transition:none}
+.cante span{position:absolute;right:-7%;bottom:1%;font-weight:1000;font-size:13px;border-radius:50%;color:#0a1839;background:#50ecc7;width:21px;height:21px}
+.corda.attiva .cante{filter:drop-shadow(0 0 7px #ffce42)}
+.atlante.isola-0{--ombra:#051922}
+.atlante.isola-1{--ombra:#031d2b}
+.atlante.isola-2{--ombra:#280d1b}
+.atlante:before{display:none}
+.atlante:after{background:radial-gradient(ellipse at center,#37274f38,transparent);z-index:0}
+.atlante>*{z-index:1}
+.sfoglia{display:flex;align-items:center;justify-content:space-between;padding:0 10px;z-index:2}
+.sfoglia button{display:grid;place-items:center;width:44px;height:53px;flex-shrink:0}
+.sfoglia button:disabled{opacity:.23}
+.sfoglia small{color:#ffd05c}
+.sfoglia h1{font-size:clamp(23px,min(7.7cqw,4.35cqh),34px);line-height:1.04;margin:.4cqh 0 0}
+.alisei{position:relative;flex:1;min-height:0;container-type:size}
+.incisione{position:absolute;top:51%;left:50%;height:min(134cqh,158cqw);aspect-ratio:2/3;translate:-50% -47%;background-size:cover}
+.incisione:before{content:'';position:absolute;inset:-1px;background:linear-gradient(to bottom,var(--ombra),transparent 15%,transparent 67%,var(--ombra) 94%),linear-gradient(to right,var(--ombra),transparent 9% 91%,var(--ombra));pointer-events:none}
+.v0{--nota:#ffb741}.v1{--nota:#3fedd0}.v2{--nota:#ff8766}.v3{--nota:#c5a1ff}
+.sigillo{position:absolute;translate:-50% -50%;width:clamp(42px,min(15.6cqw,14cqh),70px);aspect-ratio:1;border-radius:48%;color:#0a1c3e;border:3px solid #fff3cc;display:grid;place-items:center;background:var(--nota);box-shadow:0 5px #0f173a,0 6px 19px #03092166}
+.sigillo svg{width:80%}
+.sigillo:active{scale:.93}
+.sigillo.suona-ora:before{content:'';position:absolute;inset:-10px;border:2px dashed #ffdb61;border-radius:100%;animation:giro 19s linear infinite;opacity:.97}
+@keyframes giro{to{rotate:1turn}}
+.sigillo span{position:absolute;top:101%;white-space:nowrap;line-height:1.1;border-radius:12px;padding:4px 9px;background:#0d183ce8;color:var(--panna);font-size:clamp(12px,min(4cqw,3.8cqh),17px);font-weight:870}
+.sigillo i{position:absolute;top:-18%;right:-17%;background:#151945;border:2px solid #aaffdf;color:#92ffca;border-radius:50%;width:26px;height:26px;line-height:20px;font-style:normal}
+.atlante footer{display:grid;justify-items:center;gap:6px;padding-bottom:3.3cqh;z-index:3;pointer-events:none}
+.atlante footer button{pointer-events:auto}
+.atlante footer p{min-height:0;font-size:clamp(13px,4cqw,17px);margin-bottom:1.1cqh;text-wrap:balance}
+.atlante footer i{font-size:28px}
+.atlante footer .rientra{margin-block:5px -12px}
+.applauso{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;background:#040d32c2;z-index:9;animation:sipario-in .32s ease-out both;backdrop-filter:blur(6px)}
+.accordo{width:89%;max-width:393px;background:#111e51;border-radius:53% 46% 48% 49% / 10% 12% 9% 12%;border:2px solid #ffe4a0;box-shadow:0 9px #b94037,0 13px #050827;position:relative;padding:4.7cqh 4cqw 1.8cqh;margin-top:16cqh;display:grid;justify-items:center;gap:1.7cqh;animation:entra-premio .53s cubic-bezier(.27,1.53,.39,1) both}
+@keyframes entra-premio{from{transform:translateY(38%) scale(.75);opacity:0}to{transform:none;opacity:1}}
+.accordo small{color:#ffdc79}
+.accordo h2{font-size:clamp(31px,min(10cqw,5.8cqh),45px);rotate:-3deg}
+.maestro{position:absolute;bottom:98%;width:min(52cqw,23cqh);left:50%;translate:-50% 0}
+.accordo p{margin-block:.5cqh 1cqh;max-width:300px;line-height:1.3;text-wrap:balance;font-size:clamp(15px,4.43cqw,19px)}
+.accordo .bottone-nota{font-size:clamp(20px,5.6cqw,25px)}
+.partitura{width:93%;height:46px;background:repeating-linear-gradient(transparent 0 8px,#ffeeb333 8px 9px);display:flex;justify-content:space-around;overflow:hidden}
+.partitura b{position:relative;font-size:21px;line-height:1;color:#ffdd50;animation:sipario-in .36s both}
+.bis:before{background:url('/concerto/porta.webp') center /cover}
+.bis:after{background:linear-gradient(#030f30ef 12%,#020f3300 40%,#03123196 60%,#040c28 80%)}
+.bis h1{font-size:clamp(24px,8cqw,37px)}
+.bis>p{min-height:1em;font-size:clamp(14px,4cqw,18px)}
+.ribalta{position:relative;flex:1;container-type:size;isolation:isolate;min-height:0}
+.rosoni{position:absolute;left:50%;top:48%;translate:-50% -50%;width:min(88cqw,84cqh);aspect-ratio:1;border-radius:50%;background:#161747ae;animation:giro 28s linear infinite}
+.rosoni:after{position:absolute;content:'';inset:14%;background:#ffd450;box-shadow:inset -13px -13px #eb8237,0 0 47px #ffcf44;border-radius:50%}
+.rosoni i{position:absolute;bottom:50%;left:47%;width:6%;transform-origin:50% 100%;clip-path:polygon(0 65%,50% 0,100% 65%,50% 100%);transition:height .25s ease-in-out}
+.direttore{position:absolute;width:min(61cqw,55cqh);bottom:27%;left:50%;translate:-50% 0;transition:rotate .24s;transform-origin:50% 94%}
+.corista{position:absolute;bottom:20%;width:min(15cqw,17cqh);transition:translate .18s ease-out}
+.corista.u0{left:10%}.corista.u1{right:10%}
+.pulpito{display:grid;justify-items:center;gap:2.1cqh;padding-bottom:3.8cqh}
+.pulpito p{font-size:clamp(12px,3.83cqw,16px);text-shadow:0 1px 5px #081236}
+.tasti{display:flex;gap:2cqw;justify-content:center}
+.tasti button{width:20cqw;display:grid;justify-items:center;padding:5px 0 3px;border-radius:20%;font-size:clamp(12px,3.6cqw,15px);border:2px solid #151a44;color:var(--inchiostro);background:var(--nota);box-shadow:0 4px var(--nota)}
+.tasti svg{width:min(10cqw,6cqh)}
+.tasti button[aria-pressed=false]{background:#10214be8;color:#fcefd6}
+.tasti button:disabled{opacity:.5;font-size:11px}
+.pulpito .rientra{margin-block:-4px -15px}
+@media (max-height:675px){
+  .sinfonia .testata{height:47px}
+  .sinfonia h1{margin-block:.45cqh 1cqh}
+  .scelte{margin:8px 2cqw 0}
+  .teatro{margin-block:5px}
+  .battiti{gap:4px}
+  .incisione{height:126cqh}
+  .atlante footer .fanfara{display:none}
+  .isola-1 .incisione{translate:-50% -53%}
+  .gatto-arpa{width:23%}
+  .sinfonia .tempo .pentimento{min-height:35px}
+  .pulpito{gap:10px}
+  .accordo .maestro{width:19cqh}
+}
+.gatto-orbita{z-index:1}
+.gatto-filo{bottom:-5%}
+.atlante .testata strong{font-size:clamp(10px,3.2cqw,13px)}
+.arpa{width:min(90cqw,86cqh)}
+@media(max-height:700px){.isola-1 .incisione{translate:-50% -52%}}
+.partitura i{align-self:center;font-size:12px;width:24px;height:24px;line-height:24px;color:var(--panna);background:#39447b;border-radius:50%;font-style:normal;padding-left:1px}
+.partitura b{transition:scale .11s,color .1s}
+.partitura b.accento{scale:1.55;color:#fff4ab;filter:drop-shadow(0 0 4px #ffbd3c)}
+.tasti button{transition:transform .19s,filter .19s}
+.tasti .lampo:enabled{transform:translateY(-3px);filter:brightness(1.13)}
+@media(prefers-reduced-motion:reduce){.tasti .lampo:enabled{transform:none}.direttore,.corista{rotate:0deg!important;translate:0!important}.direttore{translate:-50% 0!important}}

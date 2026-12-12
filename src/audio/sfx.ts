@@ -197,3 +197,21 @@ export function vibra(ms: number): void {
   colpetto();
   if (ms >= 60) window.setTimeout(colpetto, 110);
 }
+
+/** Le mosse del concerto sono una partitura pentatonica. Ogni gioco ha il suo timbro. */
+export function strumento(voce:number,grado:number,ritardo=0,volume=1){
+  const semitoni=[0,2,4,7,9][grado%5]!+12*Math.floor(grado/5);
+  const f=220*2**(semitoni/12);
+  const vol=.125*volume;
+  if(voce===3) return note([
+    {f:f/2,t:ritardo,dur:.65,tipo:'sine',vol:vol*1.6},
+    {f:f,t:ritardo,dur:.17,tipo:'triangle',vol:vol*.6}
+  ]);
+  if(voce===1)return note([{f,t:ritardo,dur:.46,vol,tipo:'triangle'},{f:f*2,t:ritardo,dur:.115,vol:vol*.35}]);
+  return note([{f:f*(voce===0?2:1),t:ritardo,dur:voce===0?.8:1.04,campana:true,vol,tipo:voce===0?'sine':'triangle'}]);
+}
+
+/** A parità di tensione e massa per unità di lunghezza, metà corda suona un'ottava sopra. */
+export function pizzica(lunghezza:number){
+  note([{f:1320/lunghezza,t:0,dur:.67,tipo:'triangle',campana:true,vol:.105}]);
+}

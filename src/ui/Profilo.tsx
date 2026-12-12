@@ -6,6 +6,7 @@ import { GIOCHI, ORDINE_GIOCHI } from '@/games/registro';
 import { MEDAGLIE, grado, prossimaSoglia, type DatiMedaglie } from '@/profilo/medaglie';
 import { OBIETTIVI } from '@/profilo/giornata';
 import { SALVA_FIAMMA_MAX, giornoLocale, giornoMeno, livelloDa, statoFiamma } from '@/profilo/progressione';
+import { CHIAVE, leggi, aperta } from '@/concerto/regole';
 import { useProfilo } from '@/profilo/store';
 import { IconaGioco, Medaglione, Scheda } from './kit';
 import { giocoSbloccato } from './progressi';
@@ -14,6 +15,7 @@ import { Installa } from './Installa';
 /** Il profilo: chi sei nel gioco, cosa hai fatto, le medaglie, le impostazioni. */
 export function Profilo() {
   const p = useProfilo();
+  const spartito = leggi();
   const oggi = giornoLocale(new Date());
   const liv = livelloDa(p.xp);
   const fiamma = statoFiamma(p.streak, oggi, p.salvaFiamma);
@@ -34,6 +36,12 @@ export function Profilo() {
       <div className="mt-4">
         <Installa />
       </div>
+
+      <Scheda className="mt-4">
+        <p className="titolo text-xl font-semibold">Il concerto della luna</p>
+        <p className="mt-2 text-sm">{Object.keys(spartito).length} voci su 12 · {aperta(spartito)===3?'Finale sbloccato':'Isola '+(aperta(spartito)+1)+' di 3'}</p>
+      </Scheda>
+      <h3 className="mt-6 text-2xl">Viaggio e sala giochi</h3>
 
       {/* Livello e grado */}
       <Scheda className="mt-4">
@@ -259,13 +267,14 @@ function Impostazioni() {
         ) : (
           <Scheda className="text-center">
             <p className="font-bold">Cancellare tutto?</p>
-            <p className="mt-1 text-sm text-inchiostro-chiaro">Stelle, livelli, carte, medaglie e fiamma. Non si torna indietro.</p>
+            <p className="mt-1 text-sm text-inchiostro-chiaro">Concerto, stelle, livelli, carte, medaglie e fiamma. Non si torna indietro.</p>
             <div className="mt-3 flex justify-center gap-3">
               <button onClick={() => setConferma(0)} className="rounded-full bg-panna-50 px-5 py-2 font-bold">
                 No, tienili
               </button>
               <button
                 onClick={() => {
+                  localStorage.removeItem(CHIAVE);
                   azzera();
                   window.scrollTo(0, 0);
                 }}

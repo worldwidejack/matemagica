@@ -4,6 +4,7 @@
 
 Un gatto nero, un filo pieno di uccellini e una città in bilico. Giochi brevi di numeri, logica e intuito. Un progetto di Jack e suo papà.
 
+- **Il concerto della luna.** Lancia comete, disegna con le stelle, accorda l’arpa e sincronizza i pianeti. Tre prove a scelta per isola bastano per proseguire. Le mosse diventano musica nel finale. Rigiocando trovi nuove varianti.
 - **Viaggio.** Raddrizza la banderuola, traccia costellazioni, scegli il peso più grande e fondi pianeti per illuminare la luna. Quaranta livelli, otto storie e un finale. Poi si prosegue tra le stelle.
 - **Sala giochi.** Rigioca i tuoi preferiti o prova Due strade, con dodici enigmi per due persone sullo stesso telefono.
 - **Sfida di oggi.** Tutti ricevono la stessa sequenza. Il primo punteggio si può condividere, le altre partite servono per allenarsi.
