@@ -180,34 +180,21 @@ export function Medaglione({ icona, grado, grande }: { icona: string; grado: 0 |
   );
 }
 
-/**
- * L'icona dipinta di un gioco (medaglione tondo, public/giochi/<id>.webp,
- * ritagliata da scripts/icone-giochi.py). Le emoji restano solo nei messaggi condivisi.
- */
-/** I giochi nuovi (bozze del 23/11) non hanno ancora il medaglione dipinto: un segno su un tondo coi colori del tema. */
-const SEGNO_SENZA_DISEGNO: Partial<Record<GameId, string>> = { divisori: '÷', aree: '▱', sudoku: '#' };
-
+// I due fogli sono illustrati su una griglia. Il piccolo margine evita che
+// affiorino i bordi adiacenti alle densità di schermo non intere.
+const LOCANDINE: Record<GameId,number> = {
+  stormo:0,'piu-grande':1,coppie:2,catena:3,stima:4,bersaglio:5,
+  bilancia:6,regola:7,quadrato:8,divisori:9,aree:10,misto:11,sudoku:8,
+};
 export function IconaGioco({ gioco, className = 'h-14 w-14' }: { gioco: GameId; className?: string }) {
-  const segno = SEGNO_SENZA_DISEGNO[gioco];
-  if (segno) {
-    return (
-      <span
-        aria-hidden
-        className={`titolo flex shrink-0 items-center justify-center rounded-full border-[3px] border-inchiostro bg-oro-400 leading-none font-semibold text-inchiostro drop-shadow-[2px_3px_0_rgb(0_0_0/0.28)] ${className}`}
-        style={{ containerType: 'size' }}
-      >
-        <span style={{ fontSize: '58cqh' }}>{segno}</span>
-      </span>
-    );
-  }
-  return (
-    <img
-      src={`/giochi/${gioco}.webp`}
-      alt=""
-      width={256}
-      height={256}
-      draggable={false}
-      className={`shrink-0 rounded-full drop-shadow-[2px_3px_0_rgb(0_0_0/0.28)] ${className}`}
-    />
-  );
+  const i=LOCANDINE[gioco];
+  return <span aria-hidden className={'locandina '+className}
+    style={{ backgroundPosition: ((i%4)*33+.5)+'% '+(Math.floor(i/4)*49+1)+'%' }}>
+    {gioco==='sudoku' && <b>1 2 3</b>}
+  </span>;
+}
+
+export function Illustrazione({ i }: {i:number}) {
+  return <span className="illustrazione" aria-hidden
+    style={{ backgroundPosition: ((i%4)*33+.5)+'% '+(i<4?1:99)+'%' }} />;
 }

@@ -33,7 +33,7 @@ export function Intestazione({ onSfida }: { onSfida: () => void }) {
   return (
     <>
       <header className="barra sticky top-0 z-30 flex items-center gap-2">
-        <div className="titolo mr-auto text-xl font-extrabold text-panna-50">Mate<span className="text-oro-400">magica</span></div>
+        <img className="mr-auto h-12" alt="Matemagica" src="/citta/marca.webp"/>
         {fiamma > 0 && <span className="titolo text-sm font-bold" aria-label={fiamma + ' giorni di fila'}>
           <span aria-hidden className={giocatoOggi ? '' : 'opacity-60 grayscale'}>{protetta ? '🧊' : '🔥'}</span> {fiamma}
         </span>}

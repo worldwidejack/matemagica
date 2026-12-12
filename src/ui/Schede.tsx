@@ -5,7 +5,7 @@ import { SPIEGAZIONI } from '@/content/spiegazioni';
 import { STORIE } from '@/content/storie';
 import { trovaCarta } from '@/content/stelle';
 import { GIOCHI } from '@/games/registro';
-import { Bottone, IconaGioco, Scheda } from './kit';
+import { Bottone, IconaGioco, Scheda, Illustrazione } from './kit';
 
 /** La mini-lezione che precede la prima partita a un gioco. */
 export function SpiegazioneSchermo({ gioco, onAvanti }: { gioco: GameId; onAvanti: () => void }) {
@@ -60,7 +60,8 @@ export function StoriaSchermo({ id, nuova, onAvanti }: { id: string; nuova: bool
           stella ? 'cielo-stellato border-oro-400 bg-notte-800 text-panna-50' : 'border-panna-50 bg-panna-100 text-inchiostro'
         }`}
       >
-        <div className="text-center text-6xl">{s.emoji}</div>
+        {stella?<div className="text-center text-6xl">{s.emoji}</div>:
+          <Illustrazione i={STORIE.findIndex(c=>c.id===s.id)}/>}
         <p className={`mt-2 text-center text-xs font-bold tracking-[0.2em] uppercase ${stella ? 'text-oro-300' : 'text-oro-700'}`}>
           {stella ? `✦ ${s.carta} ✦` : s.carta}
         </p>

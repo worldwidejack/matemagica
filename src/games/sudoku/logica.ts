@@ -218,11 +218,19 @@ export function risolvi(
   const vicini = conRiquadri ? g.vicini : g.viciniSenza;
   const unita = conRiquadri ? g.unita : g.unitaSenza;
   const v = [...griglia];
-  const cand = v.map((x, i) => (x ? bit(x) : tutti(n) & ~vicini[i]!.reduce((m, j) => (v[j] ? m | bit(v[j]!) : m), 0)));
+  const cand = new Array<number>(v.length);
+  const pieno = tutti(n);
+  let vuote = 0;
+  for (let i=0; i<v.length; i++) {
+    if (v[i]) { cand[i]=bit(v[i]!); continue; }
+    vuote++;
+    let m = pieno;
+    for (const j of vicini[i]!) if (v[j]) m &= ~bit(v[j]!);
+    cand[i] = m;
+  }
   /** Le caselle a cui un segno ha tolto dei candidati: serve a spiegare i passi. */
   const toccate = new Set<number>();
   const passi: Passo[] = [];
-  let vuote = v.filter((x) => !x).length;
 
   const metti = (i: number, x: number) => {
     v[i] = x;
@@ -453,11 +461,26 @@ function prova(F: Fascia, conSegni: boolean, rng: Rng, minimoTecnica: 0 | 1 | 2)
     if (F.riquadri && contaSoluzioni(f, g, segni, false) < 2) return false;
     return true;
   };
+  const vicini = geo(f).vicini;
   for (const i of mescola(rng, g.map((_, i) => i))) {
     if (indizi <= fondo) break;
     if (indizi <= obiettivo && basta()) break;
     const x = g[i]!;
     g[i] = 0;
+    // Prima di valutare la difficoltà, un indizio forzato dai vicini si
+    // può sempre ricostruire con un solo passo. Evita una soluzione completa
+    // per ogni cancellazione iniziale. Dall’obiettivo in poi si misura tutto.
+    if (indizi > obiettivo + 1) {
+      let altri = tutti(f.n) & ~bit(x);
+      for (const j of vicini[i]!) {
+        if (g[j]) altri &= ~bit(g[j]!);
+        if (!altri) break;
+      }
+      if (!altri) {
+        indizi--;
+        continue;
+      }
+    }
     const s = risolvi(f, g, segni, F.max);
     if (s) {
       strada = s;

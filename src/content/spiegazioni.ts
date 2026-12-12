@@ -12,6 +12,7 @@ export type Spiegazione = {
 };
 
 export const SPIEGAZIONI: Record<GameId, Spiegazione> = {
+  stormo: { come: 'Fai volare gli uccelli sul piatto vuoto.', trucco: 'Tocca un uccellino per farlo tornare sul filo.', esempio: '3 e 4 insieme pesano 7.' },
   'piu-grande': {
     come: 'Due espressioni, una sopra l’altra. Tocca quella che vale di più, prima che finisca il tempo.',
     trucco: 'Non serve il risultato esatto: arrotonda e confronta. 19 × 6 è quasi 20 × 6 = 120.',

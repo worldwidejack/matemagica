@@ -13,6 +13,7 @@ import type { Rng } from './caso.ts';
  */
 
 export type GameId =
+  | 'stormo'
   | 'piu-grande'
   | 'coppie'
   | 'catena'

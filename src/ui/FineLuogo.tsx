@@ -1,122 +1,49 @@
 import { useEffect, useState } from 'react';
-import { GattoFine, msStella } from '@/anim/Attore';
 import { suona } from '@/audio/sfx';
 import { SENTIERO_BASE } from '@/content/sentiero';
 import { GIOCHI } from '@/games/registro';
+import { StoriaSchermo } from './Schede';
 import { Coriandoli } from './Coriandoli';
 import type { FinePartita } from '@/engine/partita';
 import type { RiepilogoPartita } from '@/profilo/store';
-import { Bottone } from './kit';
-import { Luogo } from './Luogo';
+import { Icona } from './kit';
+import { Palco, Scena } from '@/citta/Casa';
 
-/** Quanto aspetta il gatto prima di cominciare la sua scena: il tempo che il paese si apra. */
-const ATTESA = 500;
-
-/**
- * Fine livello di «Oltre la porta» (solo nel sentiero, per i giochi fluidi): niente
- * pagella. Il paese si allarga, la nebbia ha scoperto il livello dopo e le stelle
- * cadono una alla volta. «Avanti» torna al sentiero, dove il fiore sboccia e il gatto
- * cammina fin lì. Senza stelle il posto resta com'era: si riprova.
- */
-export function FineLuogo({
-  luogo,
-  vittorie,
-  fine,
-  riepilogo,
-  onAncora,
-  onEsci,
-}: {
-  luogo: number;
-  vittorie: number;
-  fine: FinePartita;
-  riepilogo: RiepilogoPartita;
-  onAncora: () => void;
-  onEsci: () => void;
+export function FineLuogo({ luogo, fine, riepilogo, onAncora, onEsci, onCasa, allenamento }: {
+  luogo: number; vittorie: number; fine: FinePartita; riepilogo: RiepilogoPartita;
+  onAncora: () => void; onEsci: () => void; onCasa?: () => void; allenamento?: boolean
 }) {
   const { stelle } = fine;
-  const [aperto, setAperto] = useState(false);
-  const [visibili, setVisibili] = useState(0);
-  const [scena, setScena] = useState(false);
-  const finale = luogo === SENTIERO_BASE.length - 1 && stelle > 0;
-  const dopo = SENTIERO_BASE[luogo + 1];
-
-  useEffect(() => {
-    const ids: number[] = [];
-    if (stelle > 0) {
-      ids.push(window.setTimeout(() => setAperto(true), 350));
-      // Prima si apre il paese, poi parte la scena del gatto e le stelle cadono sui suoi tempi.
-      ids.push(window.setTimeout(() => setScena(true), ATTESA));
-      for (let i = 1; i <= stelle; i++) {
-        ids.push(
-          window.setTimeout(() => {
-            setVisibili(i);
-            suona('stella', i / 3);
-          }, ATTESA + msStella(i)),
-        );
-      }
-    }
-    return () => ids.forEach((t) => window.clearTimeout(t));
-  }, [stelle]);
-
-  return (
-    <div className="fine-luogo flex flex-col bg-notte-900">
-      {finale && <Coriandoli />}
-      <Luogo indice={luogo} progresso={1} vittorie={vittorie} alto={Math.min(300, Math.round(window.innerHeight * 0.3))} finale={aperto} />
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 px-5 py-5 text-center">
-        <div className="flex flex-col items-center">
-        <div className="flex gap-2" aria-label={`${stelle} stelle su 3`}>
-          {[1, 2, 3].map((i) => (
-            <svg
-              key={i}
-              viewBox="0 0 24 24"
-              className={`h-14 w-14 ${i === 2 ? '-translate-y-2' : ''} ${i <= visibili ? 'animate-stella drop-shadow-[0_0_14px_var(--color-oro-500)]' : ''}`}
-              aria-hidden
-            >
-              <path
-                d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"
-                fill={i <= visibili ? 'var(--color-oro-400)' : 'var(--color-notte-700)'}
-                stroke="var(--color-inchiostro)"
-                strokeWidth="1.2"
-                strokeLinejoin="round"
-              />
-            </svg>
-          ))}
-        </div>
-        <GattoFine stelle={stelle} altezza={window.innerHeight < 700 ? 88 : 118} pausa={!scena} className="relative mt-1" />
-        </div>
-        <div>
-          <h1 className="text-3xl font-bold">
-            {stelle === 0 ? 'Un altro tentativo?' : finale ? 'Il paese è in fiore!' :
-              riepilogo.tappaCompletata ? 'Tappa ' + riepilogo.tappaCompletata + ' completata!' :
-              luogo === 0 ? 'Il primo fiore!' : 'Strada libera!'}
-          </h1>
-          <p className="mt-2 text-base font-bold text-panna-100">
-            {stelle === 0 ? 'Basta una stella per passare.' : finale ? '40 livelli, 8 storie. Ora vi aspettano le costellazioni.' :
-              riepilogo.cartaNuova ? 'Una nuova storia ti aspetta nelle Carte.' :
-              dopo && 'Prossimo gioco · ' + GIOCHI[dopo.gioco].titolo}
-          </p>
-        </div>
-        <div className="flex w-full max-w-xs flex-col gap-3">
-          {stelle > 0 ? (
-            <Bottone onClick={onEsci} freccia>
-              {finale ? 'Guarda il paese' : 'Segui il gatto'}
-            </Bottone>
-          ) : (
-            <Bottone onClick={onAncora} respira>
-              Riprova
-            </Bottone>
-          )}
-          {stelle > 0 ? (
-            <button onClick={onAncora} className="py-1 text-sm font-bold text-panna-100/60">
-              Rigioca il livello
-            </button>
-          ) : (
-            <button onClick={onEsci} className="py-1 text-sm font-bold text-panna-100/60">
-              Torna al sentiero
-            </button>
-          )}
-        </div>
-      </div>
+  const [carta, apri] = useState(false);
+  const [accese, accendi] = useState(0);
+  const finale = !allenamento && luogo === SENTIERO_BASE.length - 1 && stelle > 0;
+  const dopo = SENTIERO_BASE[luogo+1];
+  useEffect(()=>{
+    const ids = Array.from({length:stelle},(_,i)=>setTimeout(()=>{
+      accendi(i+1); suona('stella', (i+1)/3);
+    },200+i*265));
+    return ()=>ids.forEach(clearTimeout);
+  },[stelle]);
+  if (carta && riepilogo.cartaNuova) {
+    return <StoriaSchermo id={riepilogo.cartaNuova} nuova onAvanti={()=>{window.scrollTo(0,0);onEsci()}}/>;
+  }
+  return <section className="citta finale">
+    <Scena notte/>
+    <header className="testata">
+      <button onClick={onCasa??onEsci} aria-label="Esci"><Icona nome="chiudi"/></button>
+      <strong>{allenamento?'Sala giochi':'Livello '+(luogo+1)}</strong><strong>{fine.punteggio}</strong>
+    </header>
+    {(finale||stelle===3)&&<Coriandoli/>}
+    <div className="finalissimo">
+      <h1>{!stelle?'Ci riproviamo?':finale?'La città è tua!':riepilogo.tappaCompletata?'Tappa completata!':luogo===0?'Che equilibrio!':stelle===3?'Che spettacolo!':'Ce l’hai fatta!'}</h1>
+      <div className="stelline" aria-label={stelle+' stelle su 3'}>{[1,2,3].map(i=><span key={i} className={accese>=i?'presa':''}>★</span>)}</div>
     </div>
-  );
+    <Palco felice={stelle>0} salto={stelle>0}/>
+    <footer>
+      <p>{!stelle?'Basta una stella per passare.':finale?'40 livelli. Otto storie. E ora le costellazioni.':allenamento?'Tre equilibri su tre.':
+        riepilogo.cartaNuova?'Hai trovato una nuova carta!':dopo?'Tra poco · '+GIOCHI[dopo.gioco].titolo:''}</p>
+      <button className="sipario" onClick={riepilogo.cartaNuova?()=>apri(true):stelle&&!allenamento?onEsci:onAncora}>{allenamento?'Ancora':!stelle?'Riprova':riepilogo.cartaNuova?'Apri la carta':finale?'Al titolo':'Avanti'}<Icona nome="freccia"/></button>
+      <button className="ripeti" onClick={stelle&&!allenamento?onAncora:(onCasa??onEsci)}>{stelle&&!allenamento?'Rigioca':'Esci'}</button>
+    </footer>
+  </section>;
 }

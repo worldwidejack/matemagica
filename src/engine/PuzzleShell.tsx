@@ -14,7 +14,8 @@ import {
 } from './regole';
 import { Risultato } from './Risultato';
 import { FineLuogo } from '@/ui/FineLuogo';
-import { Luogo } from '@/ui/Luogo';
+import { Icona } from '@/ui/kit';
+import { Micio } from '@/citta/Attori';
 import { suona, vibra } from '@/audio/sfx';
 import { quesitoNuovo, rngConSeme, type Rng } from './caso';
 import type { RiepilogoPartita } from '@/profilo/store';
@@ -179,7 +180,7 @@ export function PuzzleShell<R, A>({
 
   // Legge 2 nei rompicapo fluidi: niente «Pronto» e niente «Avanti». Risolto, la
   // soluzione si legge un attimo sopra il gioco e arriva il rompicapo dopo.
-  const nelLuogo = !!game.fluido && luogo !== undefined && !inPalestra;
+  const nelLuogo = luogo !== undefined && !inPalestra;
   const partito = useRef(false);
   useEffect(() => {
     if (!game.fluido || partito.current) return;
@@ -206,6 +207,7 @@ export function PuzzleShell<R, A>({
         fine={fine.fine}
         riepilogo={fine.riepilogo}
         onAncora={via}
+        onCasa={() => onEsci(false)}
         onEsci={() => onEsci(true)}
       />
     );
@@ -246,10 +248,10 @@ export function PuzzleShell<R, A>({
   const View = game.View;
 
   return (
-    <div ref={campo} className="relative flex min-h-full flex-col px-4 pt-3 pb-4">
+    <div ref={campo} data-gioco={game.id} className="osservatorio rompicapo relative flex min-h-full flex-col px-4">
       <header className="flex items-center justify-between text-lg">
-        <button onClick={() => onEsci(false)} className="text-2xl text-panna-100/50" aria-label="Esci">
-          ✕
+        <button onClick={() => onEsci(false)} className="esci" aria-label="Esci">
+          <Icona nome="chiudi"/>
         </button>
         <div className="flex gap-2" aria-label={`Rompicapo ${st.indice + 1} di ${totale}`}>
           {Array.from({ length: totale }, (_, i) => {
@@ -275,16 +277,11 @@ export function PuzzleShell<R, A>({
         </div>
       </header>
 
-      {nelLuogo && (
-        <div className="relative -mx-4 mt-2">
-          <Luogo
-            indice={luogo ?? 0}
-            progresso={st.esiti.filter((e) => e === 'risolto').length / totale}
-            vittorie={st.esiti.filter((e) => e === 'risolto').length}
-            alto={150}
-          />
-        </div>
-      )}
+      <div className="battuta my-2 text-center">{etichetta} · {st.indice + 1} / {totale}</div>
+      {game.id!=='bersaglio' && <div className="assistente" aria-hidden>
+        <Micio sguardo={st.indice%2?1:-1} salta={st.chiuso==='risolto'}
+          umore={st.chiuso==='risolto'?'felice':st.sbagliQui?'sorpreso':'attento'}/>
+      </div>}
 
       <main className="relative flex flex-1 flex-col justify-center py-2">
         <View key={`${nPartita}-${st.indice}`} round={st.round} onTry={onTry} locked={st.chiuso !== null} sbagli={st.sbagliQui} risolto={st.chiuso !== null} />
@@ -294,7 +291,7 @@ export function PuzzleShell<R, A>({
         <div className="mb-3 flex flex-col gap-2">
           {aiuti.slice(0, st.aiutiQui).map((a, i) => (
             <p key={i} className="animate-pop rounded-2xl bg-azzurro px-4 py-3 text-inchiostro">
-              💡 {a}
+              ✦ {a}
             </p>
           ))}
         </div>
@@ -307,7 +304,7 @@ export function PuzzleShell<R, A>({
             className={`animate-pop rounded-2xl px-4 py-2 text-center font-bold shadow-[0_6px_0_var(--color-notte-950)] ${st.chiuso === 'risolto' ? 'bg-oro-400 text-inchiostro' : 'bg-panna-100 text-inchiostro'}`}
           >
             {st.chiuso === 'risolto' ? '' : 'Si poteva così: '}
-            {game.soluzione(st.round)}
+            {game.id==='bersaglio' && st.chiuso==='risolto' ? '✦  Centrato!' : game.soluzione(st.round)}
           </p>
         </div>
       ) : st.chiuso !== null ? (
@@ -334,7 +331,7 @@ export function PuzzleShell<R, A>({
             disabled={st.aiutiQui >= aiuti.length}
             className="flex-1 rounded-full bg-panna-100 py-3 font-bold text-inchiostro disabled:opacity-40"
           >
-            💡 Aiuto {aiuti.length > 0 ? `(${aiuti.length - st.aiutiQui})` : ''}
+            ✦ Aiuto {aiuti.length > 0 ? `(${aiuti.length - st.aiutiQui})` : ''}
           </button>
           <button onClick={salta} className="rounded-full bg-panna-100/15 px-5 py-3 text-panna-100">
             Salta
