@@ -4,9 +4,10 @@
 
 Un gatto nero, un filo pieno di uccellini e una città in bilico. Giochi brevi di numeri, logica e intuito. Un progetto di Jack e suo papà.
 
+- **[Due confronti e un bersaglio](https://matemagica-teal.vercel.app/gioca?gioco=giro).** Tocca il conto più grande o più piccolo sulla bilancia. Raccogli due numeri, poi usa le quattro operazioni per centrare il bersaglio. Puoi annullare, chiedere un indizio o cercare un’altra soluzione dopo la vittoria. A ogni giro la difficoltà si adatta a come hai giocato.
 - **Il concerto della luna.** Scegli in che ordine fare i conti con la [cometa](https://matemagica-teal.vercel.app/gioca?gioco=cometa), parti dalle stelle con un numero dispari di fili, componi somme sull’arpa e sincronizza i pianeti. Tocca il gatto per un esempio animato. Tre prove a scelta per isola bastano per proseguire. Le mosse diventano musica nel finale. Rigiocando trovi nuove varianti.
 - **Viaggio.** Raddrizza la banderuola, traccia costellazioni, scegli il peso più grande e fondi pianeti per illuminare la luna. Quaranta livelli, otto storie e un finale. Poi si prosegue tra le stelle.
-- **Sala giochi.** Rigioca i tuoi preferiti o prova Due strade, con dodici enigmi per due persone sullo stesso telefono.
+- **Sala giochi.** Chi è più grande e Il Numero bersaglio sono subito disponibili anche separatamente. Rigioca i tuoi preferiti o prova Due strade, con dodici enigmi per due persone sullo stesso telefono.
 - **Sfida di oggi.** Tutti ricevono la stessa sequenza. Il primo punteggio si può condividere, le altre partite servono per allenarsi.
 - **Carte.** Alla fine di ogni tappa il gatto porta una storia illustrata nell’album.
 

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { PARTENZA, type Progresso } from '@/giro/partita';
 import { persist } from 'zustand/middleware';
 import type { GameId } from '@/engine/cartuccia';
 import type { Stelle } from '@/engine/regole';
@@ -12,6 +13,7 @@ import { completata, giornataDopoPartita, giornataVuota, missioniDel, type Giorn
  * Niente account, niente server: si gioca e basta.
  */
 type Profilo = {
+  giro: Progresso;
   xp: number;
   /** Bravura per gioco, 0-10: da qui parte la difficoltà della prossima partita. */
   bravura: Partial<Record<GameId, number>>;
@@ -76,6 +78,7 @@ export type RiepilogoPartita = {
 
 type Azioni = {
   registraPartita: (p: {
+    giro?: Progresso;
     gioco: GameId;
     punteggio: number;
     stelle: Stelle;
@@ -108,6 +111,7 @@ type Azioni = {
 };
 
 const INIZIALE: Profilo = {
+  giro: PARTENZA,
   xp: 0,
   bravura: {},
   record: {},
@@ -152,7 +156,7 @@ export const useProfilo = create<Profilo & Azioni>()(
   persist(
     (set, get) => ({
       ...INIZIALE,
-      registraPartita: ({ gioco, punteggio, stelle, bravuraDopo, livello, storia, comboMax = 0, puliti = 0, giuste = 0, risolti = 0, sfida }) => {
+      registraPartita: ({ giro, gioco, punteggio, stelle, bravuraDopo, livello, storia, comboMax = 0, puliti = 0, giuste = 0, risolti = 0, sfida }) => {
         const prima = get();
         const oggi = giornoLocale(new Date());
         // Una storia si sblocca la prima volta che il suo livello prende almeno una stella.
@@ -213,11 +217,13 @@ export const useProfilo = create<Profilo & Azioni>()(
           giornata,
           missioniPremiate: [...prima.missioniPremiate.filter((id) => id.startsWith(oggi)), ...missioniNuove.map((m) => m.id)],
           xp: prima.xp + xpGuadagnati,
+          giro: giro ?? prima.giro,
+          // Il giro assegna XP e stelle giornaliere senza cambiare i record della modalità classica.
           // La sfida usa una difficoltà comune e si può ripetere a memoria.
           // Non è una misura affidabile del livello personale.
-          bravura: sfida ? prima.bravura : { ...prima.bravura, [gioco]: bravuraDopo },
-          record: { ...prima.record, [gioco]: Math.max(recordPrima, punteggio) },
-          stelleMigliori: {
+          bravura: sfida || giro ? prima.bravura : { ...prima.bravura, [gioco]: bravuraDopo },
+          record: giro ? prima.record : { ...prima.record, [gioco]: Math.max(recordPrima, punteggio) },
+          stelleMigliori: giro ? prima.stelleMigliori : {
             ...prima.stelleMigliori,
             [gioco]: Math.max(prima.stelleMigliori[gioco] ?? 0, stelle) as Stelle,
           },
@@ -231,7 +237,7 @@ export const useProfilo = create<Profilo & Azioni>()(
           livelloPrima: livelloDa(prima.xp).livello,
           livelloDopo: livelloDa(prima.xp + xpGuadagnati).livello,
           bravuraPrima: prima.bravura[gioco] ?? 0,
-          bravuraDopo: sfida ? (prima.bravura[gioco] ?? 0) : bravuraDopo,
+          bravuraDopo: sfida || giro ? (prima.bravura[gioco] ?? 0) : bravuraDopo,
           primaSfida: sfida ? sfide[sfida] : undefined,
           recordPrima,
           streak: streak.giorni,
@@ -269,7 +275,8 @@ export const useProfilo = create<Profilo & Azioni>()(
       // Chiave versionata: se cambia la forma del profilo, si alza il numero
       // e si scrive la migrazione in `migrate`.
       name: 'matemagica-profilo',
-      version: 5, // v4 → v5 aggiunge strade vuoto conservando gli altri progressi.
+      version: 6, // v5 → v6 aggiunge il progresso dei giri.
+      // v4 → v5 aggiunge strade vuoto conservando gli altri progressi.
       // v1 → v2 (B2): sentiero, collezione, spiegazioni.
       // v2 → v3: benvenuto, giornata, missioni. Chi ha già giocato salta il benvenuto.
       // v3 → v4: statistiche, salva-fiamma, calendario, sfide del giorno, vibrazione

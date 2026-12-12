@@ -6,7 +6,6 @@ import { useProfilo } from '@/profilo/store';
 import { livelloAperto, livelloCorrente } from '@/ui/progressi';
 import { SENTIERO, nomeTappa, type Livello } from '@/content/sentiero';
 import { GIOCHI } from '@/games/registro';
-import { aperta, leggi, prossima, TITOLI } from '@/concerto/regole';
 import { Freccia, Micio, Passero } from './Attori';
 
 type Viaggio = { entra: (l: Livello) => void; indietro: () => void };
@@ -34,12 +33,10 @@ export function Palco({ felice = false, sguardo = 1, salto = false, onTocco }: {
   </div>;
 }
 
-export function Casa({ concerto, mappa, libreria, profilo }: {
-  concerto: (avvio:'gioca'|'mappa') => void; mappa: () => void; libreria: () => void; profilo: () => void
+export function Casa({ giocaGiro, concerto, mappa, libreria, profilo }: {
+  giocaGiro: () => void; concerto: () => void; mappa: () => void; libreria: () => void; profilo: () => void
 }) {
-  const spartito = leggi();
-  const completo = aperta(spartito)===3;
-  const nuovo = !Object.keys(spartito).length;
+  const fatti = useProfilo(p => p.giro.fatti);
   const [sera, setSera] = useState(false);
   const [volo, setVolo] = useState(false);
   const [lancio, setLancio] = useState(false);
@@ -54,7 +51,7 @@ export function Casa({ concerto, mappa, libreria, profilo }: {
     window.clearTimeout(timer.current);
     timer.current=window.setTimeout(()=> {
       setVolo(false);
-      if (gioca) concerto('gioca');
+      if (gioca) giocaGiro();
     }, gioca ? (matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 460) : 790);
   }
   return <div className={'citta casa'+(lancio?' lancio':'')}>
@@ -68,13 +65,13 @@ export function Casa({ concerto, mappa, libreria, profilo }: {
     <div className="platea">
       <button className="sipario" onClick={()=>tocca(true)}>
         <svg width="24" height="28" viewBox="0 0 24 28" aria-hidden><path fill="currentColor" d="M3 4Q3 0 7 2L22 12Q25 14 22 16L7 26Q3 28 3 24Z"/></svg>
-        {nuovo?'Gioca':completo?'Dirigi':'Continua'}
+        {fatti ? 'Giro '+(fatti+1) : 'Gioca'}
       </button>
-      <span className="prossima">{nuovo||completo?'Il concerto della luna':'Isola '+(aperta(spartito)+1)+' · '+TITOLI[prossima(spartito)]}</span>
+      <span className="prossima">Due confronti e un bersaglio</span>
     </div>
     <nav className="buca">
       <button onClick={mappa}><Icona nome="mappa"/>Viaggio</button>
-      <button onClick={()=>concerto('mappa')}><Icona nome="stella"/>Isole</button>
+      <button onClick={concerto}><Icona nome="stella"/>Concerto</button>
       <button onClick={libreria}><Icona nome="fulmine"/>Giochi</button>
     </nav>
   </div>;

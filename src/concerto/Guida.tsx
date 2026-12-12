@@ -39,8 +39,8 @@ function Sorpresa({gioco}:{gioco:number}){
   </svg>;
   return null;
 }
-export function Attore({tipo,numero=0,sguardo=0,busto=false,premio}:{
-  tipo:Evento;numero?:number;sguardo?:number;busto?:boolean;premio?:number
+export function Attore({tipo,numero=0,sguardo=0,busto=false,premio,numeri=false}:{
+  tipo:Evento;numero?:number;sguardo?:number;busto?:boolean;premio?:number;numeri?:boolean
 }){
   const [disegno,cambia]=useState<Posa>('riposo');
   const posa=menoMovimento()?(tipo==='pensa'?'conta':sequenze[tipo][1]![0]):disegno;
@@ -61,7 +61,7 @@ export function Attore({tipo,numero=0,sguardo=0,busto=false,premio}:{
     {premio!==undefined&&<Sorpresa gioco={premio}/>}
     {posa==='occhi'&&<i aria-hidden className="sobbalzo">!</i>}
     {posa==='indica'&&<i aria-hidden className="idea">✦</i>}
-    {posa==='evviva'&&<div aria-hidden className="note-in-aria"><i>♪</i><i>♫</i><i>♪</i></div>}
+    {posa==='evviva'&&<div aria-hidden className="note-in-aria"><i>{numeri?'÷':'♪'}</i><i>{numeri?'×':'♫'}</i><i>{numeri?'+':'♪'}</i></div>}
   </div>;
 }
 

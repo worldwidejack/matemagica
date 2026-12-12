@@ -15,14 +15,15 @@ export function Palestra({ onGioca, onSfida, onDue }: {
   const stelle = useProfilo(p => p.stelleLivelli);
   const record = useProfilo(p => p.record);
   const partite = useProfilo(p => p.partite);
-  const misto = GIOCHI_DEL_MISTO.filter(g => giocoSbloccato(g, stelle)).length >= 2;
+  const classico = (g:GameId) => g === 'bersaglio' || g === 'piu-grande' || giocoSbloccato(g, stelle);
+  const misto = GIOCHI_DEL_MISTO.filter(classico).length >= 2;
   const giochi: GameId[] = [...ORDINE_GIOCHI, 'misto'];
-  const disponibili = (g:GameId) => g === 'misto' ? misto : giocoSbloccato(g, stelle);
+  const disponibili = (g:GameId) => g === 'misto' ? misto : classico(g);
   giochi.sort((a,b) => Number(disponibili(b))-Number(disponibili(a)) ||
     (primoLivelloDi(a)?.numero??4)-(primoLivelloDi(b)?.numero??4));
   return <section className="galleria">
     <h2>Sala giochi</h2>
-    <p>Rigioca le tue scoperte del viaggio.</p>
+    <p>Scegli un gioco e allenati quanto vuoi.</p>
     <ul className="locandine">
       {giochi.map(g=>{
         const aperto=disponibili(g);

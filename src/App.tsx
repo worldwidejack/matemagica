@@ -14,6 +14,7 @@ import { DueStrade } from '@/due/DueStrade';
 import { Icona } from '@/ui/kit';
 import { Palestra } from '@/ui/Palestra';
 import { SpiegazioneSchermo, StoriaSchermo } from '@/ui/Schede';
+import { PartitaGiro } from '@/giro/PartitaGiro';
 import { Concerto } from '@/concerto/Concerto';
 import { Casa, Mappa } from '@/citta/Casa';
 import '@/citta/scena.css';
@@ -27,6 +28,7 @@ import { sfidaDel } from '@/profilo/sfida';
 type Scheda = 'sentiero' | 'palestra' | 'collezione' | 'profilo';
 
 type Schermata =
+  | { tipo: 'giro' }
   | { tipo: 'due' }
   | { tipo: 'mappa' }
   | { tipo: 'concerto'; avvio:'mappa'|'gioca' }
@@ -111,8 +113,14 @@ export default function App() {
   const { cima } = nav;
 
   // Un invito apre il tavolo anche per chi non ha ancora iniziato il viaggio.
+  const [diretto,mostraGiro]=useState(()=>new URLSearchParams(location.search).get('gioco')==='giro');
   const [cometa,mostraCometa]=useState(()=>new URLSearchParams(location.search).get('gioco')==='cometa');
   const [invito, setInvito] = useState(() => new URLSearchParams(location.search).get('due') === '22');
+  if(diretto || cima.tipo==='giro') return <Colonna piena><PartitaGiro esci={()=>{
+    if (!diretto) return nav.chiudi();
+    history.replaceState(null,'',location.pathname);
+    mostraGiro(false);
+  }}/></Colonna>;
   if(cometa)return <Colonna piena><Concerto avvio="cometa" esci={()=>{
     history.replaceState(null,'',location.pathname);
     mostraCometa(false);
@@ -135,7 +143,7 @@ export default function App() {
   if (cima.tipo === 'mappa') return <Colonna piena><Mappa entra={entra} indietro={nav.chiudi}/></Colonna>;
   const query = new URLSearchParams(location.search);
   if (cima.tipo === 'scheda' && cima.scheda === 'sentiero' && !query.has('paese') && !query.has('isole')) {
-    return <Colonna piena><Casa concerto={avvio=>nav.apri({tipo:'concerto',avvio})} mappa={()=>nav.apri({tipo:'mappa'})}
+    return <Colonna piena><Casa giocaGiro={()=>nav.apri({tipo:'giro'})} concerto={()=>nav.apri({tipo:'concerto',avvio:'mappa'})} mappa={()=>nav.apri({tipo:'mappa'})}
       libreria={()=>nav.apri({tipo:'scheda',scheda:'palestra'})} profilo={()=>nav.apri({tipo:'scheda',scheda:'profilo'})}/></Colonna>;
   }
 
