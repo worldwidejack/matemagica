@@ -1,14 +1,14 @@
 {
   "name": "Matemagica",
   "short_name": "Matemagica",
-  "description": "Un numero al giorno. Due modi di arrivarci.",
+  "description": "Segui il gatto fra lune, archi e costellazioni. Ogni soluzione cambia il paesaggio.",
   "lang": "it",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0d1f4b",
-  "theme_color": "#0d1f4b",
+  "background_color": "#1d1233",
+  "theme_color": "#1d1233",
   "icons": [
     {
       "src": "/gatto-192.png",

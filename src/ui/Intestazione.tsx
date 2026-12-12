@@ -46,7 +46,6 @@ export function Intestazione({ onSfida }: { onSfida: () => void }) {
   return (
     <>
       <header className="barra sticky top-0 z-30 flex items-center gap-2">
-        <span className="nt-firma mr-auto">Matemagica</span>
         <button
           ref={anello}
           aria-haspopup="dialog"
@@ -55,15 +54,17 @@ export function Intestazione({ onSfida }: { onSfida: () => void }) {
             suona('tap');
             setAperta(true);
           }}
-          className="relative -m-1 h-12 w-12 p-1"
-          aria-label={`Oggi, ${giornata.partite} ${giornata.partite === 1 ? 'partita' : 'partite'} su ${obiettivo}, ${fatte} ${fatte === 1 ? 'missione' : 'missioni'} su 3`}
+          className="grid size-11 place-items-center"
+          aria-label={`Oggi, ${giornata.partite} ${giornata.partite === 1 ? 'partita' : 'partite'}, ${fatte} ${fatte === 1 ? 'missione completata' : 'missioni completate'}`}
         >
-          <Anello quota={quota} />
-          <span className="titolo absolute inset-0 flex items-center justify-center text-sm font-semibold text-panna-50">
-            {Math.min(giornata.partite, obiettivo)}/{obiettivo}
-          </span>
+          <Icona nome="calendario" />
         </button>
-        <button onClick={() => setMuto(!muto)} className="-m-2 p-3 text-panna-100/80" aria-label={muto ? 'Attiva i suoni' : 'Togli i suoni'}>
+        <span className="vi-logo">Matemagica</span>
+        <button
+          onClick={() => setMuto(!muto)}
+          className="grid size-11 place-items-center"
+          aria-label={muto ? 'Attiva i suoni' : 'Togli i suoni'}
+        >
           <Icona nome={muto ? 'muto' : 'suono'} />
         </button>
       </header>
@@ -73,8 +74,13 @@ export function Intestazione({ onSfida }: { onSfida: () => void }) {
           ref={pannello}
           aria-labelledby="titolo-oggi"
           className="fixed inset-0 m-auto mb-0 max-h-[92dvh] w-full max-w-md overflow-y-auto overscroll-contain border-0 bg-transparent p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop:bg-notte-950/60 backdrop:backdrop-blur-sm [&_button:focus-visible]:outline-inchiostro!"
-          onCancel={(e) => { e.preventDefault(); setAperta(false); }}
-          onClick={(e) => { if (e.target === e.currentTarget) setAperta(false); }}
+          onCancel={(e) => {
+            e.preventDefault();
+            setAperta(false);
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setAperta(false);
+          }}
           onKeyDown={(e) => {
             if (e.key !== 'Tab' || e.ctrlKey || e.metaKey || e.altKey) return;
             const comandi = e.currentTarget.querySelectorAll<HTMLElement>('button:enabled, input:checked, a[href]');
@@ -96,9 +102,13 @@ export function Intestazione({ onSfida }: { onSfida: () => void }) {
                   </span>
                 </div>
                 <div className="flex-1">
-                  <h2 id="titolo-oggi" className="text-2xl font-semibold">Oggi</h2>
+                  <h2 id="titolo-oggi" className="text-2xl font-semibold">
+                    Oggi
+                  </h2>
                   <p className="text-inchiostro-chiaro">
-                    {quota >= 1 ? 'Obiettivo del giorno raggiunto!' : `Gioca ${obiettivo} ${obiettivo === 1 ? 'partita' : 'partite'}`}
+                    {quota >= 1
+                      ? 'Traguardo raggiunto!'
+                      : `Traguardo facoltativo · ${obiettivo} ${obiettivo === 1 ? 'partita' : 'partite'}`}
                   </p>
                 </div>
                 <button
@@ -119,17 +129,23 @@ export function Intestazione({ onSfida }: { onSfida: () => void }) {
                       value={o.partite}
                       className="peer sr-only"
                       checked={obiettivo === o.partite}
-                      onChange={() => { suona('tap'); setObiettivo(o.partite); }}
+                      onChange={() => {
+                        suona('tap');
+                        setObiettivo(o.partite);
+                      }}
                     />
                     <span className="block rounded-2xl bg-panna-50 py-2 text-[clamp(12px,3.8vw,14px)] text-inchiostro-chiaro peer-checked:bg-oro-400 peer-checked:font-bold peer-checked:text-inchiostro peer-focus:outline-2 peer-focus:outline-offset-2 peer-focus:outline-inchiostro">
                       {o.nome}
-                      <span className="sr-only"> · {o.partite} {o.partite === 1 ? 'partita' : 'partite'} · </span>
+                      <span className="sr-only">
+                        {' '}
+                        · {o.partite} {o.partite === 1 ? 'partita' : 'partite'} ·{' '}
+                      </span>
                       <span className="block text-xs">{o.durata.replace(' al giorno', '')}</span>
                     </span>
                   </label>
                 ))}
               </div>
-              <h3 className="mt-5 text-lg font-semibold">Missioni del giorno</h3>
+              <h3 className="mt-5 text-lg font-semibold">Missioni facoltative</h3>
               <ul className="mt-2 flex flex-col gap-3">
                 {missioni.map((m) => {
                   const a = avanzamento(m, giornata);
@@ -138,10 +154,15 @@ export function Intestazione({ onSfida }: { onSfida: () => void }) {
                     <li key={m.id} className="rounded-2xl bg-panna-50 p-3">
                       <div className="flex items-center justify-between gap-2">
                         <span className={ok ? 'line-through opacity-60' : ''}>{m.testo}</span>
-                        <span className="shrink-0 text-sm font-bold text-oro-700">{ok ? '✓' : `+${m.premioXp} XP`}</span>
+                        <span className="shrink-0 text-sm font-bold text-oro-700">
+                          {ok ? '✓' : `+${m.premioXp} XP`}
+                        </span>
                       </div>
                       <div className="mt-2 h-2 overflow-hidden rounded-full bg-panna-200">
-                        <div className="h-full rounded-full bg-oro-500 transition-[width]" style={{ width: `${(a / m.obiettivo) * 100}%` }} />
+                        <div
+                          className="h-full rounded-full bg-oro-500 transition-[width]"
+                          style={{ width: `${(a / m.obiettivo) * 100}%` }}
+                        />
                       </div>
                     </li>
                   );
@@ -172,7 +193,14 @@ function Anello({ quota, scuro }: { quota: number; scuro?: boolean }) {
   const c = 2 * Math.PI * r;
   return (
     <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90" aria-hidden>
-      <circle cx="18" cy="18" r={r} fill="none" strokeWidth="4" stroke={scuro ? 'var(--color-panna-200)' : 'rgb(255 255 255 / 0.2)'} />
+      <circle
+        cx="18"
+        cy="18"
+        r={r}
+        fill="none"
+        strokeWidth="4"
+        stroke={scuro ? 'var(--color-panna-200)' : 'rgb(255 255 255 / 0.2)'}
+      />
       <circle
         cx="18"
         cy="18"

@@ -66,7 +66,8 @@ function Vista({ round, onTry, locked }: PuzzleViewProps<RoundBersaglio, Passo[]
   return <section className={'fusione'+(vinto?' accesa':'')}>
     <div className="luna-gatto">
       <div className="lunatico">
-        <Micio sguardo={guarda} umore={vinto?'felice':pianeti.length===1?'sorpreso':'attento'} salta={vinto}/>
+        <Micio inGiro sguardo={indice<0?1:guarda}
+          posa={vinto?'evviva':pianeti.length===1?'oops':b?'conta':a?'indica':'riposo'}/>
       </div>
       <div className="bagliore">
         <span>{vinto?'Eccolo!':'Arriva a'}</span>
@@ -75,7 +76,7 @@ function Vista({ round, onTry, locked }: PuzzleViewProps<RoundBersaglio, Passo[]
     </div>
     <div className="satelliti">
       {pianeti.map(t=><button key={t.id} data-pianeta={t.id} disabled={locked}
-        className={'satellite'+(t.nuovo?' fuso':'')+(sopra===t.id?' sfiorato':'')}
+        className={'satellite'+(t.nuovo?' fuso':'')+(sopra===t.id?' sfiorato':'')+(t.n>=10000?' grande':'')}
         style={{fontSize:t.n>=10000?'17px':t.n>=1000?'21px':undefined}}
         aria-pressed={scelti.includes(t.id)}
         onPointerDown={e=>{

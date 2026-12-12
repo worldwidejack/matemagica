@@ -5,7 +5,8 @@ import { giornoLocale } from '@/profilo/progressione';
 import { dataBreve, sfidaDel } from '@/profilo/sfida';
 import { useProfilo } from '@/profilo/store';
 import { condividiTesto, indirizzo, stelleTesto } from './condividi';
-import { Icona, IconaGioco, Stelline } from './kit';
+import { Segno as IconaGioco } from '@/viaggio/Segno';
+import { Icona, Stelline } from './kit';
 
 export function testoSfida(giorno: string, punteggio: number, stelle: number): string {
   const s = sfidaDel(giorno);
@@ -46,7 +47,7 @@ export function SfidaDelGiorno({ onGioca, compatta }: { onGioca: () => void; com
   }
 
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-oro-300 to-oro-500 p-4 text-inchiostro shadow-[0_6px_0_var(--color-oro-600),0_10px_24px_rgb(0_0_0/0.25)]">
+    <div className="vi-sfida p-4 text-inchiostro">
       <div className="flex items-center gap-3">
         <IconaGioco gioco={gioco} className="h-16 w-16" />
         <div className="min-w-0 flex-1">
@@ -60,7 +61,7 @@ export function SfidaDelGiorno({ onGioca, compatta }: { onGioca: () => void; com
                 <Stelline n={fatta.stelle} /> {fatta.punteggio} punti
               </span>
             ) : (
-              'Un gioco a sorpresa, uguale per tutti. Conta il primo tentativo.'
+              'Stessi numeri per tutti. Vale il primo tentativo.'
             )}
           </p>
         </div>
@@ -71,7 +72,9 @@ export function SfidaDelGiorno({ onGioca, compatta }: { onGioca: () => void; com
             <button
               onClick={() => {
                 suona('tap');
-                void condividiTesto(testoSfida(oggi, fatta.punteggio, fatta.stelle)).then((e) => setCopiato(e === 'copiato'));
+                void condividiTesto(testoSfida(oggi, fatta.punteggio, fatta.stelle)).then((e) =>
+                  setCopiato(e === 'copiato'),
+                );
               }}
               className="titolo flex-1 rounded-full bg-notte-800 py-2.5 text-lg font-semibold text-panna-50"
             >
@@ -99,7 +102,6 @@ export function SfidaDelGiorno({ onGioca, compatta }: { onGioca: () => void; com
           </button>
         )}
       </div>
-      <p className="mt-2 text-center text-xs text-inchiostro-chiaro">Domani un gioco nuovo</p>
     </div>
   );
 }

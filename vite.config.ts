@@ -16,7 +16,7 @@ function timbraServiceWorker(): Plugin {
       // Anche l'APK usa questa stessa selezione. Mappe di studio, vecchia
       // copertina e atlanti non più usati rimangono nel repository.
       const pubblico = fileURLToPath(new URL('./public', import.meta.url))
-      const ritirati = /^(?:intro|giochi|personaggi|icona-|apple-touch-icon|favicon|paese|isole\/nuvola|citta\/marca)/
+      const ritirati = /^(?:intro|giochi|personaggi|icona-|apple-touch-icon|favicon|paese|isole|citta|concerto)/
       cpSync(pubblico, dir, {
         recursive: true,
         filter: nome => !ritirati.test(nome.slice(pubblico.length + 1).replaceAll('\\', '/')),

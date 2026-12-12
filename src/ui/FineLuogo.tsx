@@ -1,49 +1,158 @@
-import { useEffect, useState } from 'react';
-import { suona } from '@/audio/sfx';
-import { SENTIERO_BASE } from '@/content/sentiero';
+import { useState } from 'react';
 import { GIOCHI } from '@/games/registro';
+import { SENTIERO } from '@/content/sentiero';
 import { StoriaSchermo } from './Schede';
-import { Coriandoli } from './Coriandoli';
 import type { FinePartita } from '@/engine/partita';
 import type { RiepilogoPartita } from '@/profilo/store';
 import { Icona } from './kit';
-import { Palco, Scena } from '@/citta/Casa';
+import { Suoni } from './Suoni';
+import { Azione } from '@/viaggio/Viaggio';
+import { Mondo } from '@/viaggio/Mondo';
+import { titolo, traguardo } from '@/viaggio/capitoli';
+import { primoAccordo } from '@/viaggio/partitura';
+import { Micio } from '@/citta/Attori';
+import { useProfilo } from '@/profilo/store';
+import { livelloCorrente } from './progressi';
 
-export function FineLuogo({ luogo, fine, riepilogo, onAncora, onEsci, onCasa, allenamento }: {
-  luogo: number; vittorie: number; fine: FinePartita; riepilogo: RiepilogoPartita;
-  onAncora: () => void; onEsci: () => void; onCasa?: () => void; allenamento?: boolean
+export function FineLuogo({
+  luogo,
+  fine,
+  riepilogo,
+  onAncora,
+  onEsci,
+  onCasa,
+  allenamento,
+}: {
+  luogo: number;
+  vittorie: number;
+  fine: FinePartita;
+  riepilogo: RiepilogoPartita;
+  onAncora: () => void;
+  onEsci: () => void;
+  onCasa?: () => void;
+  allenamento?: boolean;
 }) {
   const { stelle } = fine;
   const [carta, apri] = useState(false);
-  const [accese, accendi] = useState(0);
-  const finale = !allenamento && luogo === SENTIERO_BASE.length - 1 && stelle > 0;
-  const dopo = SENTIERO_BASE[luogo+1];
-  useEffect(()=>{
-    const ids = Array.from({length:stelle},(_,i)=>setTimeout(()=>{
-      accendi(i+1); suona('stella', (i+1)/3);
-    },200+i*265));
-    return ()=>ids.forEach(clearTimeout);
-  },[stelle]);
-  if (carta && riepilogo.cartaNuova) {
-    return <StoriaSchermo id={riepilogo.cartaNuova} nuova onAvanti={()=>{window.scrollTo(0,0);onEsci()}}/>;
+  const livello = SENTIERO[luogo]!;
+  const capitolo = livello.tappa;
+  const storia = livello.storia;
+  const presa = useProfilo((p) => !!storia && p.carte.includes(storia));
+  const dopo = SENTIERO[luogo + 1];
+  const passo = 1 + (luogo % 5);
+  const tappaAttuale = useProfilo((p) => Math.floor(livelloCorrente(p.stelleLivelli) / 5));
+  const prossimoCapitolo = passo === 5 && dopo && tappaAttuale === capitolo;
+  const vinto = stelle > 0 && !allenamento;
+  const finale = luogo === 39 && vinto;
+  const primo = primoAccordo();
+  const titoloEsito = !stelle
+    ? 'Un altro giro?'
+    : allenamento
+      ? 'In equilibrio!'
+      : finale
+        ? 'Tutto il cielo suona'
+        : luogo === 0
+          ? primo + ' + ' + (7 - primo) + ' = 7'
+          : traguardo(capitolo, passo);
+  const sottotitolo = !stelle
+    ? 'Basta una stella per passare.'
+    : allenamento
+      ? 'Tre equilibri su tre.'
+      : finale
+        ? '40 livelli, otto storie. Suona le sette luci.'
+        : luogo === 0
+          ? 'Suona le sette luci sulla luna.'
+          : riepilogo.cartaNuova
+            ? 'Una storia in più nelle tue carte.'
+            : titolo(capitolo);
+  if (carta && storia) {
+    return (
+      <StoriaSchermo
+        id={storia}
+        nuova={!!riepilogo.cartaNuova}
+        onAvanti={() => {
+          window.scrollTo(0, 0);
+          onEsci();
+        }}
+      />
+    );
   }
-  return <section className="citta finale">
-    <Scena notte/>
-    <header className="testata">
-      <button onClick={onCasa??onEsci} aria-label="Esci"><Icona nome="chiudi"/></button>
-      <strong>{allenamento?'Sala giochi':'Livello '+(luogo+1)}</strong><strong>{fine.punteggio}</strong>
-    </header>
-    {(finale||stelle===3)&&<Coriandoli/>}
-    <div className="finalissimo">
-      <h1>{!stelle?'Ci riproviamo?':finale?'La città è tua!':riepilogo.tappaCompletata?'Tappa completata!':luogo===0?'Che equilibrio!':stelle===3?'Che spettacolo!':'Ce l’hai fatta!'}</h1>
-      <div className="stelline" aria-label={stelle+' stelle su 3'}>{[1,2,3].map(i=><span key={i} className={accese>=i?'presa':''}>★</span>)}</div>
-    </div>
-    <Palco felice={stelle>0} salto={stelle>0}/>
-    <footer>
-      <p>{!stelle?'Basta una stella per passare.':finale?'40 livelli. Otto storie. E ora le costellazioni.':allenamento?'Tre equilibri su tre.':
-        riepilogo.cartaNuova?'Hai trovato una nuova carta!':dopo?'Tra poco · '+GIOCHI[dopo.gioco].titolo:''}</p>
-      <button className="sipario" onClick={riepilogo.cartaNuova?()=>apri(true):stelle&&!allenamento?onEsci:onAncora}>{allenamento?'Ancora':!stelle?'Riprova':riepilogo.cartaNuova?'Apri la carta':finale?'Al titolo':'Avanti'}<Icona nome="freccia"/></button>
-      <button className="ripeti" onClick={stelle&&!allenamento?onAncora:(onCasa??onEsci)}>{stelle&&!allenamento?'Rigioca':'Esci'}</button>
-    </footer>
-  </section>;
+  return (
+    <section className="vi vi-esito">
+      <div className="vi-corpo">
+        <header className="vi-header">
+          <button onClick={onCasa ?? onEsci} aria-label="Esci">
+            <Icona nome="chiudi" />
+          </button>
+          <small>
+            {allenamento ? 'Sala giochi' : finale ? 'Finale' : 'Livello ' + livello.numero} <b>✦</b>{' '}
+            {fine.punteggio} punti
+          </small>
+          <Suoni />
+        </header>
+        <div>
+          <div className="vi-stelle" aria-label={stelle + ' stelle su 3'}>
+            {[1, 2, 3].map((i) => (
+              <span key={i} style={{ animationDelay: i * 110 + 'ms' }}>
+                {stelle >= i ? '★' : '☆'}
+              </span>
+            ))}
+          </div>
+          <h1>{titoloEsito}</h1>
+        </div>
+        {vinto ? (
+          <Mondo capitolo={capitolo} passi={passo} nuovo />
+        ) : (
+          <div className="vi-micio">
+            <Micio posa={stelle ? 'complice' : 'oops'} inGiro />
+          </div>
+        )}
+        <div className="vi-bottom">
+          <p className="vi-sub">{sottotitolo}</p>
+          <Azione
+            sopra={
+              vinto
+                ? passo !== 5
+                  ? 'Gioca · Livello ' + (luogo + 2)
+                  : !prossimoCapitolo
+                    ? 'Capitolo completo'
+                    : finale || capitolo > 8
+                      ? 'Oltre il viaggio'
+                      : 'Prossimo capitolo'
+                : 'Sul filo' === livello.nome
+                  ? 'Sul filo'
+                  : 'Livello ' + livello.numero
+            }
+            testo={
+              vinto
+                ? passo === 5
+                  ? prossimoCapitolo
+                    ? titolo(capitolo + 1)
+                    : 'Torna al viaggio'
+                  : GIOCHI[dopo!.gioco].titolo
+                : stelle
+                  ? 'Ancora'
+                  : 'Riprova'
+            }
+            scegli={vinto ? onEsci : onAncora}
+          />
+          <div className="vi-nav">
+            {vinto && passo !== 5 && (
+              <button onClick={onCasa}>
+                <Icona nome="mappa" />
+                Viaggio
+              </button>
+            )}
+            {presa && vinto && (
+              <button onClick={() => apri(true)}>
+                <Icona nome="carte" />
+                {riepilogo.cartaNuova ? 'Nuova carta' : 'Leggi la carta'}
+              </button>
+            )}
+            <button onClick={vinto ? onAncora : (onCasa ?? onEsci)}>{vinto ? 'Rigioca' : 'Esci'}</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 }

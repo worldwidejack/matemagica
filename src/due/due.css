@@ -1,5 +1,7 @@
 .due {
-  background-color: var(--color-mezzanotte);
+  --font-display:var(--vi-type);
+  --color-inchiostro:var(--vi-ink);
+  --color-oro-300:var(--vi-gold);
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
@@ -7,8 +9,8 @@
   padding: calc(env(safe-area-inset-top) + 4px) 0 calc(env(safe-area-inset-bottom) + 12px);
   overflow-x: clip;
 }
-.due header { padding-inline: 8px; z-index: 1 }
-.due {background:linear-gradient(to bottom,var(--nt-cielo) 0 25%,var(--nt-notte) 48%);color:var(--nt-avorio)}
+.due header { padding-inline: 12px; z-index: 1; height:clamp(46px,8.5dvh,78px) }
+.due {background:linear-gradient(var(--vi-ink),var(--vi-dusk) 25%, var(--vi-ink) 45%);color:var(--nt-avorio)}
 .due-scena {
   position:relative; height:clamp(155px,32svh,337px);
   mask-image:linear-gradient(black 88%,transparent);
@@ -16,11 +18,11 @@
 .due .nt-veduta {position:absolute;inset:0}
 .due-partita .due-scena {height:clamp(125px,26svh,258px)}
 .due .titolo,.due .tessera,.due .due-foglio h1 {font-family:var(--nt-scritto)}
-.due .tessera {background:var(--nt-avorio);box-shadow:0 4px #d59353}
+.due .tessera {background:var(--nt-avorio);box-shadow:-2px 4px var(--vi-soft);border-radius:14px;border:0}
 .due .tessera[aria-pressed=true] {background:var(--nt-oro)}
-.due .due-segni button {background:var(--nt-golfo);box-shadow:0 4px #258e99}
+.due .due-segni button {background:var(--nt-golfo);box-shadow:-1px 3px var(--vi-purple)}
 .due .due-segni button[aria-pressed=true] {background:var(--nt-oro)}
-.due .due-segni button:disabled {background:#223959;opacity:1;color:#c2d2ec;box-shadow:none}
+.due .due-segni button:disabled {background:var(--vi-dusk);opacity:1;color:var(--vi-lilac);box-shadow:none}
 .due-foglio {
   display: flex; flex-direction: column; justify-content: center; flex: 1;
   width: 100%; max-width: 395px; padding: 8px 20px; margin: 0 auto;
@@ -59,3 +61,10 @@
   .due-partita .due-scena { height:22svh; }
   .due-azione { height: 44px; }
 }
+
+.due .occhiello{color:var(--vi-lilac);letter-spacing:.13em}
+.due .due-foglio button.titolo{width:100%}
+.due .due-foglio h1{letter-spacing:-.045em}
+.due .due-mazzo .tessera{rotate:none}
+.due .due-azione:last-child{color:var(--vi-gold)}
+@media(max-height:630px){.due .due-foglio{gap:7px}.due .due-segni{margin:3px 0}.due .due-azione{padding-inline:7px}}

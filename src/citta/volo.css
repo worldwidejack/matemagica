@@ -1,30 +1,10 @@
-.sul-filo .consegna{position:absolute;top:max(57px,9cqh);width:100%;text-shadow:0 3px #16204e,0 0 12px #0f3266}
-.consegna h1,.finale h1{font-size:clamp(29px,min(10.3cqw,5.9cqh),49px);font-weight:850;letter-spacing:-.04em;line-height:1.04;rotate:-3deg}
-.consegna p{font-size:clamp(15px,4.7cqw,21px);line-height:1.2;font-weight:900;margin-top:1.3cqh;text-shadow:0 2px 2px #09255d,0 0 8px #082a68}
-.sul-filo .quinta::after{background:linear-gradient(#0b1c5930,#05256d4a 18%,transparent 29% 56%,#1b103554 68%,#0d1535eb 85%,#090f32)}
+.finale h1{font-size:clamp(29px,min(10.3cqw,5.9cqh),49px);font-weight:850;letter-spacing:-.04em;line-height:1.04;rotate:-3deg}
 .stelline{display:flex;gap:7px;line-height:1;font-size:26px;color:#0c1a47;align-items:center}
 .stelline span{-webkit-text-stroke:1px #fff3d4b0;transition:scale .3s ease-out}
 .stelline .ora{color:#fff3dc;scale:1.12}
 .stelline .presa{color:#ffcf32;scale:1.2;animation:debutto .58s both}
-.meccanismo{position:absolute;top:51cqh;width:100%;height:0;left:0}
-.asse{position:absolute;inset:auto 2% 0;translate:0 50%;transition:rotate .56s cubic-bezier(.36,1.52,.46,1)}
-.equilibrista{position:absolute;width:min(49%,25cqh);bottom:57%;left:50%;translate:-50% 0}
-.piatto{position:absolute;width:25%;display:grid;justify-items:center;top:0;transition:margin-top .56s cubic-bezier(.36,1.52,.46,1)}
-.sinistro{left:10.5%}
-.destro{right:10.5%}
-.fune{width:3px;height:4.7cqw;background:#181733;box-shadow:1px 0 #fcc446}
-.ottone{display:grid;place-items:center;width:89%;min-height:11.5cqw;font:850 8.5cqw/1 var(--font-display);padding:.14em .14em .06em;border:2.5px solid #161434;border-radius:20% 14% 25% 19% / 35% 36% 45% 45%;box-shadow:inset 0 3px #fff5b3,0 3px #ea6324,0 5px #161434;background:#ffbc26;color:#11152c}
-.destro .ottone{background:#fff0c8}
-.filo{position:absolute;height:4px;background:#0d1334;width:100%;top:26cqh;box-shadow:0 2px #ffd062}
-.volatile{position:absolute;translate:-50% 0;isolation:isolate;z-index:2;min-height:44px;display:grid;align-content:end;transition:left .44s ease-out,bottom .44s cubic-bezier(.25,1.32,.56,1),width .44s ease;filter:drop-shadow(0 2px 0 #13163770)}
-.volatile:active{scale:.93}
-.volatile.posato{z-index:3}
-.volatile.vola{animation:atterra .52s}
-@keyframes atterra{0%{scale:1}26%{scale:1.09;transform:translateY(-28%)}83%{scale:.95;transform:translateY(4%)}100%{scale:1}}
-.volatile.suggerito{filter:drop-shadow(0 0 8px #ffdc65) drop-shadow(0 0 4px #fff5c3)}
-.sul-filo footer,.finale footer{position:absolute;bottom:1.4cqh;left:4%;width:92%;font-size:clamp(14px,min(4.5cqw,2.7cqh),19px);font-weight:800;line-height:1.18}
-.sul-filo footer button,.finale .ripeti{font-weight:900;min-height:44px;color:#ffdd6c;font-size:.92em;letter-spacing:.01em}
-.sul-filo footer p{text-wrap:balance;min-height:2.4em;display:grid;place-content:center}
+.finale footer{position:absolute;bottom:1.4cqh;left:4%;width:92%;font-size:clamp(14px,min(4.5cqw,2.7cqh),19px);font-weight:800;line-height:1.18}
+.finale .ripeti{font-weight:900;min-height:44px;color:#ffdd6c;font-size:.92em;letter-spacing:.01em}
 .finalissimo{position:absolute;inset:10cqh 0 auto;text-shadow:0 3px #141144}
 .finalissimo h1{font-size:min(9.4cqw,5.6cqh)}
 .finalissimo .stelline{font-size:min(13cqw,7.6cqh);justify-content:center;gap:5cqw;margin-top:3.3cqh}
@@ -33,13 +13,61 @@
 .finale footer p{margin-bottom:1cqh;line-height:1.25;color:#fff4db;text-shadow:0 1px 6px #030a28}
 .finale .quinta::after{background:linear-gradient(#13255133,transparent 58%,#101034ee 80%)}
 .finale .palco{top:59cqh;width:min(92cqw,48cqh)}
-@media(max-height:630px){.sul-filo footer{bottom:0}.sul-filo .consegna{top:49px}.sul-filo .consegna h1{font-size:27px}.consegna p{margin-top:5px}.sul-filo footer button{min-height:39px}.sul-filo .filo{top:26cqh}.finale footer{bottom:0;gap:6px}.finale .sipario{min-height:45px}}
-.scintille{position:absolute;inset:0;pointer-events:none;z-index:-1}
-.scintille i{position:absolute;left:50%;top:-11cqh;height:0;width:0}
-.scintille i:before{content:'✦';display:block;position:absolute;left:-.5em;color:#fff4bb;font-size:30px;text-shadow:0 0 15px #fff3a3;animation:bagliore .9s .08s both}
-.scintille i:nth-child(even):before{color:#ff672f;font-size:19px;animation-delay:.21s}
-@keyframes bagliore{0%{translate:0 4cqh;scale:0}56%{scale:1.04;opacity:1}100%{translate:0 22cqh;scale:.35;opacity:0}}
-.in-pari .volatile.posato{animation:stormo-in-volo .62s .67s both}
-.in-pari .posato .p-ala{animation:batte .15s ease-in-out infinite alternate}
-@keyframes stormo-in-volo{0%{transform:none}22%{transform:translateY(7px)}100%{transform:translate(24cqw,-34cqh) rotate(30deg);opacity:0}}
-.in-pari footer button{visibility:hidden}
+@media(max-height:630px){.finale footer{bottom:0;gap:6px}.finale .sipario{min-height:45px}}
+
+/* Le due metà della luna ruotano intorno all'asse dei pesi.
+   Il contenitore esclude le zone riservate ai gesti del telefono. */
+.citta.sul-filo{background:var(--vi-ink);color:var(--vi-milk);--font-display:var(--vi-type)}
+.sf-cielo{
+  --fulcro:42.6cqh;--filo:26.3cqh;--luna:min(100cqw,49cqh);
+  height:100%;position:relative;isolation:isolate;
+  background:linear-gradient(var(--vi-ink) 16%,var(--vi-dusk) 53%,var(--vi-ink) 84%);
+}
+.sf-cielo:before{
+  content:"";position:absolute;inset:19% 0 27%;z-index:-1;opacity:.5;
+  background:
+    radial-gradient(circle at 22px 16px,var(--vi-lilac) 1px,transparent 1.5px) 0 0/143px 98px,
+    radial-gradient(circle at 76px 60px,var(--vi-milk) .6px,transparent 1.2px) 0 0/86px 63px;
+}
+.sf-meta{line-height:1}
+.sf-meta>span{display:block;color:var(--vi-lilac);letter-spacing:.15em;font:900 clamp(11px,3cqw,13px)/1.25 var(--font-corpo);text-transform:uppercase}
+.sf-meta p{font:760 clamp(24px,min(9.8cqw,4.7cqh),42px)/1.07 var(--vi-type);letter-spacing:-.04em;margin-top:.7cqh}
+.sf-meta .ottone{color:var(--vi-gold)}
+.sf-luna{position:absolute;left:50%;top:var(--fulcro);width:var(--luna);translate:-50% -50%;overflow:visible;pointer-events:none}
+.sf-leva{transform-origin:50% 50%;transition:rotate .38s cubic-bezier(.27,1.55,.47,1)}
+.sf-nota{animation:sf-entonazione .29s both;transform-box:fill-box;transform-origin:center}
+@keyframes sf-entonazione{from{scale:0}55%{scale:1.26}to{scale:1}}
+.sf-micio,.sf-incognita,.sf-cielo .volatile{
+  position:absolute;translate:-50% 0;
+  transition:left .27s ease-out,bottom .33s cubic-bezier(.27,1.3,.47,1),width .21s ease;
+}
+.sf-micio{pointer-events:none;width:calc(var(--luna)*.41);transform-origin:50% 100%}
+.sf-micio .posa-conta{animation:sf-prevede .45s steps(5) both;transform-origin:50% 100%}
+.sf-micio .posa-occhi{animation:sf-opla .46s steps(6);transform-origin:50% 100%}
+.sf-micio .posa-occhi .m-oeil{animation:none}
+.sf-micio .posa-complice{animation:sf-balzo .57s both;transform-origin:50% 100%}
+@keyframes sf-prevede{0%{rotate:1deg}28%{rotate:-6deg}65%,100%{rotate:7deg}}
+@keyframes sf-opla{0%{scale:1.18 .8}42%{scale:.95 1.08;rotate:-6deg}85%{scale:1.05 .94;rotate:4deg}}
+@keyframes sf-balzo{15%{scale:1.14 .84}48%{translate:0 -10%;rotate:-5deg}81%{scale:1.07 .91}}
+.sf-incognita{
+  width:calc(var(--luna)*.155);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  border:2px dashed var(--vi-milk);background:var(--vi-ink);
+  font:760 calc(var(--luna)*.094)/1 var(--vi-type);pointer-events:none;
+}
+.sf-filo{position:absolute;width:100%;height:2px;background:var(--vi-milk);bottom:var(--filo)}
+.sf-cielo .volatile{display:grid;align-content:end;min-height:44px;min-width:44px;max-width:12cqh;z-index:2}
+.sf-cielo .volatile:active{scale:.94}
+.sf-cielo .posato{z-index:3}
+.sf-cielo .posato .p-ala{animation:batte .12s ease-in-out 2 alternate}
+.sf-cielo .suggerito{outline:2px dashed var(--vi-gold);border-radius:50%}
+.sf-cielo .suggerito .passero{animation:sf-prevede .6s 2 alternate}
+.citta.sul-filo .sf-cielo footer{
+  position:absolute;inset:auto 0 0;margin:0;height:var(--filo);
+  display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;
+  font:800 clamp(14px,min(4.75cqw,2.7cqh),20px)/1.2 var(--font-corpo);
+}
+.sf-cielo footer p{text-wrap:balance;padding:0 6px}
+.sf-somma{font:755 clamp(22px,min(7.7cqw,4.1cqh),39px)/1.2 var(--vi-type);letter-spacing:-.015em;margin-bottom:.75cqh}
+.sf-cielo footer button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;color:var(--vi-lilac);font-weight:850;font-size:clamp(15px,4cqw,18px)}
+.sf-cielo footer button:disabled{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.sf-cielo *{animation:none!important;transition:none!important}}

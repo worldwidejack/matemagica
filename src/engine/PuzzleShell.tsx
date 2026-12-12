@@ -13,6 +13,7 @@ import {
   puntiRompicapo,
   stelleRompicapo,
 } from './regole';
+import { Suoni } from '@/ui/Suoni';
 import { Risultato } from './Risultato';
 import { FineLuogo } from '@/ui/FineLuogo';
 import { Icona } from '@/ui/kit';
@@ -276,6 +277,7 @@ export function PuzzleShell<R, A>({
             </span>
           )}
         </div>
+        <Suoni />
       </header>
 
       <div className="battuta my-2 text-center">{etichetta} · {st.indice + 1} / {totale}</div>

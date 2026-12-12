@@ -1,5 +1,6 @@
 import { useRef, useState, type PointerEvent } from 'react';
 import { suona } from '@/audio/sfx';
+import { Micio } from '@/citta/Attori';
 import type { ArcadeGame, ArcadeViewProps } from '@/engine/cartuccia';
 import { formano, genera, tempo, type RoundCoppie } from './logica';
 
@@ -12,7 +13,7 @@ function Regola({ round }: { round: RoundCoppie }) {
     case 'somma':
       return (
         <>
-          Collega le stelle che fanno {n}
+          Fai {n} con due stelle
         </>
       );
     case 'prodotto':
@@ -177,6 +178,9 @@ function Vista({ round, onHit, onMiss, onAnswer, locked, correct }: ArcadeViewPr
   const colonne = round.celle.length > 9 ? 'grid-cols-4' : 'grid-cols-3';
   const pDa = tiro?.centri.get(tiro.da);
   const pA = tiro?.aggancio != null ? tiro.centri.get(tiro.aggancio) : tiro?.dito;
+  const scelta = tiro?.aggancio ?? tiro?.da ?? prima;
+  const larghezza = round.celle.length > 9 ? 4 : 3;
+  const sguardo = scelta === null ? 0 : Math.sign(round.celle.findIndex(c => c.id === scelta) % larghezza - (larghezza - 1) / 2);
 
   return (
     <div className="coppie-stelle flex flex-col gap-4">
@@ -185,6 +189,10 @@ function Vista({ round, onHit, onMiss, onAnswer, locked, correct }: ArcadeViewPr
           <Regola round={round} />
         </p>
         {nota(round) && <p className="text-center text-sm text-balance text-panna-100/60">{nota(round)}</p>}
+      </div>
+      <div className="vi-astronomo" aria-hidden>
+        <Micio inGiro sguardo={sguardo}
+          posa={scelta !== null ? 'conta' : rosse ? 'oops' : linee.length ? 'complice' : 'riposo'}/>
       </div>
       <div
         ref={campo}
@@ -259,7 +267,7 @@ function Vista({ round, onHit, onMiss, onAnswer, locked, correct }: ArcadeViewPr
       </div>
       <p className="text-center text-base font-bold text-panna-50">
         {prima!==null ? 'Ora tocca la sua compagna.' : scoppiano.size===0 ?
-          'Traccia una linea o toccale una alla volta.' :
+          'Toccane due o uniscile col dito.' :
           scoppiano.size===round.coppie*2 ? 'Tutte accese!' :
           (round.coppie - scoppiano.size/2 === 1 ? 'Manca una coppia' : 'Mancano '+(round.coppie-scoppiano.size/2)+' coppie')}
       </p>

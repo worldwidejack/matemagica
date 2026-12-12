@@ -17,7 +17,15 @@ export type Classica = Schermata;
 export type Pagina = Classica | { tipo: 'oggi'; data?: string } | { tipo: 'libero' } | { tipo: 'menu' };
 export type Navigazione = ReturnType<typeof useNavigazione>;
 
-const casa: Pagina = { tipo: 'oggi' };
+const casa: Pagina = { tipo: 'mappa' };
+
+// Prima della mappa 'oggi' era la radice della cronologia. Nelle schede
+// già aperte sostituiamo solo quella voce, conservando inviti e archivio.
+function paginaCorrente(): Pagina {
+  const stato = history.state;
+  if (stato?.profondita === 0 && stato.mm2?.tipo === 'oggi' && !stato.mm2.data) return casa;
+  return stato?.mm2 ?? daLink();
+}
 
 export const dataValida = (data: string) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return false;
@@ -46,19 +54,19 @@ function daLink(): Pagina {
 // Ogni voce porta con sé lo schermo. Indietro, Avanti e riapertura di una
 // pagina non dipendono da una pila React che si perde al refresh.
 export function useNavigazione() {
-  const [cima, setCima] = useState<Pagina>(() => history.state?.mm2 ?? daLink());
+  const [cima, setCima] = useState<Pagina>(paginaCorrente);
   useEffect(() => {
     if (!history.state?.mm2) {
-      // Per un invito diretto costruiamo anche l'uscita verso il gioco di oggi.
+      // Per un invito diretto costruiamo anche l'uscita verso la mappa.
       const link = location.href;
-      const diretto = cima.tipo !== 'oggi' || !!cima.data;
+      const diretto = cima.tipo !== 'mappa';
       if (diretto) {
         history.replaceState({ mm2: casa, profondita: 0 }, '', location.pathname);
         history.pushState({ mm2: cima, profondita: 1 }, '', link);
       } else history.replaceState({ mm2: cima, profondita: 0 }, '');
     }
     function torna() {
-      setCima(history.state?.mm2 ?? daLink());
+      setCima(paginaCorrente());
       window.scrollTo(0, 0);
     }
     window.addEventListener('popstate', torna);

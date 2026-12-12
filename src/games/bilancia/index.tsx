@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { Icona } from '@/ui/kit';
 import { menoMovimento } from '@/anim/orologio';
 import type { PuzzleGame, PuzzleViewProps } from '@/engine/cartuccia';
 import { suona } from '@/audio/sfx';
@@ -23,6 +24,13 @@ type Presa = { da: 'vassoio' | 'piatto'; id: number | null; v: number; pid: numb
  * `compatta`: con più bilance e piatti pieni la schermata sforava i 375×812:
  * forme e piatti più bassi (ora anche con due bilance, perché sotto c'è la prova).
  */
+function Forma({simbolo}:{simbolo:typeof FORME[number]}) {
+  const indice=FORME.indexOf(simbolo);
+  return <span className={'vi-forma vi-forma-'+indice} role="img" aria-label={['Triangolo','Quadrato','Cerchio'][indice]}>
+    <span className="sr-only">{simbolo}</span>
+  </span>;
+}
+
 function PiattoVista({ piatto, compatta }: { piatto: Piatto; compatta: boolean }) {
   const pezzi = piatto.forme.flatMap((n, i) => Array.from({ length: n }, (_, k) => ({ k: `${i}-${k}`, f: FORME[i] })));
   return (
@@ -34,7 +42,7 @@ function PiattoVista({ piatto, compatta }: { piatto: Piatto; compatta: boolean }
     >
       {pezzi.map((p) => (
         <span key={p.k} className={`${compatta ? 'text-[1.3rem]' : 'text-[1.9rem]'} leading-none`}>
-          {p.f}
+          <Forma simbolo={p.f!}/>
         </span>
       ))}
       {piatto.peso > 0 && (
@@ -227,7 +235,7 @@ function Vista({ round, onTry, locked, risolto }: PuzzleViewProps<RoundBilancia,
     <div ref={radice} className={`relative flex select-none flex-col ${compatta ? 'gap-2' : 'gap-3'}`}>
       {round.sottoZero ? (
         <p className="text-center text-sm leading-5 text-panna-100/80">
-          🎈 Qui una forma può pesare <b className="font-black text-oro-400">meno di zero</b>: tira su.
+          Una forma può pesare <b className="font-black text-oro-400">meno di zero</b>.
         </p>
       ) : (
         <p className="text-center text-sm leading-5 text-panna-100/70">Tutte le bilance sono in equilibrio.</p>
@@ -243,7 +251,7 @@ function Vista({ round, onTry, locked, risolto }: PuzzleViewProps<RoundBilancia,
         <div ref={trave} className="w-full" style={{ transformOrigin: '50% 100%' }}>
           <div className="flex w-full items-end gap-3">
             <div className="flex min-h-14 flex-1 flex-col items-center justify-end rounded-b-[2rem] border-b-4 border-panna-200 bg-panna-100/90 px-2 pt-1 pb-1">
-              <span className="text-4xl leading-none">{forma}</span>
+              <span className="text-4xl leading-none"><Forma simbolo={forma!}/></span>
               <span className="text-xs font-black text-oro-700">quanto pesa?</span>
             </div>
             <div
@@ -319,13 +327,13 @@ function Vista({ round, onTry, locked, risolto }: PuzzleViewProps<RoundBilancia,
               opacity: bloccato && !aperto ? 0.5 : 1,
             }}
           >
-            {aperto ? '🔓' : '🔒'}
+            <Icona className="size-6 text-inchiostro" nome={aperto ? "freccia" : "lucchetto"}/>
           </div>
         </div>
       </div>
 
       {/* Il vassoio: i pesi si ricreano all'infinito. */}
-      <div className="flex flex-wrap items-center justify-center gap-1" style={{ opacity: bloccato ? 0.5 : 1 }}>
+      <div className="vassoio-pesi flex flex-wrap items-center justify-center gap-1" style={{ opacity: bloccato ? 0.5 : 1 }}>
         {taglie.map((v) => (
           <div
             key={v}

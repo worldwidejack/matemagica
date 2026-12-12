@@ -89,19 +89,19 @@ export function Cometa({atto,vinci,aiuto,finita,bis}:Prova){
         onPointerMove={e=>{if(e.pointerId===presa.current)leggi(e)}}
         onPointerUp={()=>{presa.current=undefined}} onPointerCancel={()=>{presa.current=undefined}}>
         <defs>
-          <radialGradient id="nebulosa"><stop stopColor="#22adc7" stopOpacity=".33"/><stop offset="1" stopColor="#121b63" stopOpacity=".1"/></radialGradient>
+          <radialGradient id="nebulosa"><stop stopColor="var(--vi-purple)" stopOpacity=".33"/><stop offset="1" stopColor="var(--vi-dusk)" stopOpacity=".1"/></radialGradient>
         </defs>
         <rect x="22" y="21" width="297" height="336" fill="url(#nebulosa)"/>
         <g fill="none" strokeLinecap="round" strokeLinejoin="round">
           <path d={bordo} stroke="#411435" strokeWidth="19"/>
-          <path d={bordo} stroke="#e04b39" strokeWidth="15"/>
+          <path d={bordo} stroke="var(--vi-fire)" strokeWidth="15"/>
           <path d={bordo} stroke="#ff9d42" strokeWidth="6"/>
           <path d={bordo} stroke="#fff4af" strokeWidth="3" strokeDasharray="1 13"/>
         </g>
         {[24,316].map(x=><g key={x}>
           <path d={'M'+x+' 7l13 22-13 24-13-24Z'} fill="#ffb534" stroke="#6c213c" strokeWidth="3"/>
           <circle cx={x} cy="28" r="6" fill="#fffaab"/>
-          <circle cx={x} cy="354" r="13" fill="#cf4137" stroke="#ffcf4d" strokeWidth="4"/>
+          <circle cx={x} cy="354" r="13" fill="#cf4137" stroke="var(--vi-gold)" strokeWidth="4"/>
           <circle cx={x-3} cy="351" r="4" fill="#fff5c3"/>
         </g>)}
         <g strokeLinecap="round" fill="none">
@@ -114,9 +114,9 @@ export function Cometa({atto,vinci,aiuto,finita,bis}:Prova){
           return <g key={i} transform={'translate('+x+' '+y+')'}>
             <g className={presa?'stella-presa':attiva?'gemma':''}>
               <path d="M0 -36L10 -22L33 -14L23 5L22 30L0 24L-22 30L-23 5L-33 -14L-10 -22Z"
-                transform={'scale('+r/27+')'} fill={attiva?'#ffbf35':'#4060a1'} stroke={attiva?'#ffeb99':'#8fa2cd'} strokeWidth="2"/>
-              <circle r={r*.86} fill={presa?'#60ffe8':attiva?'#ffe478':'#192e60'}/>
-              <text y="2" dominantBaseline="middle" textAnchor="middle" fill={attiva?'#151337':'#fff2cf'} fontSize={r*.82} fontWeight="950">{segni[i]}</text>
+                transform={'scale('+r/27+')'} fill={attiva?'var(--vi-gold)':'var(--vi-purple)'} stroke={attiva?'var(--vi-milk)':'var(--vi-lilac)'} strokeWidth="2"/>
+              <circle r={r*.86} fill={presa?'#60ffe8':attiva?'#ffe478':'var(--vi-ink)'}/>
+              <text y="2" dominantBaseline="middle" textAnchor="middle" fill={attiva?'var(--vi-ink)':'var(--vi-milk)'} fontSize={r*.82} fontWeight="950">{segni[i]}</text>
             </g>
           </g>;
         })}
@@ -126,10 +126,10 @@ export function Cometa({atto,vinci,aiuto,finita,bis}:Prova){
           <path d="M-19 -34H19V-24H-19Z" fill="#ffca4c"/><path d="M-9 -22L-14 3" stroke="#26739a" strokeWidth="6"/>
         </g>
         <g className="luce-palla" transform={'translate('+pos.x+' '+pos.y+')'}>
-          <circle r={volo?22:19} fill="#fc503d" stroke="#fff4ac" strokeWidth="3"/>
-          <text y="1" dominantBaseline="middle" textAnchor="middle" fill="white" fontWeight="950" fontSize={valori[toccate]!>=100?17:22}>{valori[toccate]}</text>
+          <circle r={volo?22:19} fill="var(--vi-aubergine)" stroke="#fff4ac" strokeWidth="3"/>
+          <text y="1" dominantBaseline="middle" textAnchor="middle" fill="var(--vi-milk)" fontWeight="750" fontSize={valori[toccate]!>=100?17:22}>{valori[toccate]}</text>
         </g>
-        <text x="238" y="365" fill="#fff2cf" fontSize="18" fontWeight="850">{angolo}°</text>
+        <text x="238" y="365" fill="var(--vi-milk)" fontSize="18" fontWeight="850">{angolo}°</text>
       </svg>
     </div>
     <div className="battiti">

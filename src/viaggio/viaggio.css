@@ -1,0 +1,523 @@
+@font-face {
+  font-family: Fraunces;
+  font-weight: 100 900;
+  font-style: italic;
+  src: url('@fontsource-variable/fraunces/files/fraunces-latin-full-italic.woff2') format('woff2');
+  font-display: swap;
+}
+:root {
+  --vi-ink: #1d1233;
+  --vi-milk: #fff2cf;
+  --vi-fire: #ff5a3e;
+  --vi-lilac: #ccb3ff;
+  --vi-gold: #ffd163;
+  --vi-purple: #6b49ad;
+  --vi-soft: #a388d7;
+  --vi-aubergine: #7d3451;
+  --vi-dusk: #41346b;
+  --vi-type: Fraunces, Georgia, serif;
+}
+html,
+body,
+#root {
+  background-color: var(--vi-ink);
+}
+.vi {
+  background: var(--vi-ink);
+  color: var(--vi-milk);
+  font: 800 16px var(--font-corpo);
+  text-align: center;
+  isolation: isolate;
+  width: 100%;
+  height: 100dvh;
+  min-height: 490px;
+  position: relative;
+  overflow: hidden;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  container-type: size;
+}
+.vi-corpo {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.vi-header,
+.vi-nav,
+.vi-titolo {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+}
+.vi-header {
+  height: clamp(46px, 8.5cqh, 78px);
+  padding: 0 12px;
+}
+.vi-header button,
+.vi-titolo button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.vi-logo {
+  font: italic 780 clamp(23px, 6.8cqw, 30px)/1 var(--vi-type);
+  letter-spacing: -0.05em;
+  font-variation-settings: 'opsz' 74;
+}
+.vi-titolo {
+  padding: 0 5px;
+}
+.vi-titolo button:disabled {
+  visibility: hidden;
+}
+.vi-titolo strong,
+.vi h1 {
+  font: 760 clamp(23px, min(7.7cqw, 4.35cqh), 36px)/1.07 var(--vi-type);
+  letter-spacing: -0.04em;
+  margin: 4px 0 0;
+}
+.vi small {
+  display: block;
+  color: var(--vi-lilac);
+  letter-spacing: 0.15em;
+  font: 900 clamp(11px, 3cqw, 13px)/1.25 var(--font-corpo);
+  text-transform: uppercase;
+}
+.vi small b {
+  color: var(--vi-fire);
+}
+.vi-scena {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  /* La WebView Android può ridisegnare una striscia di cielo sulla didascalia. */
+  contain: paint;
+  background: linear-gradient(var(--vi-ink), var(--vi-dusk) 67%, var(--vi-ink));
+}
+.vi-scena > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.vi-bottom {
+  width: 100%;
+  position: relative;
+  background-color: var(--vi-ink);
+  padding: 0 6%;
+}
+.vi-sub {
+  display: grid;
+  place-items: center;
+  min-height: 2.4em;
+  font-size: clamp(14px, 4.4cqw, 19px);
+  font-weight: 800;
+  line-height: 1.15;
+  text-wrap: balance;
+  margin: 0 0 1.2cqh;
+}
+.vi-gioca {
+  background: var(--vi-milk);
+  color: var(--vi-ink);
+  border-radius: 8px 48px 48px 8px;
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  align-items: center;
+  min-height: clamp(62px, 10cqh, 88px);
+  padding: 6px 3% 6px 6%;
+  box-shadow: -3px 4px var(--vi-soft);
+  width: 100%;
+  gap: 6px;
+}
+.vi-gioca small {
+  color: var(--vi-aubergine);
+  letter-spacing: 0.13em;
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+.vi-gioca strong {
+  display: block;
+  font: 800 clamp(19px, 6cqw, 25px)/1.05 var(--vi-type);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.vi-gioca > i {
+  background: var(--vi-fire);
+  border-radius: 50%;
+  width: clamp(43px, min(14cqw, 7cqh), 58px);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+.vi-gioca:active {
+  translate: -2px 3px;
+  box-shadow: none;
+}
+.vi-nav {
+  gap: 9px;
+  height: clamp(62px, 10.6cqh, 92px);
+}
+.vi-nav button {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  flex: 1;
+  font-size: clamp(15px, 4.5cqw, 18px);
+}
+.vi-nav svg {
+  color: var(--vi-lilac);
+  width: 22px;
+}
+.vi-nav button + button {
+  position: relative;
+}
+.vi-nav button + button:before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  height: 24px;
+  width: 1px;
+  background: var(--vi-lilac);
+  opacity: 0.37;
+}
+.vi button:active:not(.vi-gioca) {
+  scale: 0.96;
+}
+.vi-tocca {
+  cursor: pointer;
+  touch-action: none;
+  outline-offset: 3px;
+}
+.vi-tocca:focus-visible {
+  outline: 2px solid var(--vi-milk);
+}
+@container (height < 610px) {
+  .vi-nav {
+    height: 55px;
+  }
+  .vi-sub {
+    margin: 0;
+    min-height: 2.3em;
+  }
+  .vi-gioca {
+    min-height: 56px;
+  }
+  .vi-header {
+    height: 44px;
+  }
+}
+
+.vi-scena[data-passi]:not([data-passi='0']) {
+  --vi-dusk: #633265;
+}
+.vi-scena:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('./carta.svg');
+  opacity: 0.095;
+  mask-image: linear-gradient(transparent, black 15%, black 85%, transparent);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vi-raggi {
+    transform-origin: 188px 324px;
+    animation: vi-gira 26s linear infinite;
+  }
+  .vi-attraversa {
+    animation: vi-salto 1.65s both;
+  }
+  .vi-accendi {
+    animation: vi-scocca 0.44s backwards;
+  }
+  .vi-pizzico {
+    animation: vi-trillo 0.32s both;
+  }
+  .vi-raddrizza {
+    transform-origin: 188px 342px;
+    animation: vi-quiete 1.1s both;
+  }
+  .vi-disegna {
+    stroke-dasharray: 580;
+    animation: vi-filo 1.3s both;
+  }
+  .vi-porta {
+    transform-origin: 240px 281px;
+    animation: vi-scocca 0.85s both;
+  }
+  .vi-balzo {
+    animation: vi-scocca 0.59s both;
+  }
+}
+@keyframes vi-filo {
+  from {
+    stroke-dashoffset: 580;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes vi-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes vi-scocca {
+  0% {
+    scale: 0;
+  }
+  70% {
+    scale: 1.26;
+  }
+  89% {
+    scale: 0.93;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes vi-quiete {
+  0%,
+  14% {
+    rotate: -19deg;
+  }
+  57% {
+    rotate: 7deg;
+  }
+  76% {
+    rotate: -3deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+@keyframes vi-trillo {
+  0%,
+  100% {
+    scale: 1;
+  }
+  28% {
+    scale: 1.62;
+  }
+  72% {
+    scale: 0.85;
+  }
+}
+@keyframes vi-salto {
+  0%,
+  16% {
+    transform: translate(-204px, 54px);
+  }
+  27% {
+    transform: translate(-204px, 54px) scale(1.13, 0.77);
+  }
+  39% {
+    transform: translate(-180px, 23px) rotate(7deg);
+  }
+  55% {
+    transform: translate(-111px, -39px) scale(0.93, 1.08);
+  }
+  73% {
+    transform: translate(-12px, -12px) rotate(-8deg);
+  }
+  80% {
+    transform: scale(1.16, 0.78);
+  }
+  91% {
+    transform: scale(0.94, 1.1);
+  }
+  100% {
+    transform: none;
+  }
+}
+.vi-stelle {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  color: var(--vi-gold);
+  font: clamp(23px, 3.8cqh, 32px)/1 system-ui;
+}
+.vi-stelle span:nth-child(2) {
+  translate: 0 -4px;
+}
+.vi-micio {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  flex: 1;
+  background: radial-gradient(circle closest-side, var(--vi-lilac) 89%, transparent 90%);
+  width: 100%;
+}
+.vi-micio svg {
+  width: min(70cqw, 38cqh);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vi-stelle span {
+    animation: vi-scocca 0.43s backwards;
+  }
+}
+:root {
+  --vi-acqua: #70ded2;
+  --vi-verde: #0c676f;
+}
+.vi-scena:is([data-capitolo='2'], [data-capitolo='5'], [data-capitolo='7']) {
+  --vi-dusk: #123e52;
+}
+.vi-scena:is([data-capitolo='4'], [data-capitolo='8']) {
+  --vi-dusk: #733853;
+}
+.vi-scena[data-capitolo='6'] {
+  --vi-dusk: #323578;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vi-sorge {
+    animation: vi-sorge 0.83s both;
+  }
+  .vi-ribalta {
+    transform-origin: 186px 313px;
+    animation: vi-ribalta 1.5s both;
+  }
+  .vi-fiore {
+    animation: vi-gira 24s linear infinite;
+  }
+  .vi-paso {
+    animation: vi-paso 0.74s both;
+  }
+  .vi-nuota {
+    animation: vi-nuota 4.5s ease-in-out infinite;
+  }
+}
+.vi-ribalta {
+  rotate: 180deg;
+  transform-origin: 186px 313px;
+}
+@keyframes vi-ribalta {
+  0%,
+  25% {
+    rotate: 0deg;
+  }
+  73% {
+    rotate: 193deg;
+  }
+  100% {
+    rotate: 180deg;
+  }
+}
+@keyframes vi-sorge {
+  0% {
+    scale: 0.87;
+    opacity: 0.5;
+  }
+  59% {
+    scale: 1.04;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes vi-paso {
+  0%,
+  15% {
+    translate: -50px 0;
+  }
+  29% {
+    translate: -50px 0;
+    scale: 1.1 0.84;
+  }
+  55% {
+    translate: -24px -37px;
+  }
+  83% {
+    translate: 0 0;
+    scale: 1.08 0.94;
+  }
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+@keyframes vi-nuota {
+  0%,
+  100% {
+    translate: 0 -4px;
+  }
+  50% {
+    translate: 4px 8px;
+  }
+}
+.vi-titolo .vi-sfoglia {
+  display: block;
+  width: auto;
+  height: auto;
+  min-height: 48px;
+  line-height: 1.05;
+}
+.vi-sfoglia small span {
+  font-size: 16px;
+  line-height: 0.7;
+}
+.vi-sfoglia strong {
+  display: block;
+}
+.vi-album {
+  background: var(--vi-ink);
+  color: var(--vi-milk);
+  margin: auto;
+  width: min(94vw, 405px);
+  max-height: 92dvh;
+  border-radius: 26px 8px;
+  border: 1px solid var(--vi-purple);
+  padding: 10px 12px;
+}
+.vi-album::backdrop {
+  background: #0b0826c7;
+}
+.vi-album .vi-header {
+  padding: 0 0 0 6px;
+}
+.vi-album h1 {
+  font-size: 25px;
+}
+.vi-album li button,
+.vi-carte {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: clamp(57px, 9dvh, 75px);
+  border-top: 1px solid var(--vi-dusk);
+  font-weight: 850;
+}
+.vi-album li button:disabled {
+  opacity: 0.59;
+}
+.vi-album li span:nth-child(2) {
+  flex: 1;
+  text-align: left;
+  line-height: 1.1;
+}
+.vi-album li span small {
+  margin-bottom: 3px;
+}
+.vi-album .vi-segno {
+  width: 48px;
+  flex-shrink: 0;
+}
+.vi-vinte {
+  font-size: 18px;
+  color: var(--vi-gold);
+}
+.vi-carte {
+  color: var(--vi-lilac);
+  justify-content: center;
+  min-height: 49px;
+}

@@ -1,6 +1,6 @@
 import { useRef, useState, type PointerEvent as PE } from 'react';
 import type { ArcadeGame, ArcadeViewProps } from '@/engine/cartuccia';
-import { Micio, Freccia } from '@/citta/Attori';
+import { Micio } from '@/citta/Attori';
 import { suona } from '@/audio/sfx';
 import { genera, giusta, risultato, tempo, type Lato, type RoundPiuGrande } from './logica';
 
@@ -119,9 +119,13 @@ function Vista({ round, onAnswer, locked, given, correct }: ArcadeViewProps<Roun
         <div className="pennone"/>
         <div className="leva" style={{ rotate: angolo+'deg', transitionDuration:feedback?'540ms':'90ms' }}>
           <div className="acrobata">
-            <Micio inclinazione={angolo} sguardo={premuto ? segno(premuto.lato):0} umore={correct===true?'felice':correct===false?'sorpreso':'attento'} salta={!!correct}/>
+            <Micio inGiro inclinazione={angolo} sguardo={feedback ? segno(vincente) : premuto ? segno(premuto.lato) : 0}
+              posa={correct===true?'evviva':correct===false?'occhi':premuto?'conta':'riposo'}/>
           </div>
-          <Freccia/>
+          <svg className="segnavento" viewBox="0 0 360 44" aria-hidden>
+            <path d="M0 19H360L345 26H16Z" fill="var(--vi-gold)"/>
+            <circle cx="180" cy="22" r="7" stroke="var(--vi-ink)" strokeWidth="3" fill="var(--vi-fire)"/>
+          </svg>
         </div>
         {(['a','b'] as const).map(lato => <div key={lato} className={'carico '+lato}
           style={{ marginTop:segno(lato)*26*Math.sin(angolo*Math.PI/180)+'%',transitionDuration:feedback?'540ms':'90ms'}}>

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { PARTENZA, type Progresso } from '../giro/partita.ts';
 import { persist } from 'zustand/middleware';
+import { CHIAVE_ACCORDO } from '../viaggio/partitura.ts';
 import { archivioProfilo, memoria } from './memoria.ts';
 import type { GameId } from '@/engine/cartuccia';
 import type { Stelle } from '@/engine/regole';
@@ -349,6 +350,7 @@ export const useProfilo = create<Profilo & Azioni>()(
       azzera: () => {
         memoria.removeItem(CHIAVE + '-danneggiato');
         memoria.removeItem(CHIAVE + '-copia');
+        memoria.removeItem(CHIAVE_ACCORDO);
         set({ ...INIZIALE });
       },
       segnaStrade: meta => {
