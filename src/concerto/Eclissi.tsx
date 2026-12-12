@@ -2,12 +2,13 @@ import {nuovoCielo} from './variazioni';
 import {useState} from 'react';
 import {strumento,suona} from '@/audio/sfx';
 import {allineati,cieli,passi,resta,sequenza,type Prova} from './regole';
-import {Micio} from '@/citta/Attori';
+import {Guida,useReazione} from './Guida';
 
 const colori=['#ffd555','#59eee1','#ffa382'];
 const nomi=['Oro','Acqua','Corallo'];
 export function Eclissi({atto,vinci,aiuto,finita,bis}:Prova){
   const [c]=useState(()=>bis?nuovoCielo(atto,Math.random):cieli[atto]!);
+  const {evento,reagisci}=useReazione();
   const [scelte,scegli]=useState<number[]>([]);
   const totale=passi(c,scelte), residui=resta(c,totale);
   const completo=scelte.length===c.limite;
@@ -17,10 +18,20 @@ export function Eclissi({atto,vinci,aiuto,finita,bis}:Prova){
     if(finita||scelte.includes(j)||completo)return;
     const v=[...scelte,j];
     scegli(v);strumento(3,c.salti[j]!%8+1);
-    if(allineati(c,v))vinci(v.flatMap(i=>[c.salti[i]!%6,(c.salti[i]!+3)%8]));
+    const somma=passi(c,v);
+    if(allineati(c,v)){
+      vinci(v.flatMap(i=>[c.salti[i]!%6,(c.salti[i]!+3)%8]),
+        v.map(i=>c.salti[i]).join(' + ')+' = '+somma+' passi.\n'+c.periodi.map((p,i)=>nomi[i]+'  '+c.mancano[i]+' + '+((somma-c.mancano[i]!)/p)+' × '+p+' = '+somma).join('\n'));
+    }else if(v.length===c.limite){
+      reagisci('male');suona('sbagliato');
+    }else reagisci(resta(c,somma).includes(0)?'bene':'pensa');
   };
   return <>
-    <p className="consegna-nota">Porta i pianeti in cima in {c.limite} salti.<br/>Ogni salto li muove tutti in avanti.</p>
+    <Guida gioco={3} evento={evento} finita={finita} aiuto={aiuto&&!completo} sguardo={scelte.length%2?-1:1}
+      titolo={'Tutti in cima in '+c.limite+' salti'}>
+      {finita?'Eclissi perfetta!':completo?'Con '+totale+' passi non si allineano. Annulla un salto.':
+        'Tocca i numeri per muoverli tutti. Ogni pianeta segna i passi di un giro.'}
+    </Guida>
     <div className="teatro">
       <svg viewBox="0 0 340 402" className="orologio" aria-label="Orbita dei pianeti">
         <defs>
@@ -35,6 +46,10 @@ export function Eclissi({atto,vinci,aiuto,finita,bis}:Prova){
           <circle r="160" fill="#0b183660" stroke="#fcdc846b" strokeDasharray="1 9" strokeWidth="3"/>
           <circle r={c.periodi.length===2?77:49} fill="#ffb83b"/>
           <circle cx="7" cy="-7" r={c.periodi.length===2?70:43} fill="#ffdf73"/>
+          <g fill="#402249" textAnchor="middle" fontWeight="950">
+            <text key={totale} fontSize={c.periodi.length===2?50:34} y="7" className="decompte">{totale}</text>
+            <text fontSize="13" y="26" letterSpacing="2">PASSI</text>
+          </g>
           {c.periodi.map((periodo,i)=>{
             const r=140-i*(c.periodi.length===2?43:37),col=colori[i];
             const rot=(totale-c.mancano[i]!)*360/periodo;
@@ -50,17 +65,20 @@ export function Eclissi({atto,vinci,aiuto,finita,bis}:Prova){
             </g>
           })}
         </g>
-        {residui.map((n,i)=><text key={i} x={(i+.5)*340/residui.length} y="376" textAnchor="middle" fill={colori[i]} fontSize="16" fontWeight="900">{nomi[i]} {n===0?'✓':'+'+n}</text>)}
+        {residui.map((n,i)=><g key={i} textAnchor="middle" transform={'translate('+(i+.5)*340/residui.length+' 364)'}>
+          <text fill={colori[i]} fontSize="16" fontWeight="900">{nomi[i]} {n===0?'✓':'+'+n}</text>
+          <text fill="#fff2cf" fontSize="15" fontWeight="850" y="21">{n===0?'o +'+c.periodi[i]:'o +'+(n+c.periodi[i]!)}…</text>
+        </g>)}
       </svg>
-      <div className={'gatto-orbita'+(c.periodi.length===3?' piccolo':'')}><Micio umore={finita?'felice':completo?'sorpreso':'attento'} salta={finita} sguardo={scelte.length%2?-1:1}/></div>
     </div>
     <div className="battiti tempo">
-      <p role="status">{finita?'Insieme!':aiuto?hint!==undefined?'Prova il salto +'+c.salti[hint]+'.':'Annulla l’ultimo salto.':completo?'Non coincidono. Cambia un salto.':'Il numero sul pianeta è un giro intero.'}</p>
+      <p role="status">{finita?'Insieme!':aiuto?hint!==undefined?'Prova il salto +'+c.salti[hint]+'.':'Annulla l’ultimo salto.':completo?
+        'Ogni giro ti riporta allo stesso punto.':'Quanti passi mancano? Puoi fare più giri.'}</p>
       <div className="leve ore">
         {c.salti.map((n,j)=><button key={j} className={(hint===j?'suggerita ':'')+(scelte.includes(j)?'usata':'')}
           disabled={finita||completo||scelte.includes(j)} onClick={()=>seleziona(j)}>+{n}</button>)}
       </div>
-      <button className="pentimento" disabled={!scelte.length||finita} onClick={()=>{scegli(scelte.slice(0,-1));suona('tap')}}>↶ Annulla {scelte.length?'· '+scelte.map(i=>c.salti[i]).join(' + '):''}</button>
+      <button className="pentimento" disabled={!scelte.length||finita} onClick={()=>{scegli(scelte.slice(0,-1));reagisci('pensa');suona('tap')}}>↶ Annulla {scelte.length?'· '+scelte.map(i=>c.salti[i]).join(' + '):''}</button>
     </div>
   </>;
 }

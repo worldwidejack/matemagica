@@ -1,18 +1,7 @@
 import {intero, scegli, type Rng} from '../engine/caso.ts';
-import {arpe,bersagli,cieli,distanza,sposta,tiri,type Figura} from './regole.ts';
+import {accordata,arpe,cieli,sposta,type Figura} from './regole.ts';
 
 /** Prima una scena disegnata a mano. Quando torni, il bis varia e ha sempre una soluzione. */
-export function nuovoTiro(a:number,r:Rng){
-  const base=tiri[a]!;
-  for(let giro=0;giro<50;giro++){
-    const angolo=intero(r,a?25:32,61)*(r()<.5?1:-1);
-    const t={...base,angolo,posizioni:base.posizioni.map(p=>p+(r()-.5)*.09)};
-    const obiettivi=bersagli(a,t);
-    if(obiettivi.every((p,i)=>p.x>50 && p.x<290 && p.y>50 && p.y<307 &&
-      obiettivi.slice(0,i).every(q=>distanza(p,q)>2*base.r+12)))return t;
-  }
-  return {...base,angolo:-base.angolo};
-}
 export function nuovaFigura(a:number,r:Rng):Figura{
   const n=6+a+intero(r,0,1);
   const angolo=r()*Math.PI;
@@ -38,7 +27,7 @@ export function nuovaArpa(a:number,r:Rng){
     const meta=Array.from({length:n},()=>intero(r,2,6));
     let inizio=meta;
     for(let i=0;i<16;i++)inizio=sposta(inizio,intero(r,0,n-1),intero(r,-4,4));
-    if(inizio.every((v,k)=>v!==meta[k]))return {inizio,meta};
+    if(!accordata(inizio,meta)&&inizio.every((v,k)=>v!==meta[k]))return {inizio,meta};
   }
   const base=arpe[a]!;
   return {inizio:base.meta,meta:base.inizio};

@@ -1,0 +1,55 @@
+/* Cambi di disegno a due fotogrammi. La zampa ha un ritmo diverso dalla testa. */
+.micione:not(.posa-riposo) .m-testa,.micione:not(.posa-riposo) .m-oeil{animation:none}
+.posa-chiude .m-testa{transform:translateY(17px) scale(1.03,.86)}
+.posa-occhi .m-testa{animation:presa .48s steps(6,end) both!important}
+@keyframes presa{0%{transform:translateY(-13px) scale(.91,1.08)}34%{transform:translateY(1px) scale(1.06,.94)}100%{transform:translateY(-5px) scale(1.02)}}
+.posa-oops .m-testa{transform:translateY(10px) rotate(9deg)}
+.posa-conta .m-testa{transform:rotate(-9deg)}
+.posa-complice .m-testa{animation:assenso .45s steps(5,end) both!important}
+@keyframes assenso{0%{transform:rotate(0)}40%{transform:translateY(13px) rotate(-12deg)}100%{transform:rotate(-6deg)}}
+.zampa-saluto{transform-origin:184px 172px;animation:ciao .38s steps(4) 2 alternate}
+@keyframes ciao{0%,100%{rotate:-16deg}50%{rotate:18deg}}
+.zampa-indica{animation:consiglio .48s steps(5) 2}
+@keyframes consiglio{50%{translate:-11px 6px}}
+.posa-evviva{transform-origin:50% 90%;animation:tripudio .8s steps(10) both}
+@keyframes tripudio{0%{transform:scale(.88,1.07) translateY(-4%)}38%{transform:translateY(-18%) rotate(9deg)}66%{transform:scale(1.09,.84)}85%{transform:scale(.94,1.07)}}
+.primo-piano .posa-evviva{animation-name:assenso}
+.sobbalzo,.idea,.note-in-aria i{position:absolute;top:3%;right:5%;color:#ffe657;font:950 clamp(28px,9cqw,46px)/1 var(--font-display);text-shadow:2px 3px #082049;rotate:18deg}
+.idea{color:#fff7cd}
+.note-in-aria i{animation:pentagramma .84s ease-out both}
+.note-in-aria i:first-child{left:1%;right:auto;top:33%;rotate:-18deg}
+.note-in-aria i:last-child{top:57%;animation-delay:.19s}
+@keyframes pentagramma{0%{translate:0 70%;opacity:0}27%{opacity:1}100%{translate:0 -80%;opacity:0}}
+.bacchetta,.tempo-sinistro{animation:battere .55s steps(6) infinite;transform-origin:155px 168px}
+.tempo-sinistro{transform-origin:116px 170px;animation-direction:reverse}
+.direttore .micione,.direttore .m-corpo,.direttore .bacchetta,.direttore .tempo-sinistro{animation-duration:inherit}
+@keyframes battere{0%,100%{rotate:-17deg}32%{rotate:29deg}65%{rotate:3deg}}
+@media(prefers-reduced-motion:reduce){
+  .micione.posa-occhi .m-testa,.micione.posa-complice .m-testa{animation:none!important}
+  .primo-piano .micione,.interprete .micione,.bacchetta,.tempo-sinistro{animation:none!important}
+}
+.tra-le-orecchie{transform-origin:center;transform-box:fill-box;animation:atterra 1.05s steps(13) .74s both}
+@keyframes atterra{
+  0%{translate:420% -80%;rotate:-18deg}
+  40%{translate:160% -45%;rotate:12deg}
+  61%{translate:57% -106%;rotate:5deg}
+  84%{translate:0 6%;scale:1.04 .94}
+  93%{translate:0 -4%;scale:.93 1.04}
+  100%{translate:0;rotate:0deg}
+}
+.tra-le-orecchie .p-ala{animation:batte .14s steps(2) .74s 7 alternate}
+.pianeta-in-festa{position:absolute;inset:30% -12% auto;height:22%;rotate:-18deg;animation:sipario-in .24s .85s both}
+.pianeta-in-festa i{position:absolute;top:50%;left:0;width:17%;aspect-ratio:1;border:2px solid #fff2cc;border-radius:50%;background:radial-gradient(circle at 30% 23%,#fff5bf,#66eee1 40%,#234da6);animation:attorno 1.42s 1s 2 ease-in-out both}
+.pianeta-in-festa i:before{content:'';position:absolute;inset:41% -35%;border:3px solid #ffdb5c;border-top-color:transparent;border-radius:50%;rotate:43deg}
+@keyframes attorno{
+  0%,100%{translate:0 -35%;scale:1}
+  25%{translate:250% 130%;scale:1.2}
+  50%{translate:500% -35%;scale:1}
+  75%{translate:250% -266%;scale:.63}
+}
+.piccolo-cielo{position:absolute;top:-25%;left:0;width:100%;animation:sipario-in .44s .64s both}
+.piccolo-cielo path:first-child{stroke-dasharray:1;animation:ricama 1.38s .93s both}
+@keyframes ricama{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){
+  .tra-le-orecchie,.pianeta-in-festa,.pianeta-in-festa i,.piccolo-cielo,.piccolo-cielo path:first-child{animation:none}
+}

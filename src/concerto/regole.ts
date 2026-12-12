@@ -35,18 +35,13 @@ export function leggi():Spartito {
   } catch { /* Resta giocabile anche senza memoria persistente. */ }
   return s;
 }
-export type Prova = { atto:number; bis:boolean; vinci:(melodia:number[])=>void; aiuto:boolean; finita:boolean };
+export type Prova = { atto:number; bis:boolean; vinci:(melodia:number[],scoperta:string)=>void; aiuto:boolean; finita:boolean };
 export type Punto = {x:number;y:number};
 export const distanza = (a:Punto,b:Punto) => Math.hypot(a.x-b.x,a.y-b.y);
 export const limita = (n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
 
 // Di sponda. Angolo rispetto alla verticale, stessa inclinazione dopo l'urto.
 export const PARTENZA={x:170,y:354};
-export const tiri = [
-  {angolo:39, posizioni:[.32,.81], r:25},
-  {angolo:-31,posizioni:[.16,.34,.81],r:23},
-  {angolo:57,posizioni:[.08,.31,.565,.88],r:21}
-];
 export type Segmento={da:Punto;a:Punto;inizio:number;fine:number};
 export function traccia(angolo:number,atto:number):Segmento[]{
   const ang=angolo*Math.PI/180;
@@ -72,10 +67,6 @@ export function lungo(s:Segmento[],t:number){
   const u=s.find(k=>k.fine>=t)??s.at(-1)!;
   const f=limita((t-u.inizio)/(u.fine-u.inizio),0,1);
   return {x:u.da.x+f*(u.a.x-u.da.x),y:u.da.y+f*(u.a.y-u.da.y)};
-}
-export function bersagli(atto:number,prova=tiri[atto]!){
-  const s=traccia(prova.angolo,atto);
-  return prova.posizioni.map(n=>lungo(s,s.at(-1)!.fine*n));
 }
 /** Primo ingresso nel cerchio, indipendente dalla frequenza dei fotogrammi. */
 export function colpo(s:Segmento[],p:Punto,r:number){
@@ -136,7 +127,13 @@ export function sposta(v:number[],i:number,passi:number){
   w[i]=v[i]!+d; w[j]=v[j]!-d;
   return w;
 }
-export function accordata(v:number[],meta:number[]){return v.every((n,i)=>n===meta[i])}
+// Contano le somme fra vicini. Con un numero pari di corde ci possono
+// essere più accordi corretti: tutti devono vincere, anche quando si chiede aiuto.
+export function coppie(v:number[]){return v.slice(1).map((n,i)=>v[i]!+n)}
+export function accordata(v:number[],meta:number[]){
+  const obiettivi=coppie(meta);
+  return coppie(v).every((n,i)=>n===obiettivi[i]);
+}
 export type Mossa={i:number;d:number};
 /** Ricerca dell'indizio più corto dalla disposizione attuale, anche dopo errori. */
 export function accorda(v:number[],meta:number[]):Mossa[]{

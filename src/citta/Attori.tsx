@@ -1,9 +1,54 @@
 import { useEffect, useRef } from 'react';
 
+export type Posa = 'riposo'|'saluto'|'chiude'|'conta'|'indica'|'occhi'|'oops'|'complice'|'evviva'|'dirige';
+
+const nero='#08091b';
+function Zampa({x,y,angolo=0,palmo=true}:{x:number;y:number;angolo?:number;palmo?:boolean}){
+  return <g transform={`translate(${x} ${y}) rotate(${angolo})`}>
+    <path d="M-15 1C-24 -6 -17 -16 -12 -15C-10 -25 2 -23 3 -17C10 -22 18 -15 15 -8C24 -6 22 4 14 9C10 22 -12 20 -15 1" stroke="#17417b" strokeWidth="2.4"/>
+    {palmo?<g fill="#ff957e">
+      <path d="M-9 5Q-4 -9 3 -4Q17 10 5 10Q-11 13 -9 5"/>
+      <circle cx="-11" cy="-7" r="3.3"/><circle cx="-4" cy="-13" r="3.8"/><circle cx="7" cy="-10" r="3.4"/><circle cx="14" cy="-2" r="3"/>
+    </g>:<path d="M-9 -16l1 7 M4 -17l-2 8" stroke="#3373bf" strokeWidth="2.7"/>}
+  </g>;
+}
+
+// Disegni delle zampe davanti al muso. Le pose cambiano a scatto, mentre
+// il fazzoletto e la coda continuano a seguire il vento.
+function Gesto({posa}:{posa:Posa}){
+  const braccio={fill:'none',stroke:nero,strokeWidth:19,strokeLinecap:'round'} as const;
+  if(posa==='saluto'||posa==='indica'||posa==='complice')return <g className={'zampa-'+posa}>
+    <path d="M151 165Q189 205 216 145" {...braccio}/>
+    <Zampa x={217} y={141} angolo={posa==='indica'?64:24} palmo={posa!=='indica'}/>
+    {posa==='indica'&&<path d="M223 133Q251 116 251 128Q252 135 229 144" stroke="#164077" strokeWidth="2"/>}
+  </g>;
+  if(posa==='conta'||posa==='oops')return <>
+    <path d="M114 166Q93 198 139 147" {...braccio}/><Zampa x={139} y={147} palmo={false}/>
+  </>;
+  if(posa==='occhi'||posa==='evviva'){
+    const su=posa==='evviva';
+    return <g className={su?'zampe-festa':'zampe-paura'}>
+      <path d={su?'M118 165 Q72 198 49 134 M153 165Q183 197 218 123':'M115 168Q70 189 87 130M152 168Q200 188 187 130'} {...braccio}/>
+      <Zampa x={su?46:87} y={127} angolo={su?-41:14} palmo={su}/>
+      <Zampa x={su?220:187} y={su?116:127} angolo={su?31:-15} palmo={su}/>
+    </g>;
+  }
+  if(posa==='dirige')return <>
+    <g className="bacchetta">
+      <path d="M155 168Q203 205 218 152" {...braccio}/>
+      <path d="M218 161L256 36" stroke="#ffd544" strokeWidth="5" strokeLinecap="round"/>
+      <path d="M256 14L261 30L277 36L261 41L256 57L250 41L234 36L250 31Z" fill="#ffffcd"/>
+      <Zampa x={216} y={154} palmo={false}/>
+    </g>
+    <g className="tempo-sinistro"><path d="M116 170Q84 197 56 152" {...braccio}/><Zampa x={54} y={148} angolo={-36}/></g>
+  </>;
+  return null;
+}
+
 /** Il gatto si regge sulle zampe, la testa compensa il rollio della freccia.
  * Il vento muove indipendentemente i due lembi e la coda. */
-export function Micio({ inclinazione = 0, sguardo = 0, umore = 'attento', salta = false }: {
-  inclinazione?: number; sguardo?: number; umore?: 'attento'|'felice'|'sorpreso'; salta?: boolean
+export function Micio({ inclinazione = 0, sguardo = 0, umore = 'attento', salta = false, posa = 'riposo', busto = false, ospite = false }: {
+  inclinazione?: number; sguardo?: number; umore?: 'attento'|'felice'|'sorpreso'; salta?: boolean; posa?:Posa; busto?:boolean; ospite?:boolean
 }) {
   const coda = useRef<SVGPathElement>(null);
   const seta = useRef<SVGPathElement>(null);
@@ -29,10 +74,12 @@ export function Micio({ inclinazione = 0, sguardo = 0, umore = 'attento', salta 
     media.addEventListener('change', avvia);
     return () => { cancelAnimationFrame(id); media.removeEventListener('change', avvia); };
   }, []);
-  const felice = umore === 'felice';
-  const sorpreso = umore === 'sorpreso';
+  const chiude=posa==='chiude';
+  const oops=posa==='oops', occhi=posa==='occhi', festa=posa==='evviva';
+  const felice = umore === 'felice'||chiude;
+  const sorpreso = umore === 'sorpreso'||occhi;
   const ink = '#08091b', blu = '#124d98', panna = '#fff2cd';
-  return <svg viewBox="0 0 260 240" className={'micione' + (salta ? ' balzo' : '')} overflow="visible" fill={ink} aria-hidden="true">
+  return <svg viewBox={busto?'18 -13 244 208':'0 0 260 240'} className={'micione posa-'+posa + (salta ? ' balzo' : '')} overflow="visible" fill={ink} aria-hidden="true">
     <g className="m-corpo" style={{ transform: 'rotate('+ (-inclinazione * .72) +'deg)' }}>
       <path ref={coda} d="M122 219 C67 251 27 203 44 179 S70 150 56 127" fill="none" stroke={ink} strokeWidth="17" strokeLinecap="round"/>
       <path d="M122 131C132 161 89 161 90 207C87 236 126 237 151 229C176 231 164 203 159 181Q151 149 161 123Z"/>
@@ -49,36 +96,42 @@ export function Micio({ inclinazione = 0, sguardo = 0, umore = 'attento', salta 
       </g>
       <g style={{transform: 'rotate('+ (-inclinazione*.45 + sguardo*6) +'deg)', transformOrigin:'136px 134px',transition:'transform .42s cubic-bezier(.15,1.7,.3,1)'}}>
         <g className="m-testa">
-          <g ref={orecchio}>
+          <g transform={oops||chiude?"rotate(-40 91 73)":undefined}><g ref={orecchio}>
             <path d="M81 86 Q59 58 61 8Q97 23 119 61Z"/>
             <path fill={blu} d="M82 76Q64 41 65 15L99 59Z"/>
           </g>
-          <path d="M155 51 Q175 21 203 6Q210 54 192 82Z"/>
+          </g><g transform={oops||chiude?"rotate(42 174 68)":undefined}><path d="M155 51 Q175 21 203 6Q210 54 192 82Z"/>
           <path d="M173 54L200 14Q202 55 189 72Z" fill={blu}/>
-          <path d="M76 90C77 60 107 41 140 42C179 42 195 62 199 92L209 105L198 104L204 114L194 112C185 140 154 147 130 145C103 145 79 133 74 115L61 117L70 106L58 103Q70 98 76 90Z"/>
+          </g><path d="M76 90C77 60 107 41 140 42C179 42 195 62 199 92L209 105L198 104L204 114L194 112C185 140 154 147 130 145C103 145 79 133 74 115L61 117L70 106L58 103Q70 98 76 90Z"/>
           <path d="M78 83C96 27 178 37 191 74Q170 49 145 59C112 70 123 40 78 83" fill={blu}/>
-          <g fill={panna}>
+          <g fill={panna} transform={occhi?'translate(0 -11)':oops?'translate(0 6)':undefined}>
             <path d="M89 79 Q96 60 115 68 Q100 69 89 79"/>
             <path d="M153 67 Q170 55 181 71 Q168 63 153 67"/>
           </g>
           {[113,168].map((x,i)=><g key={x} transform={'translate('+x+' 96) rotate('+ (i?-6:-10) +')'}>
-            {felice ? <path d="M-17 4Q-4 -28 17 2Q-2 -10 -17 4" fill="#ffe135"/> :
+            {festa ? <><ellipse rx="23" ry="25" fill="#ffdb29"/><path d="M0 -23L5 -6L20 0L6 5L0 22L-6 6L-19 0L-5 -6Z"/><circle cx="10" cy="-14" r="4" fill="white"/></> :
+              oops ? <><path d="M-20 -2Q0 -7 20 -2Q16 17 0 16Q-15 17 -20 -2" fill="#ffe337"/><ellipse cx="-3" cy="5" rx="6" ry="10"/></> :
+              felice || (posa==='complice'&&i===0) ? <path d="M-17 4Q-4 -28 17 2Q-2 -10 -17 4" fill="#ffe135"/> :
               <g className="m-oeil">
-                <ellipse rx={i?17:20} ry={sorpreso?26:23} fill="#ffdb29"/>
-                <ellipse rx={sorpreso?5:8} ry="18.5" cx={sguardo*5+2} cy={sorpreso?-2:1} style={{transition:'cx .2s'}}/>
+                <ellipse rx={occhi?24:i?17:20} ry={occhi?29:sorpreso?26:23} fill="#ffdb29"/>
+                <ellipse rx={sorpreso?5:8} ry={occhi?9:18.5} cx={sguardo*5+2} cy={sorpreso?-2:busto?4:1} style={{transition:'cx .2s'}}/>
                 <circle cx={sguardo*5+4} cy="-9" r="2.15" fill={panna}/>
               </g>}
           </g>)}
           <path d="M135 111Q142 108 150 111L143 118Q140 118 135 111" fill={panna}/>
-          {sorpreso ? <ellipse cx="142" cy="126" rx="4" ry="5" fill="#fa7660"/> : <>
-            {felice && <path d="M132 123 Q143 146 154 122Q147 125 142 120Z" fill="#f37164"/>}
+          {sorpreso ? <ellipse cx="142" cy="126" rx={occhi?9:4} ry={occhi?10:5} fill="#fa7660"/> : <>
+            {((felice&&!chiude)||festa||posa==='saluto'||posa==='complice') && <path d="M132 123 Q143 146 154 122Q147 125 142 120Z" fill="#f37164"/>}
             <path d="M130 121Q135 129 142 118Q149 127 155 119" stroke={panna} strokeWidth="2.5" strokeLinecap="round" fill="none"/>
           </>}
-          <path d="M94 111Q55 95 36 100Q54 91 94 111M91 117Q59 111 42 119 Q53 108 91 117M182 109Q216 88 236 93Q215 94 182 109M186 115Q217 103 233 111 Q216 109 186 115" fill={panna}/>
+          {occhi?<path d="M96 112L17 94M93 118L19 128M182 110L252 88M183 118L255 122" stroke={panna} strokeWidth="3"/>:<path d="M94 111Q55 95 36 100Q54 91 94 111M91 117Q59 111 42 119 Q53 108 91 117M182 109Q216 88 236 93Q215 94 182 109M186 115Q217 103 233 111 Q216 109 186 115" fill={panna}/> }
+          {ospite&&<g transform="translate(101 -17)">
+            <g className="tra-le-orecchie"><svg width="61" height="64" overflow="visible"><Passero verso={-1} tono={1}/></svg></g>
+          </g>}
         </g>
       </g>
     </g>
-    {salta && <g className="zampette">
+    <Gesto posa={posa}/>
+    {salta && posa==='riposo' && <g className="zampette">
       <path d="M125 162Q112 192 82 176 M153 158Q166 181 189 156" stroke={ink} strokeWidth="15" fill="none" strokeLinecap="round"/>
       {[81,190].map((x,i)=><g key={x} transform={'translate('+x+' '+(i?153:171)+')'}>
         <path d="M-11 0 Q-17 -9 -9 -11Q-6 -19 0 -12Q6 -16 8 -8Q17 -8 11 2L5 9Q-6 15 -11 0"/>
