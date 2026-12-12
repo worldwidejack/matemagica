@@ -101,7 +101,7 @@ export function Luogo({
     return i * w < Math.max(camX, da) + W + 10 && (i + 1) * w > da - 10;
   });
   const qui = SENTIERO[indice];
-  const dopo = SENTIERO[indice + 1];
+  const dopo = indice + 1 < N ? SENTIERO[indice + 1] : undefined;
 
   const segnalino = (i: number, stato: 'attuale' | 'chiuso' | 'aperto') => {
     const l = SENTIERO[i];

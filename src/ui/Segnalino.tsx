@@ -63,20 +63,17 @@ export function Segnalino({
   const fermo = stato === 'chiuso' ? 0 : stato === 'fatto' ? ultimo : 1;
   const anima = !!sboccia && stato === 'fatto' && !menoMovimento();
   const pulsante = famiglia === 'pulsante';
-  const [frame, setFrame] = useState(anima ? 1 : fermo);
+  const [corrente, setFrame] = useState(1);
+  const frame = anima ? corrente : fermo;
 
-  // Solo a livello completato sboccia davanti agli occhi, un fotogramma ogni 150 ms.
+  // Solo a livello completato sboccia davanti agli occhi, un fotogramma ogni 110 ms.
   useEffect(() => {
-    if (!anima) {
-      setFrame(fermo);
-      return;
-    }
-    setFrame(1);
+    if (!anima) return;
     const t: number[] = [];
     // Il pulsante si accende subito; i fiori sbocciano un disegno alla volta.
-    for (let k = 2; k <= ultimo; k++) t.push(window.setTimeout(() => setFrame(k), pulsante ? 220 : 500 + k * 150));
+    for (let k = 2; k <= ultimo; k++) t.push(window.setTimeout(() => setFrame(k), pulsante ? 220 : 210 + k * 110));
     return () => t.forEach((x) => window.clearTimeout(x));
-  }, [anima, fermo, ultimo, pulsante]);
+  }, [anima, ultimo, pulsante]);
 
   const chiuso = stato === 'chiuso';
   const luce = stato === 'attuale' || (anima && frame === ultimo);
@@ -129,7 +126,7 @@ export function Segnalino({
       )}
       {stato === 'fatto' && stelle > 0 && (
         <span
-          className="absolute left-1/2 -translate-x-1/2 text-[11px] leading-none whitespace-nowrap text-oro"
+          className="absolute left-1/2 -translate-x-1/2 text-[11px] leading-none whitespace-nowrap text-oro-400"
           style={{ top: pulsante ? 'calc(100% + 3px)' : m.base === 'centro' ? '100%' : 'calc(100% + 22px)' }}
         >
           {'★'.repeat(stelle)}

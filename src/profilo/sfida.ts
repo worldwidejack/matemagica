@@ -4,7 +4,7 @@
  * tentativo; il risultato si condivide come un messaggio.
  */
 import type { GameId } from '../engine/cartuccia.ts';
-import { giornoMeno } from './progressione.ts';
+import { rngConSeme } from '../engine/caso.ts';
 
 const GIOCHI_SFIDA: GameId[] = ['piu-grande', 'coppie', 'catena', 'stima', 'bersaglio', 'bilancia', 'regola', 'quadrato', 'misto'];
 
@@ -17,16 +17,36 @@ function seme(giorno: string): number {
 
 export type Sfida = { giorno: string; gioco: GameId; seme: number };
 
-function indiceGrezzo(giorno: string): number {
-  return seme(giorno) % GIOCHI_SFIDA.length;
+/** Un giro completo in ordine a sorpresa. Il calendario è uguale su tutti i telefoni. */
+function mazzo(giro: number): GameId[] {
+  const rng = rngConSeme(seme(`giro-${giro}`));
+  const carte = [...GIOCHI_SFIDA];
+  for (let i = carte.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [carte[i], carte[j]] = [carte[j]!, carte[i]!];
+  }
+  return carte;
 }
 
 export function sfidaDel(giorno: string): Sfida {
-  // Il gioco cambia ogni giorno: se il caso ripete quello di ieri, si passa al successivo.
-  let indice = indiceGrezzo(giorno);
-  if (indice === indiceGrezzo(giornoMeno(giorno, 1))) indice = (indice + 1) % GIOCHI_SFIDA.length;
-  const gioco = GIOCHI_SFIDA[indice] ?? 'piu-grande';
+  // La data è già locale. Contare i giorni in UTC evita di perdere un giorno al cambio d'ora.
+  const numero = Date.parse(`${giorno}T00:00:00Z`) / 86_400_000;
+  const giro = Math.floor(numero / GIOCHI_SFIDA.length);
+  const carte = mazzo(giro);
+  // Scambiamo solo le prime due, quindi l'ultima del giro prima è sempre quella del suo mazzo originale.
+  if (carte[0] === mazzo(giro - 1).at(-1)) [carte[0], carte[1]] = [carte[1]!, carte[0]!];
+  const gioco = carte[numero - giro * carte.length] ?? 'piu-grande';
   return { giorno, gioco, seme: seme(giorno) };
+}
+
+/**
+ * Nella sfida conta la posizione nel mazzo, mai la bravura, gli aiuti o la
+ * rapidità. Si parte con una domanda accessibile e l'ultima arriva a 5/10.
+ * Senza seme il sentiero e la palestra restano adattivi.
+ */
+export function difficoltaRound(seme: number | undefined, indice: number, totale: number, adattiva: number): number {
+  if (seme === undefined) return adattiva;
+  return 1 + (4 * indice) / Math.max(1, totale - 1);
 }
 
 const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];

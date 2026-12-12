@@ -1,12 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { GattoVivo } from '@/anim/Attore';
 import { ascolta, menoMovimento } from '@/anim/orologio';
-import { SENTIERO, type Livello } from '@/content/sentiero';
+import { SENTIERO, SENTIERO_BASE, nomeTappa, type Livello } from '@/content/sentiero';
 import type { Stelle } from '@/engine/regole';
 import { useProfilo } from '@/profilo/store';
 import { Bottone } from './kit';
 import { livelloAperto, livelloCorrente } from './progressi';
-import { SfidaDelGiorno } from './SfidaDelGiorno';
+import { GIOCHI } from '@/games/registro';
+import { Icona, IconaGioco } from './kit';
+import { giornoLocale } from '@/profilo/progressione';
+import { suona } from '@/audio/sfx';
 import type { StatoSasso } from './sentiero/pezzi';
 import { FAMIGLIA_DI, Segnalino, altezzaDi, appoggioDi, larghezzaDi, type Famiglia } from './Segnalino';
 import linea from '../../public/paese/sentiero.json';
@@ -28,7 +31,7 @@ const CAMM_W = Math.round((camm.w / camm.h) * CAMM_H);
 /** Metri di strada per ogni disegno della camminata (6 disegni = un passo doppio). */
 const PASSO = 13;
 /** Dal passo alla posa di riposo: ms per disegno. */
-const MS_RIPOSO = 110;
+const MS_RIPOSO = 82;
 const SCALA = CAMM_H / camm.h; // px a schermo per ogni px del foglio
 /** Quanto paese si vede davanti al gatto, in livelli, e quanto è morbido il bordo della nebbia. */
 export const VISTA = 0.55;
@@ -61,18 +64,25 @@ export function postoDi(i: number, n: number): { x: number; y: number } {
 export function SentieroPaese({
   onLivello,
   onSfida,
+  onDue,
+  onStoria,
   appenaFatto,
   onVisto,
 }: {
   onLivello: (l: Livello) => void;
   onSfida: () => void;
+  onDue: () => void;
+  onStoria: (id: string) => void;
   /** Il livello che ha appena preso la prima stella: il suo segnalino sboccia. */
   appenaFatto?: string;
   onVisto?: () => void;
 }) {
   const stelle = useProfilo((p) => p.stelleLivelli);
-  const corrente = livelloCorrente(stelle);
-  const livelli = SENTIERO.slice(0, 40);
+  const livelli = SENTIERO_BASE;
+  const prossimo = livelloCorrente(stelle);
+  const corrente = Math.min(prossimo, livelli.length - 1);
+  const finito = prossimo >= livelli.length;
+  const sfidaFatta = useProfilo(p => p.sfide[giornoLocale(new Date())]);
   const rifScorri = useRef<HTMLDivElement>(null);
   const [daSbocciare] = useState(() => appenaFatto ?? new URLSearchParams(location.search).get('cammino') ?? undefined);
   // Completato un livello: fiore → il gatto cammina fino al sasso dopo (la camera lo segue) → la nebbia si ritira.
@@ -88,12 +98,17 @@ export function SentieroPaese({
   useEffect(() => {
     if (appenaFatto) onVisto?.();
   }, [appenaFatto, onVisto]);
-  const [alto, setAlto] = useState(() => Math.min(560, Math.round(window.innerHeight * 0.62)));
+  const quadro = useRef<HTMLDivElement>(null);
+  const [alto, setAlto] = useState(() => Math.round(window.innerHeight * 0.62));
 
-  useEffect(() => {
-    const f = () => setAlto(Math.min(560, Math.round(window.innerHeight * 0.62)));
-    window.addEventListener('resize', f);
-    return () => window.removeEventListener('resize', f);
+  useLayoutEffect(() => {
+    const el = quadro.current;
+    if (!el) return;
+    const misura = () => setAlto(el.clientHeight);
+    const observer = new ResizeObserver(misura);
+    misura();
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   const largo = alto * RAPPORTO;
@@ -113,7 +128,7 @@ export function SentieroPaese({
     };
   };
   /** Dove finisce la nebbia quando sei arrivato al livello c. */
-  const bordoNebbia = (c: number) => postoDi(Math.min(c, n - 1), n).x * largo + VISTA * distanza;
+  const bordoNebbia = (c: number) => finito ? largo + 700 : postoDi(Math.min(c, n - 1), n).x * largo + VISTA * distanza;
   const SFUMA = Math.max(120, distanza * 0.4);
 
   // All'apertura la strada si porta sul sasso a cui sei arrivato (o, se c'è la sequenza, dove parte il gatto).
@@ -125,14 +140,14 @@ export function SentieroPaese({
       return;
     }
     const { x } = postoDi(Math.min(corrente, n - 1), n);
-    el.scrollLeft = x * largo - el.clientWidth / 2;
+    el.scrollLeft = x * largo - el.clientWidth * 0.53;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [corrente, alto, n]);
 
   // Il fiore sboccia (circa 1,7 s), poi parte il gatto.
   useEffect(() => {
     if (!cammino) return;
-    const t = window.setTimeout(() => setFase('cammina'), SEMPLICE ? MS_ACCENDI : 1700);
+    const t = window.setTimeout(() => setFase('cammina'), SEMPLICE ? MS_ACCENDI : 1040);
     return () => window.clearTimeout(t);
   }, [cammino]);
 
@@ -146,7 +161,7 @@ export function SentieroPaese({
     const A = gattoDi(cammino.da);
     const B = gattoDi(cammino.a);
     const dist = B.x - A.x;
-    const durata = Math.max(1800, dist / 0.11); // ~110 px al secondo
+    const durata = Math.min(1900, Math.max(1000, dist / 0.19));
     const e0 = bordoNebbia(cammino.da);
     const e1 = bordoNebbia(cammino.a);
     const yStrada = (x: number) => {
@@ -231,21 +246,29 @@ export function SentieroPaese({
 
   const inSequenza = !!cammino && fase !== 'fine';
   const partenza = cammino ? gattoDi(cammino.da) : null;
-  const attuale = SENTIERO[corrente];
+  const attuale = SENTIERO[prossimo]!;
+  const tappa = attuale.tappa;
+  const prima = (tappa - 1) * 5;
+  const carta = SENTIERO.find(l => l.id === daSbocciare)?.storia;
+  const album = useProfilo(p => p.carte);
+  const ultima = (stelle[attuale.id] ?? 0) > 0;
+  const titolo = finito ? (ultima ? 'Tutte le stelle!' : 'Oltre il paese') : corrente === 0 ? 'Il primo fiore' : GIOCHI[attuale.gioco].titolo;
+  const invito = finito ? nomeTappa(tappa) + ' · ' + (prossimo - prima + 1) + '/5' : 'Tappa ' + tappa + ' di 8  ·  Livello ' + attuale.numero + ' di 40';
 
   return (
-    <div className="min-h-dvh pb-24" style={{ background: '#060b24' }}>
-      <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+3.9rem)] z-[27] mx-auto flex max-w-md justify-end px-3">
-        <div className="pointer-events-auto">
-          <SfidaDelGiorno compatta onGioca={onSfida} />
+    <section className="viaggio">
+      <div className="titolo-luogo">
+        <p className="occhiello">{invito}</p>
+        <h1>{titolo}</h1>
+        <div className="stelle-tappa" aria-label="Progressi della tappa">
+          {SENTIERO.slice(prima, prima + 5).map((l, k) =>
+            <span key={l.id} className={stelle[l.id] ? 'presa' : prossimo === prima + k ? 'qui' : ''}>
+              {stelle[l.id] ? '★' : '✦'}
+            </span>
+          )}
         </div>
       </div>
-
-      <div className="px-6 pt-24 pb-4 text-center">
-        <h1 className="text-5xl font-semibold text-panna-50">Matemagica</h1>
-        <p className="titolo mt-2 text-lg text-panna-100/80 italic">Il paese dei numeri</p>
-      </div>
-
+      <div className="panorama" ref={quadro}>
       <div
         ref={rifScorri}
         className="overflow-y-hidden"
@@ -261,14 +284,14 @@ export function SentieroPaese({
                 draggable={false}
                 loading={i < 2 ? 'eager' : 'lazy'}
                 className="h-full"
-                style={{ width: `${100 / PEZZI}%` }}
+                style={{ width: `${100 / PEZZI}%`, maxWidth: 'none', flexShrink: 0 }}
               />
             ))}
           </div>
           {livelli.map((l, i) => {
             const p = postoDi(i, livelli.length);
             const fam = famigliaDi(l);
-            const stato = statoDi(l, corrente, stelle);
+            const stato = statoDi(l, prossimo, stelle);
             return (
               <div
                 key={l.id}
@@ -289,7 +312,7 @@ export function SentieroPaese({
                   sboccia={daSbocciare === l.id}
                   onTocca={() => onLivello(l)}
                 />
-                {stato === 'attuale' && !inSequenza && (
+                {i === corrente && !inSequenza && (
                   <GattoVivo
  altezza={GATTO_FERMO.h}
  className="pointer-events-none absolute"
@@ -365,13 +388,31 @@ export function SentieroPaese({
         </div>
       </div>
 
-      {attuale && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[26] flex justify-center px-6">
-          <Bottone freccia className="pointer-events-auto w-full max-w-xs" onClick={() => onLivello(attuale)}>
-            Continua
-          </Bottone>
+      </div>
+
+      <div className="azioni-viaggio">
+        {carta && album.includes(carta) &&
+          <button className="premio-carta" onClick={() => onStoria(carta)}>
+            <Icona nome="carte" className="size-5" /> Leggi la nuova carta
+          </button>}
+        <Bottone freccia className="gioca" onClick={() => onLivello(attuale)}>
+          <IconaGioco className="size-10" gioco={attuale.gioco} />
+          {finito ? ultima ? 'Rigioca il finale' : 'Gioca tra le stelle' : corrente === 0 ? 'Gioca il primo livello' : 'Gioca il livello ' + attuale.numero}
+        </Bottone>
+        <div className="alternative">
+          <button onClick={() => { suona('tap'); onSfida(); }}>
+            <Icona nome="calendario" className="size-5" />
+            {sfidaFatta ? 'Sfida · ' + sfidaFatta.punteggio + ' pt' : 'Sfida di oggi'}
+          </button>
+          <button onClick={() => { suona('tap'); onDue(); }}>
+            <svg className="size-6" fill="none" stroke="currentColor" strokeWidth="1.85" viewBox="0 0 24 24" aria-hidden>
+              <circle cx="7.5" cy="8" r="3" /><circle cx="16.5" cy="8" r="3" />
+              <path d="M2 19v-1a5 5 0 0 1 10 0v1m0-1a5 5 0 0 1 10 0v1" strokeLinecap="round" />
+            </svg>
+            Gioca in due
+          </button>
         </div>
-      )}
-    </div>
+      </div>
+    </section>
   );
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { suona } from '@/audio/sfx';
+import { STELLE } from '@/content/stelle';
 import { STORIE } from '@/content/storie';
 import { GIOCHI, ORDINE_GIOCHI } from '@/games/registro';
 import { MEDAGLIE, grado, prossimaSoglia, type DatiMedaglie } from '@/profilo/medaglie';
@@ -83,7 +84,7 @@ export function Profilo() {
       <div className="mt-3 grid grid-cols-3 gap-2">
         <Numero valore={p.partite} etichetta="partite" />
         <Numero valore={stelleTot} etichetta="stelle" />
-        <Numero valore={`${p.carte.length}/${STORIE.length}`} etichetta="carte" />
+        <Numero valore={`${p.carte.length}/${STORIE.length + (p.stelleLivelli.L40 ? STELLE.length : 0)}`} etichetta="carte" />
         <Numero valore={p.stat.giuste} etichetta="risposte giuste" />
         <Numero valore={p.stat.rompicapoRisolti} etichetta="rompicapo risolti" />
         <Numero valore={p.stat.comboMax} etichetta="combo record" />
@@ -150,6 +151,14 @@ export function Profilo() {
       </Scheda>
 
       <Impostazioni />
+      <details className="mt-5 rounded-2xl bg-panna-50/10 p-4 text-sm leading-relaxed">
+        <summary className="cursor-pointer font-bold text-panna-50">Privacy e salvataggi</summary>
+        <p className="mt-3">Matemagica salva progressi e preferenze su questo dispositivo. Il browser e l’app Android hanno salvataggi separati. Puoi azzerare il profilo con “Cancella i progressi”.</p>
+        <p className="mt-2">Non servono account. Il gioco non usa pubblicità o strumenti di analisi. Quando scegli di condividere un risultato, decidi tu a chi inviarlo.</p>
+        <p className="mt-2">{location.hostname === 'appassets.androidplatform.net' ?
+          'Questa versione Android contiene tutti i giochi e funziona senza Internet.' :
+          'Il sito è ospitato su Vercel. Per consegnare i file al browser, il servizio riceve informazioni tecniche sulla connessione, incluso l’indirizzo IP.'}</p>
+      </details>
     </div>
   );
 }

@@ -18,6 +18,7 @@ import { Luogo } from '@/ui/Luogo';
 import { suona, vibra } from '@/audio/sfx';
 import { quesitoNuovo, rngConSeme, type Rng } from './caso';
 import type { RiepilogoPartita } from '@/profilo/store';
+import { difficoltaRound } from '@/profilo/sfida';
 
 type Esito = 'risolto' | 'saltato';
 
@@ -70,22 +71,25 @@ export function PuzzleShell<R, A>({
   const [nPartita, setNPartita] = useState(0);
 
   const nuovoStato = useCallback(
-    (d: number, indice: number, prima?: Stato<R>): Stato<R> => ({
-      round: quesitoNuovo(() => game.generate(d, rng.current), visti.current),
-      d,
-      indice,
-      esiti: prima?.esiti ?? [],
-      punteggio: prima?.punteggio ?? 0,
-      aiutiTotali: prima?.aiutiTotali ?? 0,
-      sbagliTotali: prima?.sbagliTotali ?? 0,
-      pulitiTotali: prima?.pulitiTotali ?? 0,
-      diffRisolti: prima?.diffRisolti ?? [],
-      aiutiQui: 0,
-      sbagliQui: 0,
-      chiuso: null,
-      guadagno: 0,
-    }),
-    [game],
+    (adattiva: number, indice: number, prima?: Stato<R>): Stato<R> => {
+      const d = difficoltaRound(seme, indice, totale, adattiva);
+      return {
+        round: quesitoNuovo(() => game.generate(d, rng.current), visti.current),
+        d,
+        indice,
+        esiti: prima?.esiti ?? [],
+        punteggio: prima?.punteggio ?? 0,
+        aiutiTotali: prima?.aiutiTotali ?? 0,
+        sbagliTotali: prima?.sbagliTotali ?? 0,
+        pulitiTotali: prima?.pulitiTotali ?? 0,
+        diffRisolti: prima?.diffRisolti ?? [],
+        aiutiQui: 0,
+        sbagliQui: 0,
+        chiuso: null,
+        guadagno: 0,
+      };
+    },
+    [game, seme, totale],
   );
 
   const via = useCallback(() => {

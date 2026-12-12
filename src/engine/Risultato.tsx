@@ -63,25 +63,7 @@ export function Risultato({ titolo, etichetta, fine, riepilogo, inPalestra, cond
   const salito = riepilogo.livelloDopo > riepilogo.livelloPrima;
   const festa = stelle === 3 || salito || riepilogo.medaglieNuove.length > 0;
 
-  /**
-   * Prima di uscire, le feste a tutto schermo, una dopo l'altra:
-   * la tappa completata, poi la fiamma della prima partita del giorno (come Duolingo).
-   */
-  const [schermo, setSchermo] = useState<'risultato' | 'tappa' | 'fiamma'>('risultato');
-  const vaiA = (x: 'tappa' | 'fiamma') => {
-    window.scrollTo(0, 0);
-    setSchermo(x);
-  };
-  const continua = () => {
-    if (schermo === 'risultato' && riepilogo.tappaCompletata) return vaiA('tappa');
-    if (schermo !== 'fiamma' && riepilogo.fiammaAccesa) return vaiA('fiamma');
-    onEsci();
-  };
-
-  if (schermo === 'tappa' && riepilogo.tappaCompletata)
-    return <TappaSchermo tappa={riepilogo.tappaCompletata} onAvanti={continua} />;
-  if (schermo === 'fiamma')
-    return <FiammaSchermo giorni={riepilogo.streak} salvaUsati={riepilogo.salvaUsati} salvaVinto={riepilogo.salvaVinto} onAvanti={onEsci} />;
+  const continua = onEsci;
 
   const testo =
     condividi ??
@@ -116,7 +98,7 @@ export function Risultato({ titolo, etichetta, fine, riepilogo, inPalestra, cond
       {/* Il gatto fa la sua scena sotto le stelle: quando salta le raggiunge. */}
       <GattoFine stelle={stelle} altezza={128} className="relative mt-1" />
       </div>
-      <h1 className="text-3xl font-semibold text-panna-50">{FRASI[stelle]}</h1>
+      <h1 className="text-3xl font-semibold text-panna-50">{riepilogo.primaSfida && !stelle ? 'Vuoi fare un altro giro?' : FRASI[stelle]}</h1>
 
       <div>
         <p className="titolo text-6xl font-semibold tabular-nums text-oro-400">{contato}</p>
@@ -131,8 +113,9 @@ export function Risultato({ titolo, etichetta, fine, riepilogo, inPalestra, cond
           <Dato etichetta="XP" valore={`+${riepilogo.xpGuadagnati}`} />
         </div>
         <p className="mt-3 border-t border-panna-200 pt-3 text-sm text-inchiostro-chiaro">
+          {riepilogo.primaSfida ? <>Conta il primo giro · <b>{riepilogo.primaSfida.punteggio} punti</b></> : <>
           Bravura {riepilogo.bravuraPrima.toFixed(1)} → <span className="font-bold text-inchiostro">{riepilogo.bravuraDopo.toFixed(1)}</span>
-          {Math.abs(delta) >= 0.05 && <span className="ml-1">{delta > 0 ? '▲' : '▼'}</span>}
+          {Math.abs(delta) >= 0.05 && <span className="ml-1">{delta > 0 ? '▲' : '▼'}</span>}</>}
         </p>
       </Scheda>
 
@@ -172,7 +155,7 @@ export function Risultato({ titolo, etichetta, fine, riepilogo, inPalestra, cond
         <Bottone variante="vuoto" onClick={inPalestra ? continua : onAncora}>
           {inPalestra ? 'Torna alla Palestra' : 'Rigioca'}
         </Bottone>
-        <Condividi testo={testo} />
+        <Condividi testo={testo} sfida={!!riepilogo.primaSfida} />
       </div>
     </div>
   );
@@ -187,7 +170,7 @@ function Dato({ etichetta, valore }: { etichetta: string; valore: string }) {
   );
 }
 
-function Condividi({ testo }: { testo: string }) {
+function Condividi({ testo, sfida }: { testo: string; sfida: boolean }) {
   const [esito, setEsito] = useState<string | null>(null);
   return (
     <button
@@ -201,7 +184,7 @@ function Condividi({ testo }: { testo: string }) {
       className="mt-1 flex items-center gap-2 rounded-full bg-panna-100/15 px-4 py-2 text-panna-50 active:scale-95"
     >
       <Icona nome="condividi" className="h-5 w-5" />
-      {esito ?? 'Condividi'}
+      {esito ?? (sfida ? 'Condividi il primo giro' : 'Condividi')}
     </button>
   );
 }

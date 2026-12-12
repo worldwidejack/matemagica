@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { GattoFine, msStella } from '@/anim/Attore';
 import { suona } from '@/audio/sfx';
-import { FiammaSchermo, TappaSchermo } from '@/engine/Risultato';
+import { SENTIERO_BASE } from '@/content/sentiero';
+import { GIOCHI } from '@/games/registro';
+import { Coriandoli } from './Coriandoli';
 import type { FinePartita } from '@/engine/partita';
 import type { RiepilogoPartita } from '@/profilo/store';
 import { Bottone } from './kit';
@@ -35,7 +37,8 @@ export function FineLuogo({
   const [aperto, setAperto] = useState(false);
   const [visibili, setVisibili] = useState(0);
   const [scena, setScena] = useState(false);
-  const [schermo, setSchermo] = useState<'luogo' | 'tappa' | 'fiamma'>('luogo');
+  const finale = luogo === SENTIERO_BASE.length - 1 && stelle > 0;
+  const dopo = SENTIERO_BASE[luogo + 1];
 
   useEffect(() => {
     const ids: number[] = [];
@@ -55,27 +58,11 @@ export function FineLuogo({
     return () => ids.forEach((t) => window.clearTimeout(t));
   }, [stelle]);
 
-  const continua = () => {
-    if (schermo === 'luogo' && riepilogo.tappaCompletata) return setSchermo('tappa');
-    if (schermo !== 'fiamma' && riepilogo.fiammaAccesa) return setSchermo('fiamma');
-    onEsci();
-  };
-  if (schermo === 'tappa' && riepilogo.tappaCompletata)
-    return <TappaSchermo tappa={riepilogo.tappaCompletata} onAvanti={continua} />;
-  if (schermo === 'fiamma')
-    return (
-      <FiammaSchermo
-        giorni={riepilogo.streak}
-        salvaUsati={riepilogo.salvaUsati}
-        salvaVinto={riepilogo.salvaVinto}
-        onAvanti={onEsci}
-      />
-    );
-
   return (
-    <div className="flex min-h-dvh flex-col bg-notte-900">
-      <Luogo indice={luogo} progresso={1} vittorie={vittorie} alto={340} finale={aperto} />
-      <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 pb-8 text-center">
+    <div className="fine-luogo flex flex-col bg-notte-900">
+      {finale && <Coriandoli />}
+      <Luogo indice={luogo} progresso={1} vittorie={vittorie} alto={Math.min(300, Math.round(window.innerHeight * 0.3))} finale={aperto} />
+      <div className="flex flex-1 flex-col items-center justify-center gap-3 px-5 py-5 text-center">
         <div className="flex flex-col items-center">
         <div className="flex gap-2" aria-label={`${stelle} stelle su 3`}>
           {[1, 2, 3].map((i) => (
@@ -95,15 +82,24 @@ export function FineLuogo({
             </svg>
           ))}
         </div>
-        <GattoFine stelle={stelle} altezza={128} pausa={!scena} className="relative mt-1" />
+        <GattoFine stelle={stelle} altezza={window.innerHeight < 700 ? 88 : 118} pausa={!scena} className="relative mt-1" />
         </div>
-        <p className="text-lg font-bold text-panna-100">
-          {stelle === 0 ? 'La nebbia è tornata. Riprova!' : stelle === 3 ? 'Perfetto. La strada è libera.' : 'La strada è libera.'}
-        </p>
+        <div>
+          <h1 className="text-3xl font-bold">
+            {stelle === 0 ? 'Un altro tentativo?' : finale ? 'Il paese è in fiore!' :
+              riepilogo.tappaCompletata ? 'Tappa ' + riepilogo.tappaCompletata + ' completata!' :
+              luogo === 0 ? 'Il primo fiore!' : 'Strada libera!'}
+          </h1>
+          <p className="mt-2 text-base font-bold text-panna-100">
+            {stelle === 0 ? 'Basta una stella per passare.' : finale ? '40 livelli, 8 storie. Ora vi aspettano le costellazioni.' :
+              riepilogo.cartaNuova ? 'Una nuova storia ti aspetta nelle Carte.' :
+              dopo && 'Prossimo gioco · ' + GIOCHI[dopo.gioco].titolo}
+          </p>
+        </div>
         <div className="flex w-full max-w-xs flex-col gap-3">
           {stelle > 0 ? (
-            <Bottone onClick={continua} freccia respira>
-              Avanti
+            <Bottone onClick={onEsci} freccia>
+              {finale ? 'Guarda il paese' : 'Segui il gatto'}
             </Bottone>
           ) : (
             <Bottone onClick={onAncora} respira>

@@ -10,6 +10,7 @@ import { Icona } from './kit';
 type EventoInstalla = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
 let evento: EventoInstalla | null = null;
+let appenaInstallata = false;
 const ascoltatori = new Set<() => void>();
 if (typeof window !== 'undefined') {
   window.addEventListener('beforeinstallprompt', (e) => {
@@ -17,16 +18,23 @@ if (typeof window !== 'undefined') {
     evento = e as EventoInstalla;
     ascoltatori.forEach((f) => f());
   });
+  window.addEventListener('appinstalled', () => {
+    appenaInstallata = true;
+    evento = null;
+    ascoltatori.forEach((f) => f());
+  });
 }
 
 function installata(): boolean {
   if (typeof window === 'undefined') return false;
   const nav = navigator as Navigator & { standalone?: boolean };
-  return window.matchMedia('(display-mode: standalone)').matches || nav.standalone === true;
+  return appenaInstallata || window.location.hostname === 'appassets.androidplatform.net' ||
+    !/^https?:$/.test(window.location.protocol) || window.matchMedia('(display-mode: standalone)').matches || nav.standalone === true;
 }
 
 function iPhone(): boolean {
-  return typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent);
+  return typeof navigator !== 'undefined' && (/iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
 }
 
 const CHIAVE_CHIUSO = 'matemagica-installa-chiuso';
@@ -54,8 +62,24 @@ export function Installa({ discreta }: { discreta?: boolean }) {
   }, []);
 
   if (installata() || chiuso) return null;
-  const android = evento !== null;
-  if (!android && !iPhone()) return null;
+  const android = typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent);
+  if (!evento && !android && !iPhone()) return null;
+
+  const installa = async () => {
+    suona('tap');
+    const richiesta = evento;
+    if (!richiesta) return setIstruzioni(true);
+    // Chrome consente un solo tentativo per evento, anche con due tocchi rapidi.
+    evento = null;
+    try {
+      await richiesta.prompt();
+      if ((await richiesta.userChoice).outcome === 'accepted') setChiuso(true);
+    } catch {
+      setIstruzioni(true);
+    } finally {
+      ascoltatori.forEach((f) => f());
+    }
+  };
 
   const chiudi = () => {
     try {
@@ -74,47 +98,34 @@ export function Installa({ discreta }: { discreta?: boolean }) {
         </button>
       )}
       <div className="flex items-center gap-3 pr-6">
-        <img src="/icona-192.png" alt="" className="h-12 w-12 rounded-2xl shadow" />
+        <img src="/gatto-192.png" alt="" className="h-12 w-12 rounded-2xl shadow" />
         <div>
           <p className="titolo text-lg font-semibold">Metti Matemagica sul telefono</p>
-          <p className="text-sm text-inchiostro-chiaro">Si apre con un tocco, anche senza rete.</p>
+          <p className="text-sm text-inchiostro-chiaro">Apri il gioco una volta con internet, poi giochi anche offline.</p>
         </div>
       </div>
-      {android ? (
-        <button
-          onClick={() => {
-            suona('tap');
-            void evento?.prompt();
-            void evento?.userChoice.then(() => {
-              evento = null;
-              aggiorna((n) => n + 1);
-            });
-          }}
-          className="titolo mt-3 w-full rounded-full bg-oro-400 py-2.5 text-lg font-semibold shadow-[0_4px_0_var(--color-oro-600)] active:translate-y-0.5"
-        >
-          Installa
-        </button>
-      ) : istruzioni ? (
+      {istruzioni && !evento ? (
         <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm">
-          <li>
-            Apri questa pagina in <b>Safari</b>.
-          </li>
-          <li>
-            Tocca <b>Condividi</b> <Icona nome="condividi" className="inline h-4 w-4 align-[-2px]" /> in basso.
-          </li>
-          <li>
-            Scegli <b>Aggiungi alla schermata Home</b>.
-          </li>
+          {android ? (
+            <>
+              <li>Apri questa pagina in <b>Chrome</b>.</li>
+              <li>Dal menu <b>⋮</b> scegli <b>Installa e crea scorciatoia</b> o <b>Aggiungi a schermata Home</b>.</li>
+              <li>Tocca <b>Installa</b>.</li>
+            </>
+          ) : (
+            <>
+              <li>Apri questa pagina in <b>Safari</b>.</li>
+              <li>Tocca <b>Condividi</b> <Icona nome="condividi" className="inline h-4 w-4 align-[-2px]" /> e poi <b>Aggiungi alla schermata Home</b>.</li>
+              <li>Se compare <b>Apri come app web</b>, attivalo. Tocca <b>Aggiungi</b>.</li>
+            </>
+          )}
         </ol>
       ) : (
         <button
-          onClick={() => {
-            suona('tap');
-            setIstruzioni(true);
-          }}
+          onClick={installa}
           className="titolo mt-3 w-full rounded-full bg-oro-400 py-2.5 text-lg font-semibold shadow-[0_4px_0_var(--color-oro-600)] active:translate-y-0.5"
         >
-          Come si fa
+          {evento ? 'Installa' : 'Come si fa'}
         </button>
       )}
     </div>

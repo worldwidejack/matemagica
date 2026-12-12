@@ -10,7 +10,6 @@ import { SfidaDelGiorno } from './SfidaDelGiorno';
 /** Un gioco solo, a oltranza: per chi preferisce allenare un argomento. */
 export function Palestra({ onGioca, onSfida }: { onGioca: (g: GameId) => void; onSfida: () => void }) {
   const stelle = useProfilo((p) => p.stelleLivelli);
-  const bravura = useProfilo((p) => p.bravura);
   const record = useProfilo((p) => p.record);
   const arcadeAperti = GIOCHI_DEL_MISTO.filter((g) => giocoSbloccato(g, stelle)).length;
   const mistoAperto = arcadeAperti >= 2;
@@ -56,13 +55,12 @@ export function Palestra({ onGioca, onSfida }: { onGioca: (g: GameId) => void; o
               : 'Si apre quando sblocchi due giochi arcade'}
           </span>
         </span>
-        {mistoAperto && <span className="titolo text-lg font-semibold tabular-nums">{(bravura.misto ?? 0).toFixed(1)}</span>}
+        {mistoAperto && <span className="titolo text-lg font-semibold tabular-nums"><Icona nome="freccia" /></span>}
       </button>
       <ul className="mt-4 flex flex-col gap-3">
         {ORDINE_GIOCHI.map((g) => {
           const v = GIOCHI[g];
           const aperto = giocoSbloccato(g, stelle);
-          const b = bravura[g] ?? 0;
           return (
             <li key={g}>
               <button
@@ -93,15 +91,12 @@ export function Palestra({ onGioca, onSfida }: { onGioca: (g: GameId) => void; o
                         {v.tipo === 'arcade' ? 'Arcade' : 'Rompicapo'}
                         {(record[g] ?? 0) > 0 ? ` · record ${record[g]}` : ''}
                       </span>
-                      <span className="mt-2 block h-2 overflow-hidden rounded-full bg-panna-200">
-                        <span className="block h-full rounded-full bg-oro-500" style={{ width: `${b * 10}%` }} />
-                      </span>
                     </>
                   ) : (
                     <span className="text-sm">Lo incontri al livello {primoLivelloDi(g)?.numero} del sentiero</span>
                   )}
                 </span>
-                {aperto && <span className="titolo text-lg font-semibold tabular-nums">{b.toFixed(1)}</span>}
+                {aperto && <span className="titolo text-lg font-semibold tabular-nums"><Icona nome="freccia" /></span>}
               </button>
             </li>
           );

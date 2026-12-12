@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react';
 import { menoMovimento } from '@/anim/orologio';
 import { suona } from '@/audio/sfx';
-import { MOTIVI } from '@/profilo/giornata';
-import { Bottone } from './kit';
+import { Suoni } from './Suoni';
 
 /** L'obiettivo del giorno di partenza (3 partite): si cambia dal profilo. */
 const OBIETTIVO_INIZIALE = 3;
@@ -30,15 +29,12 @@ const QUADRI = [1, 2, 3, 4, 5];
 
 const aspetta = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-/**
- * La prima apertura: una domanda da un tocco, la porta che si spalanca, e subito il paese.
- * Niente account, niente moduli. (La domanda «quanto tempo al giorno» tolta il 18/10,
- * su richiesta di Jack.)
- */
+const CHIAVI = [4, 7, 3, 5];
+
+/** La prima somma è anche il gesto che apre il paese. */
 export function Benvenuto({ onFine }: { onFine: (motivo: string, obiettivo: number) => void }) {
-  // Più risposte insieme (Jack, 13/11): nel profilo finiscono unite da una virgola.
-  const [motivi, setMotivi] = useState<string[]>([]);
-  const cambia = (id: string) => setMotivi((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]));
+  const [prima, setPrima] = useState<number>();
+  const [seconda, setSeconda] = useState<number>();
   const [porta, setPorta] = useState(false);
   const [quadro, setQuadro] = useState({ porta: 1, gatto: 1 });
   const scena = useRef<HTMLDivElement>(null);
@@ -49,7 +45,7 @@ export function Benvenuto({ onFine }: { onFine: (motivo: string, obiettivo: numb
     const box = scena.current?.getBoundingClientRect();
     const l = luce.current;
     const b = bianco.current;
-    const fine = () => onFine(motivi.join(','), OBIETTIVO_INIZIALE);
+    const fine = () => onFine('', OBIETTIVO_INIZIALE);
     if (!box || !l || !b) return fine();
     // Dove cade il vano della porta: i disegni sono in object-cover, ancorati in basso.
     const s = Math.max(box.width / TELA.w, box.height / TELA.h);
@@ -91,10 +87,28 @@ export function Benvenuto({ onFine }: { onFine: (motivo: string, obiettivo: numb
     fine();
   };
 
+  const tocca = (n: number) => {
+    if (porta) return;
+    if (!prima || seconda || prima === n) {
+      suona('tap');
+      setPrima(prima === n && !seconda ? undefined : n);
+      setSeconda(undefined);
+      return;
+    }
+    setSeconda(n);
+    if (prima + n === 10) {
+      suona('stella');
+      setPorta(true);
+      void entra();
+    } else suona('sbagliato');
+  };
+  const indizio = !prima ? 'Tocca due numeri che fanno 10.' :
+    seconda ? (prima + ' + ' + seconda + ' = ' + (prima + seconda) + (porta ? '!' : '. Riprova!')) :
+    prima + ' + ? = 10';
   return (
     <div
       ref={scena}
-      className="relative flex min-h-dvh flex-col overflow-hidden bg-notte-900 px-6 pt-[calc(env(safe-area-inset-top)+2rem)] pb-[calc(env(safe-area-inset-bottom)+2rem)]"
+      className="soglia relative flex min-h-dvh flex-col overflow-hidden bg-notte-900"
     >
       {/* La scena dell'intro (Jack, 14/11): il gatto che saluta nel fascio di luce, la porta socchiusa a destra.
           Tutti i quadri sono già in pagina (nascosti): al «Si parte» non si aspetta nessun caricamento. */}
@@ -134,63 +148,20 @@ export function Benvenuto({ onFine }: { onFine: (motivo: string, obiettivo: numb
         }}
       />
       <div ref={bianco} aria-hidden className="pointer-events-none absolute inset-0 z-30 bg-oro-300 opacity-0" />
-      <div className={`relative flex flex-1 flex-col transition-opacity duration-300 ${porta ? 'pointer-events-none opacity-0' : ''}`}>
-      <h1 className="relative mt-8 text-[2.6rem] leading-none font-extrabold text-panna-50 [text-shadow:0_3px_0_rgb(10_17_80)]">
-        Perché sei qui?
-      </h1>
-      <p className="relative mt-2 text-[1.05rem] font-bold text-panna-100/85">Scegli tutte quelle che vuoi.</p>
-      <div className="relative mt-5 mb-6 flex flex-col gap-3">
-        {MOTIVI.map((m) => (
-          <Scelta key={m.id} attiva={motivi.includes(m.id)} onClick={() => cambia(m.id)}>
-            <span className="w-8 text-center text-2xl">{m.icona}</span>
-            <span className="flex-1 text-[1.2rem] leading-tight font-extrabold">{m.testo}</span>
-            <span
-              aria-hidden
-              className={[
-                'grid h-7 w-7 shrink-0 place-items-center rounded-[9px] border-[3px] border-inchiostro text-lg leading-none font-black',
-                motivi.includes(m.id) ? 'bg-inchiostro text-oro-400' : '',
-              ].join(' ')}
-            >
-              {motivi.includes(m.id) ? '✓' : ''}
-            </span>
-          </Scelta>
-        ))}
-      </div>
-      <Bottone
-        freccia
-        className="relative mt-auto py-4 text-2xl font-extrabold disabled:!opacity-100 disabled:brightness-90 disabled:grayscale-[0.7]"
-        disabled={motivi.length === 0}
-        onClick={() => {
-          if (porta) return;
-          suona('stella');
-          setPorta(true);
-          void entra();
-        }}
-      >
-        Si parte
-      </Bottone>
+      <div className={'invito' + (porta ? ' invito-aperto' : '')}>
+        <div className="invito-suoni"><Suoni /></div>
+        <h1 className="marchio" aria-label="Matemagica">
+          <span aria-hidden>Mate<span>magica</span></span>
+        </h1>
+        <p className="occhiello">Apri la porta</p>
+        <p className="istruzione titolo" role="status">{indizio}</p>
+        <div className="chiavi" key={seconda && !porta ? 'ritenta' : 'scegli'}>
+          {CHIAVI.map(n => (
+            <button key={n} className={'tessera' + (seconda && !porta && (prima === n || seconda === n) ? ' animate-trema' : '')}
+              aria-pressed={prima === n || seconda === n} onClick={() => tocca(n)} disabled={porta}>{n}</button>
+          ))}
+        </div>
       </div>
     </div>
-  );
-}
-
-function Scelta({ children, attiva, onClick }: { children: React.ReactNode; attiva?: boolean; onClick: () => void }) {
-  return (
-    <button
-      role="checkbox"
-      aria-checked={!!attiva}
-      onClick={() => {
-        suona('tap');
-        onClick();
-      }}
-      className={[
-        'flex min-h-[3.9rem] items-center gap-3 rounded-3xl px-4 py-2.5 text-left text-inchiostro transition-transform active:translate-y-1',
-        attiva
-          ? 'bg-oro-400 shadow-[0_5px_0_var(--color-oro-600)]'
-          : 'bg-panna-100 shadow-[0_5px_0_var(--color-panna-200)]',
-      ].join(' ')}
-    >
-      {children}
-    </button>
   );
 }

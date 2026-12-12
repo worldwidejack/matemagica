@@ -13,7 +13,7 @@ const prova = import.meta.env.DEV ? new URLSearchParams(location.search).get('pr
 // ?cammino=L4 (per provare la sequenza del paese): segna fatti i livelli fino al 4 e rivede fiore, gatto e nebbia.
 const cammino = new URLSearchParams(location.search).get('cammino');
 const nLiv = Number(cammino?.replace(/\D/g, ''));
-if (cammino && nLiv > 0) {
+if (import.meta.env.DEV && cammino && nLiv > 0 && nLiv <= 340) {
   const st = useProfilo.getState();
   const stelleLivelli = { ...st.stelleLivelli };
   for (let k = 1; k <= nLiv; k++) stelleLivelli[`L${k}`] = stelleLivelli[`L${k}`] || 2;
@@ -31,14 +31,14 @@ createRoot(root).render(
         {/* Gli scoppi (es. la stella sul monumento) vivono sopra tutte le schermate: uno strato solo. */}
         <StratoScoppi />
         {/* Da capo / Salta livello: solo per le prove, con ?dev nel link. */}
-        <Attrezzi />
+        {import.meta.env.DEV && <Attrezzi />}
       </>
     )}
   </StrictMode>,
 );
 
 // Funziona anche offline, una volta installato (solo in produzione: in sviluppo darebbe fastidio).
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+if (import.meta.env.PROD && location.hostname !== 'appassets.androidplatform.net' && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   });

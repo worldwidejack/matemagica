@@ -172,16 +172,14 @@ export function contaSoluzioni(f: Forma, griglia: readonly number[], segni: read
 export function riempi(f: Forma, rng: Rng): number[] {
   const n = f.n;
   const v = new Array<number>(n * n).fill(0);
-  const libero = (i: number, x: number) => geo(f).vicini[i]!.every((j) => v[j] !== x);
+  const numeri = Array.from({ length: n }, (_, k) => k + 1);
+  const vicini = geo(f).vicini;
   const giu = (i: number): boolean => {
     if (i === v.length) return true;
-    const ordine = Array.from({ length: n }, (_, k) => k + 1);
-    for (let k = n - 1; k > 0; k--) {
-      const j = Math.floor(rng() * (k + 1));
-      [ordine[k], ordine[j]] = [ordine[j]!, ordine[k]!];
-    }
-    for (const x of ordine) {
-      if (!libero(i, x)) continue;
+    let occupati = 0;
+    for (const j of vicini[i]!) if (v[j]) occupati |= bit(v[j]!);
+    for (const x of mescola(rng, numeri)) {
+      if (occupati & bit(x)) continue;
       v[i] = x;
       if (giu(i + 1)) return true;
       v[i] = 0;
@@ -260,11 +258,16 @@ export function risolvi(
   };
 
   while (vuote > 0) {
-    if (!propagaSegni()) return null;
-    if (v.some((x, i) => !x && !cand[i])) return null;
+    if (segni.length && !propagaSegni()) return null;
 
     // 1. Una casella con un candidato solo.
-    const sola = v.findIndex((x, i) => !x && conta(cand[i]!) === 1);
+    let sola = -1;
+    for (let i = 0; i < v.length; i++) {
+      if (v[i]) continue;
+      const m = cand[i]!;
+      if (!m) return null;
+      if (sola < 0 && (m & (m - 1)) === 0) sola = i;
+    }
     if (sola >= 0) {
       const x = minimo(cand[sola]!);
       passi.push({ tipo: 'sola', cella: sola, valore: x, segno: toccate.has(sola) });
@@ -276,16 +279,25 @@ export function risolvi(
     // 2. Un numero che in una riga, colonna o riquadro può stare in un posto solo.
     let fatto = false;
     for (const u of unita) {
-      for (let x = 1; x <= n && !fatto; x++) {
-        if (u.celle.some((i) => v[i] === x)) continue;
-        const posti = u.celle.filter((i) => !v[i] && cand[i]! & bit(x));
-        if (posti.length !== 1) continue;
-        const i = posti[0]!;
-        passi.push({ tipo: 'nascosta', cella: i, valore: x, unita: u, segno: u.celle.some((j) => j !== i && !v[j] && toccate.has(j)) });
-        metti(i, x);
-        fatto = true;
+      // Una sola scansione per tutti i numeri. Il bit più basso conserva
+      // l'ordine 1..n degli aiuti quando più numeri hanno un posto solo.
+      let presenti = 0;
+      let esclusi = 0;
+      for (const i of u.celle) {
+        if (v[i]) esclusi |= bit(v[i]!);
+        else {
+          esclusi |= presenti & cand[i]!;
+          presenti |= cand[i]!;
+        }
       }
-      if (fatto) break;
+      const unici = presenti & ~esclusi;
+      if (!unici) continue;
+      const x = minimo(unici);
+      const i = u.celle.find((j) => !v[j] && cand[j]! & bit(x))!;
+      passi.push({ tipo: 'nascosta', cella: i, valore: x, unita: u, segno: u.celle.some((j) => j !== i && !v[j] && toccate.has(j)) });
+      metti(i, x);
+      fatto = true;
+      break;
     }
     if (fatto) continue;
     if (livello < 2) return null;
@@ -387,7 +399,11 @@ const FASCE: Fascia[] = [
 /** Quante volte ci si blocca coi soli candidati (∞ se non basta nemmeno il «solo qui»). */
 export function blocchi(f: Forma, griglia: readonly number[], segni: readonly Segno[]): number {
   const s = risolvi(f, griglia, segni, 1);
-  return s ? s.passi.filter((p) => p.tipo === 'nascosta').length : Infinity;
+  return s ? blocchiDi(s) : Infinity;
+}
+
+function blocchiDi(s: Strada): number {
+  return LIVELLO[s.tecnica] > 1 ? Infinity : s.passi.filter((p) => p.tipo === 'nascosta').length;
 }
 
 export function fascia(d: number): Fascia {
@@ -426,10 +442,14 @@ function prova(F: Fascia, conSegni: boolean, rng: Rng, minimoTecnica: 0 | 1 | 2)
   const obiettivo = F.indizi - (conSegni ? 2 : 0);
   const fondo = obiettivo - 3;
   let indizi = g.length;
+  // Il risolutore prova sempre prima la tecnica più semplice. L'ultima
+  // strada valida dice già la tecnica minima e quante volte ci si blocca.
+  let strada: Strada | null = null;
   const basta = () => {
-    const l = livelloRichiesto(f, g, segni);
-    if (l === null || l < minimoTecnica || l > F.max) return false;
-    if (minimoTecnica > 0 && F.blocchi > 1 && blocchi(f, g, segni) < F.blocchi) return false;
+    if (!strada) return false;
+    const l = LIVELLO[strada.tecnica];
+    if (l < minimoTecnica || l > F.max) return false;
+    if (minimoTecnica > 0 && F.blocchi > 1 && blocchiDi(strada) < F.blocchi) return false;
     if (F.riquadri && contaSoluzioni(f, g, segni, false) < 2) return false;
     return true;
   };
@@ -438,22 +458,27 @@ function prova(F: Fascia, conSegni: boolean, rng: Rng, minimoTecnica: 0 | 1 | 2)
     if (indizi <= obiettivo && basta()) break;
     const x = g[i]!;
     g[i] = 0;
-    if (risolvi(f, g, segni, F.max)) indizi--;
-    else g[i] = x;
+    const s = risolvi(f, g, segni, F.max);
+    if (s) {
+      strada = s;
+      indizi--;
+    } else g[i] = x;
   }
   if (conSegni) {
     // Via i segni che non servono: ognuno di quelli rimasti toglie qualcosa.
-    for (const s of mescola(rng, segni)) {
-      const senza = segni.filter((t) => t !== s);
-      if (risolvi(f, g, senza, F.max)) segni = senza;
+    for (const segno of mescola(rng, segni)) {
+      const senza = segni.filter((t) => t !== segno);
+      const s = risolvi(f, g, senza, F.max);
+      if (s) {
+        strada = s;
+        segni = senza;
+      }
     }
     if (segni.length < 2 || contaSoluzioni(f, g, [], true) < 2) return null;
   }
-  if (!basta()) return null;
+  if (!strada || !basta()) return null;
   // Controllo finale a forza bruta: una soluzione sola.
   if (contaSoluzioni(f, g, segni) !== 1) return null;
-  const strada = risolvi(f, g, segni, F.max);
-  if (!strada) return null;
   return { ...f, soluzione: sol, date: g.map((x) => x > 0), segni, tecnica: strada.tecnica };
 }
 

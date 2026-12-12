@@ -1,41 +1,36 @@
 import { suona } from '@/audio/sfx';
-import { titoloTappa } from '@/content/isole';
 import { STORIE } from '@/content/storie';
+import { STELLE } from '@/content/stelle';
 import { useProfilo } from '@/profilo/store';
 import { Icona } from './kit';
 import { livelloDiStoria } from './progressi';
 
-/** Le carte: una per ogni storia sbloccata lungo il sentiero. */
+/** Una cartolina da ogni tappa. Quando si raggiunge la fine si apre anche l'album delle stelle. */
 export function Collezione({ onCarta }: { onCarta: (id: string) => void }) {
   const carte = useProfilo((p) => p.carte);
+  const oltre = useProfilo(p => !!p.stelleLivelli.L40);
+  const raccolta = oltre ? [...STORIE, ...STELLE] : STORIE;
   return (
     <div className="cielo-stellato min-h-full px-4 pt-4 pb-28">
-      <h2 className="text-4xl font-semibold text-panna-50">Collezione</h2>
-      <p className="mt-1 text-panna-100/75">
-        {carte.length} di {STORIE.length} carte · ogni storia si vince lungo il sentiero
+      <h2 className="text-4xl font-semibold text-panna-50">Le tue carte</h2>
+      <p className="mt-1 text-panna-100/85">
+        {carte.length} di {raccolta.length} · Una storia ogni cinque livelli.
       </p>
       <ul className="mt-5 grid grid-cols-2 gap-3">
-        {STORIE.map((s) => {
+        {raccolta.map((s, i) => {
           const presa = carte.includes(s.id);
+          const numero = livelloDiStoria(s.id)?.numero;
           return (
             <li key={s.id}>
               <button
                 disabled={!presa}
-                onClick={() => {
-                  suona('tap');
-                  onCarta(s.id);
-                }}
-                className={[
-                  'flex aspect-[3/4] w-full flex-col items-center justify-center gap-3 rounded-3xl p-3 text-center transition-transform',
-                  presa
-                    ? 'border-4 border-panna-50 bg-panna-100 text-inchiostro shadow-[0_8px_20px_rgb(0_0_0/0.3)] outline-2 outline-oro-500 active:scale-95'
-                    : 'border-2 border-dashed border-panna-100/25 text-panna-100/45',
-                ].join(' ')}
+                onClick={() => { suona('tap'); onCarta(s.id); }}
+                className={'cartolina ' + (presa ? 'aperta' : '')}
+                style={{ backgroundImage: 'url(/paese/p' + (i % 8 + 1) + '.webp)' }}
               >
-                <span className={presa ? 'text-5xl' : ''}>{presa ? s.emoji : <Icona nome="lucchetto" className="h-8 w-8" />}</span>
-                <span className={`titolo text-base font-semibold ${presa ? '' : 'text-sm'}`}>
-                  {presa ? s.carta : titoloTappa(Math.ceil((livelloDiStoria(s.id)?.numero ?? 5) / 5))}
-                </span>
+                <span className="numero-carta">{i < 8 ? 'Tappa ' + (i + 1) : 'Stelle ' + (i - 7)}</span>
+                {presa ? <span className="text-4xl">{s.emoji}</span> : <Icona nome="lucchetto" className="size-7" />}
+                <span className="titolo font-bold">{presa ? s.carta : 'Livello ' + numero}</span>
               </button>
             </li>
           );

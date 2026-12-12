@@ -20,6 +20,7 @@ import { Luogo } from '@/ui/Luogo';
 import { suona, vibra } from '@/audio/sfx';
 import { quesitoNuovo, rngConSeme, type Rng } from './caso';
 import type { RiepilogoPartita } from '@/profilo/store';
+import { difficoltaRound } from '@/profilo/sfida';
 
 type Stato<R, A> = {
   fase: 'pronto' | 'gioco' | 'fine';
@@ -153,15 +154,59 @@ export function ArcadeShell<R, A>({
   // I timer leggono e scrivono il ref; lo schermo si disegna da questa copia.
   const [st, setVista] = useState<Stato<R, A>>(() => statoIniziale<R, A>(bravura, limiti));
   const ridisegna = useCallback(() => setVista({ ...s.current }), []);
-  const timer = useRef<number | null>(null);
+  const timer = useRef<{
+    id: number | null;
+    scadenza: number;
+    azione: () => void;
+    fermoDa: number | null;
+  } | null>(null);
   const campo = useRef<HTMLDivElement>(null);
   const [fine, setFine] = useState<{ fine: FinePartita; riepilogo: RiepilogoPartita } | null>(null);
 
   const pulisci = useCallback(() => {
-    if (timer.current !== null) window.clearTimeout(timer.current);
+    if (timer.current?.id != null) window.clearTimeout(timer.current.id);
     timer.current = null;
   }, []);
-  useEffect(() => pulisci, [pulisci]);
+  // Un solo conto alla rovescia, anche fra risposta e quesito successivo.
+  const attendi = useCallback((azione: () => void, ms: number) => {
+    pulisci();
+    const ora = performance.now();
+    timer.current = {
+      id: document.hidden ? null : window.setTimeout(azione, ms),
+      scadenza: ora + ms,
+      azione,
+      fermoDa: document.hidden ? ora : null,
+    };
+  }, [pulisci]);
+  useEffect(() => {
+    // Una telefonata non deve costare vite né far sparire i numeri della Catena.
+    let animazioni: Animation[] = [];
+    const visibilita = () => {
+      const t = timer.current;
+      if (!t) return;
+      const ora = performance.now();
+      if (document.hidden && t.fermoDa === null) {
+        if (t.id !== null) window.clearTimeout(t.id);
+        t.id = null;
+        t.fermoDa = ora;
+        animazioni = campo.current?.getAnimations({ subtree: true }).filter((a) => a.playState === 'running') ?? [];
+        for (const a of animazioni) a.pause();
+      } else if (!document.hidden && t.fermoDa !== null) {
+        const pausa = ora - t.fermoDa;
+        t.scadenza += pausa;
+        t.fermoDa = null;
+        if (!s.current.locked) s.current.inizio += pausa; // stesso bonus rapidità
+        t.id = window.setTimeout(t.azione, Math.max(0, t.scadenza - ora));
+        for (const a of animazioni) if (a.playState === 'paused') a.play();
+        animazioni = [];
+      }
+    };
+    document.addEventListener('visibilitychange', visibilita);
+    return () => {
+      document.removeEventListener('visibilitychange', visibilita);
+      pulisci();
+    };
+  }, [pulisci]);
 
   const chiudi = useCallback(() => {
     pulisci();
@@ -203,13 +248,15 @@ export function ArcadeShell<R, A>({
     st.inizio = performance.now();
     st.colpo++;
     ridisegna();
-    timer.current = window.setTimeout(() => risposta.current(null), st.budget);
-  }, [game, ridisegna]);
+    attendi(() => risposta.current(null), st.budget);
+  }, [attendi, game, ridisegna]);
 
   const nuovoRound = useCallback(() => {
     const st = s.current;
     if (st.roundGiocati >= totale || st.vite <= 0) return chiudi();
-    st.round = quesitoNuovo(() => game.generate(st.d, rng.current), visti.current);
+    st.d = difficoltaRound(seme, st.roundGiocati, totale, st.d);
+    const precedente = st.round ?? undefined;
+    st.round = quesitoNuovo(() => game.generate(st.d, rng.current, precedente), visti.current);
     st.nRound++;
     st.given = null;
     st.correct = null;
@@ -220,11 +267,11 @@ export function ArcadeShell<R, A>({
       st.locked = true;
       st.colpo++;
       ridisegna();
-      timer.current = window.setTimeout(avviaTimer, reveal);
+      attendi(avviaTimer, reveal);
     } else {
       avviaTimer();
     }
-  }, [game, chiudi, avviaTimer, ridisegna, totale]);
+  }, [attendi, game, chiudi, avviaTimer, ridisegna, seme, totale]);
 
   const rispondi = useCallback(
     (a: A | null) => {
@@ -248,9 +295,9 @@ export function ArcadeShell<R, A>({
       ridisegna();
       // Nei giochi fluidi la pausa è solo il tempo in cui l'oggetto reagisce.
       const pausa = game.reazione?.(ok) ?? (ok ? PAUSA_GIUSTA : PAUSA_SBAGLIATA);
-      timer.current = window.setTimeout(nuovoRound, pausa);
+      attendi(nuovoRound, pausa);
     },
-    [game, limiti, nuovoRound, pulisci, ridisegna, totale],
+    [attendi, game, limiti, nuovoRound, pulisci, ridisegna, totale],
   );
   useEffect(() => {
     risposta.current = rispondi;
@@ -270,9 +317,9 @@ export function ArcadeShell<R, A>({
     ridisegna();
     if (st.vite <= 0) {
       st.locked = true;
-      timer.current = window.setTimeout(chiudi, PAUSA_SBAGLIATA);
+      attendi(chiudi, PAUSA_SBAGLIATA);
     }
-  }, [chiudi, ridisegna]);
+  }, [attendi, chiudi, ridisegna]);
 
   const onAnswer = useCallback((a: A) => risposta.current(a), []);
 
@@ -405,7 +452,7 @@ export function ArcadeShell<R, A>({
       <div className="relative mt-3 h-2.5 overflow-hidden rounded-full bg-notte-950/50">
         {!st.revealing && !feedback && st.fase === 'gioco' && (
           <div
-            key={`timer-${st.roundGiocati}-${st.inizio}`}
+            key={st.nRound}
             className="animate-timer h-full rounded-full bg-turchese-400"
             style={{ animationDuration: `${st.budget}ms` }}
           />

@@ -7,7 +7,9 @@
 
 ## Stato
 
-**Versione definitiva su `main` (notte del 23/11/2026, PR #12-#18).** Jack: «rendi questa la versione ultima definitiva
+**12 dicembre 2026.** Il primo gesto apre la porta componendo 10. Il viaggio ha un finale a L40 e un bis facoltativo nelle costellazioni. [Due strade](src/due/DueStrade.tsx) si apre dalla mappa o con `?due=22`. Le due persone si passano lo stesso telefono. La sfida del giorno ha una sequenza comune e solo il primo risultato conta. Le vecchie rotte di prova funzionano in sviluppo. Per Android vedi [compilazione e firma](android/README.md). Prima di cambiare l'esperienza, rileggi le [prove di prodotto](docs/ricerca/partita-12-dicembre.md) e aggiorna i test in `scripts/`.
+
+**Storia del progetto (notte del 23/11/2026, PR #12-#18).** Jack: «rendi questa la versione ultima definitiva
 su github». `main` e il sito live sono il paese (sentiero da sinistra a destra col gatto che cammina), l'intro senza
 camminata (porta che si spalanca), la fine partita col gatto (1★ v15, 2★/3★ v3d non approvate), 8 giochi rifatti coi
 gesti (`fluido`), 3 giochi nuovi in bozza per papà (`divisori` L11, `aree` L14, `sudoku` L18; domande in

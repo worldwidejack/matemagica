@@ -25,3 +25,13 @@ dist-ssr
 
 # Vercel
 .vercel
+
+_lavoro/
+Consegna/
+*.p12
+*.jks
+*.keystore
+*.apk
+*.aab
+
+docs/uscita/store.md
