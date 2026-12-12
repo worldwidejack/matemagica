@@ -1,3 +1,4 @@
+import { vie } from '../src/giro/doppio.ts';
 import assert from 'node:assert/strict';
 import { ENIGMI, applica, combina, iniziali, soluzioni } from '../src/due/strade.ts';
 import { passiMinimi } from '../src/games/bersaglio/logica.ts';
@@ -19,7 +20,10 @@ for (const enigma of ENIGMI) {
     const alternativa = soluzioni(t, meta, chiave).next().value;
     assert(alternativa && alternativa[2].esito.chiave !== chiave);
   }
-  contate += strade.size;
+  const vere = [...vie(t,meta)];
+  assert(vere.length>=2);
+  for(const via of vere)assert.equal([...vie(t,meta,via.at(-1)!.esito)].length,vere.length-1);
+  contate += vere.length;
 }
 const [a,b,c] = iniziali(ENIGMI[0]!);
 assert.equal(combina(a!, '+', b!)!.chiave, combina(b!, '+', a!)!.chiave);

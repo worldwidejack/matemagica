@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath, URL } from 'node:url'
 import { createHash } from 'node:crypto'
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { cpSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 /** Il catalogo offline nasce dall'output effettivo, incluse le immagini caricate solo più avanti. */
@@ -13,6 +13,14 @@ function timbraServiceWorker(): Plugin {
     apply: 'build',
     writeBundle({ dir }) {
       if (!dir) return
+      // Anche l'APK usa questa stessa selezione. Mappe di studio, vecchia
+      // copertina e atlanti non più usati rimangono nel repository.
+      const pubblico = fileURLToPath(new URL('./public', import.meta.url))
+      const ritirati = /^(?:intro|giochi|personaggi|icona-|apple-touch-icon|favicon|paese|isole\/nuvola|citta\/marca)/
+      cpSync(pubblico, dir, {
+        recursive: true,
+        filter: nome => !ritirati.test(nome.slice(pubblico.length + 1).replaceAll('\\', '/')),
+      })
       const file = join(dir, 'sw.js')
       const worker = readFileSync(file, 'utf8')
       const firme: Record<string, string> = {}
@@ -44,12 +52,7 @@ export default defineConfig({
     },
   },
   build: {
-    rollupOptions: {
-      // Il gioco, più la pagina di prova delle animazioni (/prova.html), che non tocca l'app.
-      input: {
-        gioco: fileURLToPath(new URL('./index.html', import.meta.url)),
-        prova: fileURLToPath(new URL('./prova.html', import.meta.url)),
-      },
-    },
+    // /prova.html è disponibile con npm run dev.
+    copyPublicDir: false,
   },
 })

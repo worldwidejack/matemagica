@@ -8,45 +8,19 @@
   overflow-x: clip;
 }
 .due header { padding-inline: 8px; z-index: 1 }
+.due {background:linear-gradient(to bottom,var(--nt-cielo) 0 25%,var(--nt-notte) 48%);color:var(--nt-avorio)}
 .due-scena {
-  min-height: clamp(185px, 31svh, 316px);
-  flex: 1;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: grid;
-  place-items: start center;
+  position:relative; height:clamp(155px,32svh,337px);
+  mask-image:linear-gradient(black 88%,transparent);
 }
-.due-bosco {
-  position: absolute;
-  inset: 0;
-  background-size: auto 148%;
-  background-position: 16% 53%;
-  mask-image: linear-gradient(transparent, black 44%, black 80%, transparent);
-  z-index: -1;
-}
-.due-luna {
-  margin-top: clamp(8px,2vh,28px);
-  position: relative;
-  width: clamp(105px, 17svh, 154px);
-  aspect-ratio: 1;
-  background-color: var(--color-oro-400);
-  color: var(--color-inchiostro);
-  transform: rotate(4deg);
-  box-shadow: inset 0 -7px var(--color-oro-500),0 0 0 6px rgb(255 222 111/.15),0 0 0 16px rgb(255 222 111/.06);
-  border-radius: 50%;
-  font-size: clamp(65px, 10.2svh, 96px);
-  font-weight: 850;
-  display: grid;
-  place-content: center;
-  padding-top: 5px;
-  animation: pop .45s var(--ease-rimbalzo);
-}
-.due-luna::before, .due-luna::after { content: '✦'; position: absolute; top: 31%; right: -37%; color: var(--color-panna-50); font-size: .48em; transform: rotate(-15deg); }
-.due-luna::after { right: 118%; top: -4%; font-size: .31em; color: var(--color-oro-400); }
-.due-micio { position: absolute; bottom: 12%; right: 61%; }
-.due-partita .due-scena { min-height: clamp(118px,24svh,235px); }
-.due-partita .due-luna { width: clamp(78px,14svh,128px); font-size: clamp(48px,8.5svh,80px) }
+.due .nt-veduta {position:absolute;inset:0}
+.due-partita .due-scena {height:clamp(125px,26svh,258px)}
+.due .titolo,.due .tessera,.due .due-foglio h1 {font-family:var(--nt-scritto)}
+.due .tessera {background:var(--nt-avorio);box-shadow:0 4px #d59353}
+.due .tessera[aria-pressed=true] {background:var(--nt-oro)}
+.due .due-segni button {background:var(--nt-golfo);box-shadow:0 4px #258e99}
+.due .due-segni button[aria-pressed=true] {background:var(--nt-oro)}
+.due .due-segni button:disabled {background:#223959;opacity:1;color:#c2d2ec;box-shadow:none}
 .due-foglio {
   display: flex; flex-direction: column; justify-content: center; flex: 1;
   width: 100%; max-width: 395px; padding: 8px 20px; margin: 0 auto;
@@ -81,6 +55,7 @@
   .due-foglio p { font-size: 15px; }
   .due-scena { min-height: 152px; }
   .due-partita .due-scena { min-height: 126px; }
-  .due-luna { margin-top: 6px; }
+  .due-scena { height:26svh; }
+  .due-partita .due-scena { height:22svh; }
   .due-azione { height: 44px; }
 }

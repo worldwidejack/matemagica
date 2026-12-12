@@ -1,12 +1,13 @@
 import { create } from 'zustand';
-import { PARTENZA, type Progresso } from '@/giro/partita';
+import { PARTENZA, type Progresso } from '../giro/partita.ts';
 import { persist } from 'zustand/middleware';
+import { archivioProfilo, memoria } from './memoria.ts';
 import type { GameId } from '@/engine/cartuccia';
 import type { Stelle } from '@/engine/regole';
-import { SALVA_FIAMMA_MAX, giornoLocale, livelloDa, streakDopoPartita, xpDaPartita, type Streak } from './progressione';
-import { STAT_VUOTE, medaglieNuove, type DatiMedaglie, type MedagliaNuova, type Statistiche } from './medaglie';
-import { SENTIERO } from '@/content/sentiero';
-import { completata, giornataDopoPartita, giornataVuota, missioniDel, type Giornata, type Missione } from './giornata';
+import { SALVA_FIAMMA_MAX, giornoLocale, livelloDa, streakDopoPartita, xpDaPartita, type Streak } from './progressione.ts';
+import { STAT_VUOTE, medaglieNuove, type DatiMedaglie, type MedagliaNuova, type Statistiche } from './medaglie.ts';
+import { SENTIERO } from '../content/sentiero.ts';
+import { completata, giornataDopoPartita, giornataVuota, missioniDel, type Giornata, type Missione } from './giornata.ts';
 
 /**
  * Il profilo del giocatore, salvato nel telefono (localStorage).
@@ -132,6 +133,92 @@ const INIZIALE: Profilo = {
   vibrazione: true,
   strade: [],
 };
+
+const CHIAVE = 'matemagica-profilo';
+const VERSIONE = 6;
+const archivio = archivioProfilo(VERSIONE);
+const giochi = new Set(SENTIERO.map((l) => l.gioco));
+
+function oggetto(v: unknown): Record<string, unknown> {
+  return typeof v === 'object' && v && !Array.isArray(v) ? v as Record<string, unknown> : {};
+}
+
+const intero = (v: unknown, massimo = Number.MAX_SAFE_INTEGER): v is number =>
+  typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 && v <= massimo;
+const conta = (v: unknown) => intero(v) ? v : 0;
+const gioco = (v: unknown): v is GameId => giochi.has(v as GameId);
+const giorno = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const testi = (v: unknown): string[] => Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
+const stelle = (v: unknown): v is Stelle => intero(v, 3);
+
+function numeri(v: unknown, valida: (x: unknown) => boolean = intero) {
+  return Object.fromEntries(Object.entries(oggetto(v)).filter(([, x]) => valida(x)));
+}
+
+/** Ripara solo i campi non leggibili, anche nei vecchi salvataggi parziali.
+ * Le funzioni dello store arrivano sempre dal codice in uso. */
+function recupera(valore: unknown): Profilo {
+  const p = oggetto(valore);
+  const giro = oggetto(p.giro);
+  const benvenuto = oggetto(p.benvenuto);
+  const streak = oggetto(p.streak);
+  const giornoSalvato = oggetto(p.giornata);
+  const stat = oggetto(p.stat);
+  const sfide: Profilo['sfide'] = {};
+  for (const [data, risultato] of Object.entries(oggetto(p.sfide))) {
+    const s = oggetto(risultato);
+    if (giorno(data) && gioco(s.gioco) && stelle(s.stelle) && intero(s.punteggio)) {
+      sfide[data] = { gioco: s.gioco, stelle: s.stelle, punteggio: s.punteggio };
+    }
+  }
+  return {
+    giro: { fatti: conta(giro.fatti), difficolta: intero(giro.difficolta, 5) ? giro.difficolta : 0 },
+    xp: conta(p.xp),
+    partite: conta(p.partite),
+    muto: p.muto === true,
+    vibrazione: p.vibrazione !== false,
+    bravura: numeri(p.bravura, (x) => typeof x === 'number' && x >= 0 && x <= 10),
+    record: numeri(p.record),
+    stelleMigliori: numeri(p.stelleMigliori, stelle),
+    stelleLivelli: numeri(p.stelleLivelli, stelle) as Profilo['stelleLivelli'],
+    carte: testi(p.carte),
+    spiegazioniViste: testi(p.spiegazioniViste).filter(gioco),
+    benvenuto: {
+      fatto: benvenuto.fatto === true,
+      obiettivo: intero(benvenuto.obiettivo) && benvenuto.obiettivo > 0 ? benvenuto.obiettivo : 3,
+      ...(typeof benvenuto.motivo === 'string' ? { motivo: benvenuto.motivo } : {}),
+    },
+    streak: {
+      giorni: conta(streak.giorni),
+      ultimoGiorno: giorno(streak.ultimoGiorno) ? streak.ultimoGiorno : null,
+    },
+    salvaFiamma: Math.min(conta(p.salvaFiamma), SALVA_FIAMMA_MAX),
+    giorniGiocati: testi(p.giorniGiocati).filter(giorno),
+    giornata: {
+      giorno: giorno(giornoSalvato.giorno) ? giornoSalvato.giorno : '',
+      partite: conta(giornoSalvato.partite),
+      stelle: conta(giornoSalvato.stelle),
+      comboMax: conta(giornoSalvato.comboMax),
+      puliti: conta(giornoSalvato.puliti),
+      giochi: testi(giornoSalvato.giochi).filter(gioco),
+      livelliNuovi: conta(giornoSalvato.livelliNuovi),
+    },
+    missioniPremiate: testi(p.missioniPremiate),
+    stat: {
+      giuste: conta(stat.giuste),
+      rompicapoRisolti: conta(stat.rompicapoRisolti),
+      puliti: conta(stat.puliti),
+      comboMax: conta(stat.comboMax),
+      streakMax: conta(stat.streakMax),
+      treStelle: conta(stat.treStelle),
+      sfide: conta(stat.sfide),
+      notturne: conta(stat.notturne),
+      partitePerGioco: numeri(stat.partitePerGioco),
+    },
+    sfide,
+    strade: Array.isArray(p.strade) ? p.strade.filter((x) => intero(x)) : [],
+  };
+}
 
 function datiMedaglie(p: Profilo): DatiMedaglie {
   return {
@@ -259,7 +346,11 @@ export const useProfilo = create<Profilo & Azioni>()(
         for (const l of SENTIERO) if (l.tappa < tappa && (stelle[l.id] ?? 0) === 0) stelle[l.id] = 1;
         set({ stelleLivelli: stelle });
       },
-      azzera: () => set({ ...INIZIALE }),
+      azzera: () => {
+        memoria.removeItem(CHIAVE + '-danneggiato');
+        memoria.removeItem(CHIAVE + '-copia');
+        set({ ...INIZIALE });
+      },
       segnaStrade: meta => {
         if (!get().strade.includes(meta)) set({ strade: [...get().strade, meta] });
       },
@@ -274,32 +365,34 @@ export const useProfilo = create<Profilo & Azioni>()(
     {
       // Chiave versionata: se cambia la forma del profilo, si alza il numero
       // e si scrive la migrazione in `migrate`.
-      name: 'matemagica-profilo',
-      version: 6, // v5 → v6 aggiunge il progresso dei giri.
+      name: CHIAVE,
+      storage: archivio,
+      merge: (salvato, attuale) => salvato === undefined ? attuale : { ...attuale, ...recupera(salvato) },
+      version: VERSIONE, // v5 → v6 aggiunge il progresso dei giri.
       // v4 → v5 aggiunge strade vuoto conservando gli altri progressi.
       // v1 → v2 (B2): sentiero, collezione, spiegazioni.
       // v2 → v3: benvenuto, giornata, missioni. Chi ha già giocato salta il benvenuto.
       // v3 → v4: statistiche, salva-fiamma, calendario, sfide del giorno, vibrazione
       //          (campi nuovi coi valori iniziali; la fiamma record riparte da quella attuale).
       migrate: (vecchio, versione) => {
-        const p = (vecchio ?? {}) as Partial<Profilo>;
-        const v2 = versione < 2 ? { ...p, stelleLivelli: {}, carte: [], spiegazioniViste: [] } : p;
-        if (versione < 3) {
-          const giaGiocato = (v2.partite ?? 0) > 0;
-          return { ...INIZIALE, ...v2, benvenuto: { fatto: giaGiocato, obiettivo: 3 } };
-        }
-        const v3 = v2;
+        const p = recupera(vecchio);
+        if (versione < 3) p.benvenuto.fatto = p.partite > 0;
         if (versione < 4) {
-          const giorno = v3.streak?.ultimoGiorno;
-          return {
-            ...INIZIALE,
-            ...v3,
-            stat: { ...STAT_VUOTE, streakMax: v3.streak?.giorni ?? 0 },
-            giorniGiocati: giorno ? [giorno] : [],
-          };
+          p.stat.streakMax = p.streak.giorni;
+          if (p.streak.ultimoGiorno) p.giorniGiocati = [p.streak.ultimoGiorno];
         }
-        return { ...INIZIALE, ...v3 };
+        return p;
       },
     },
   ),
 );
+
+// Un'altra scheda ha salvato una partita. Riparti dai suoi progressi
+// anche se qui il giocatore cambia solo una preferenza.
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  const sincronizza = (e: StorageEvent) => {
+    if (e.key === CHIAVE && e.newValue !== null) void useProfilo.persist.rehydrate();
+  };
+  window.addEventListener('storage', sincronizza);
+  import.meta.hot?.dispose(() => window.removeEventListener('storage', sincronizza));
+}

@@ -47,9 +47,13 @@ function Gesto({posa}:{posa:Posa}){
 
 /** Il gatto si regge sulle zampe, la testa compensa il rollio della freccia.
  * Il vento muove indipendentemente i due lembi e la coda. */
-export function Micio({ inclinazione = 0, sguardo = 0, umore = 'attento', salta = false, posa = 'riposo', busto = false, ospite = false }: {
-  inclinazione?: number; sguardo?: number; umore?: 'attento'|'felice'|'sorpreso'; salta?: boolean; posa?:Posa; busto?:boolean; ospite?:boolean
+export function Micio({ inclinazione = 0, sguardo = 0, umore = 'attento', salta = false, posa = 'riposo', busto = false, ospite = false, inGiro = false }: {
+  inclinazione?: number; sguardo?: number; umore?: 'attento'|'felice'|'sorpreso'; salta?: boolean; posa?:Posa; busto?:boolean; ospite?:boolean; inGiro?:boolean
 }) {
+  const pensa = inGiro && (posa==='conta'||posa==='oops');
+  const entrambe = inGiro && (posa==='occhi'||posa==='evviva'||posa==='dirige');
+  const sinistra = pensa || entrambe;
+  const destra = entrambe || (inGiro && (posa==='complice'||posa==='saluto'||posa==='indica'));
   const coda = useRef<SVGPathElement>(null);
   const seta = useRef<SVGPathElement>(null);
   const orecchio = useRef<SVGGElement>(null);
@@ -59,7 +63,9 @@ export function Micio({ inclinazione = 0, sguardo = 0, umore = 'attento', salta 
     let ultimo = 0;
     const disegna = (ms: number) => {
       if (!media.matches && ms - ultimo > 42) {
-        const t = ms / 550;
+        // Il gatto si raccoglie per pensare. Il vento torna al cambio di posa.
+        if (pensa) return;
+        const t = ms / (inGiro ? 810 : 550);
         const a = Math.sin(t), b = Math.cos(t), c = Math.sin(t * 3);
         coda.current?.setAttribute('d',`M122 219 C67 251 27 203 ${41+11*b} ${170+15*a} S${69+9*a} ${152+3*b} ${49+16*b} ${132+24*a}`);
         seta.current?.setAttribute('d',`M123 148 C96 178 75 ${122+13*c} 39 ${164+13*b} Q42 ${150+13*b} 52 ${145+14*b} L30 ${141+13*b} C76 ${104+13*c} 91 157 123 142Z`);
@@ -73,7 +79,7 @@ export function Micio({ inclinazione = 0, sguardo = 0, umore = 'attento', salta 
     avvia();
     media.addEventListener('change', avvia);
     return () => { cancelAnimationFrame(id); media.removeEventListener('change', avvia); };
-  }, []);
+  }, [pensa,inGiro]);
   const chiude=posa==='chiude';
   const oops=posa==='oops', occhi=posa==='occhi', festa=posa==='evviva';
   const felice = umore === 'felice'||chiude;
@@ -84,8 +90,13 @@ export function Micio({ inclinazione = 0, sguardo = 0, umore = 'attento', salta 
       <path ref={coda} d="M122 219 C67 251 27 203 44 179 S70 150 56 127" fill="none" stroke={ink} strokeWidth="17" strokeLinecap="round"/>
       <path d="M122 131C132 161 89 161 90 207C87 236 126 237 151 229C176 231 164 203 159 181Q151 149 161 123Z"/>
       <path fill={blu} d="M124 147 Q90 190 104 217Q80 193 124 147 M149 143 Q135 177 155 201 Q151 180 153 148Z"/>
-      <path d="M116 185Q124 202 121 227 M154 187Q159 214 159 229" fill="none" stroke="#1b386a" strokeWidth="2.2"/>
-      <path d="M139 185Q135 216 135 229" fill="none" stroke={ink} strokeWidth="14"/>
+      {sinistra
+        ? <path d="M114 204Q88 181 89 215Q88 233 116 232" stroke="#1b386a" strokeWidth="2.2"/>
+        : <path d="M116 185Q124 202 121 227" fill="none" stroke="#1b386a" strokeWidth="2.2"/>}
+      {destra
+        ? <path d="M148 204Q174 181 174 215Q175 233 147 232" stroke="#1b386a" strokeWidth="2.2"/>
+        : <path d="M154 187Q159 214 159 229" fill="none" stroke="#1b386a" strokeWidth="2.2"/>}
+      {!entrambe && <path d="M139 185Q135 216 135 229" fill="none" stroke={ink} strokeWidth="14"/>}
       <g className="m-foulard">
         <path d="M118 140Q90 148 72 185L93 174L95 185Q98 161 130 153Z" fill="#b8233d"/>
         <path ref={seta} d="M123 148 C96 178 75 122 39 164Q42 150 52 145L30 141C76 104 91 157 123 142Z" fill="#ff4934"/>
@@ -114,7 +125,7 @@ export function Micio({ inclinazione = 0, sguardo = 0, umore = 'attento', salta 
               felice || (posa==='complice'&&i===0) ? <path d="M-17 4Q-4 -28 17 2Q-2 -10 -17 4" fill="#ffe135"/> :
               <g className="m-oeil">
                 <ellipse rx={occhi?24:i?17:20} ry={occhi?29:sorpreso?26:23} fill="#ffdb29"/>
-                <ellipse rx={sorpreso?5:8} ry={occhi?9:18.5} cx={sguardo*5+2} cy={sorpreso?-2:busto?4:1} style={{transition:'cx .2s'}}/>
+                <ellipse rx={sorpreso?5:8} ry={occhi?9:18.5} cx={sguardo*5+2} cy={sorpreso?-2:busto||(inGiro&&sguardo!==0)?4:1} style={{transition:inGiro?'cx 83ms, cy 83ms':'cx .2s'}}/>
                 <circle cx={sguardo*5+4} cy="-9" r="2.15" fill={panna}/>
               </g>}
           </g>)}
@@ -125,7 +136,7 @@ export function Micio({ inclinazione = 0, sguardo = 0, umore = 'attento', salta 
           </>}
           {occhi?<path d="M96 112L17 94M93 118L19 128M182 110L252 88M183 118L255 122" stroke={panna} strokeWidth="3"/>:<path d="M94 111Q55 95 36 100Q54 91 94 111M91 117Q59 111 42 119 Q53 108 91 117M182 109Q216 88 236 93Q215 94 182 109M186 115Q217 103 233 111 Q216 109 186 115" fill={panna}/> }
           {ospite&&<g transform="translate(101 -17)">
-            <g className="tra-le-orecchie"><svg width="61" height="64" overflow="visible"><Passero verso={-1} tono={1}/></svg></g>
+            <g className="tra-le-orecchie"><svg width="61" height="64" overflow="visible"><Passero verso={-1} tono={inGiro?0:1}/></svg></g>
           </g>}
         </g>
       </g>
@@ -138,7 +149,7 @@ export function Micio({ inclinazione = 0, sguardo = 0, umore = 'attento', salta 
         <ellipse rx="5.6" ry="5" fill="#fd9675"/><circle cx="-7" cy="-7" r="2" fill="#fd9675"/><circle cy="-10" r="2" fill="#fd9675"/><circle cx="6" cy="-6" r="2" fill="#fd9675"/>
       </g>)}
     </g>}
-    {[116,145].map((x,i)=><g key={x} transform={'translate('+x+' 230)'}>
+    {[sinistra?108:116,destra?154:145].map((x,i)=><g key={x} transform={'translate('+x+' 230)'}>
       <path d="M-13 3C-18 -14 14 -13 14 2Q14 9 2 9Q-14 10 -13 3"/>
       <path d="M4 -2q4 2 2 9M-2 0q3 1 1 7" stroke={i?blu:'#3863a1'} strokeWidth="1.6" fill="none"/>
     </g>)}

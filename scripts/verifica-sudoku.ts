@@ -202,6 +202,8 @@ type Conti = {
   blocchiMin: number;
   ms: number;
   msMax: number;
+  cpuMax: number;
+  tempi: number[];
 };
 const conti: Conti[] = [];
 const t0 = performance.now();
@@ -211,12 +213,18 @@ for (let d = 0; d <= 10; d++) {
   const c: Conti = {
     n: 0, lato6: 0, indizi: 0, conSegni: 0, segni: 0,
     tecniche: { sola: 0, nascosta: 0, incastro: 0, coppia: 0 },
-    soloSole: 0, soloSoleSenzaSegni: 0, latino: 0, righeColonne: 0, blocchi: 0, blocchiMin: Infinity, ms: 0, msMax: 0,
+    soloSole: 0, soloSoleSenzaSegni: 0, latino: 0, righeColonne: 0, blocchi: 0, blocchiMin: Infinity, ms: 0, msMax: 0, cpuMax: 0, tempi: [],
   };
   for (let k = 0; k < N; k++) {
+    const cpu = process.threadCpuUsage();
     const t = performance.now();
     const r = g.genera(d, rng);
     const dt = performance.now() - t;
+    const costo = process.threadCpuUsage(cpu);
+    const cpuMs = (costo.user + costo.system) / 1000;
+    c.cpuMax = Math.max(c.cpuMax, cpuMs);
+    c.tempi.push(dt);
+    if (dt > 150) console.log(`d${d} #${k} · ${dt.toFixed(1)} ms reali, ${cpuMs.toFixed(1)} ms di CPU sul thread del generatore`);
     c.ms += dt;
     c.msMax = Math.max(c.msMax, dt);
     const f: F = { n: r.n, rh: r.rh, rw: r.rw };
@@ -327,6 +335,8 @@ conti.forEach((c, d) => {
   // Trucco 2: a d5 e da d7 i candidati soli non bastano mai.
   if (d === 5 || d >= 7) soglia(c.soloSole === 0, `d${d}: ${c.soloSole} griglie si fanno coi soli candidati soli`);
   if (d >= 8) soglia(c.blocchiMin >= g.fascia(d).blocchi, `d${d}: qualcuna si blocca meno di ${g.fascia(d).blocchi} volte`);
+  c.tempi.sort((a,b) => a-b);
+  console.log(`d${d} · 99° percentile ${c.tempi[Math.ceil(c.n*.99)-1]!.toFixed(2)} ms, massimo CPU ${c.cpuMax.toFixed(2)} ms`);
   soglia(c.ms / c.n <= 5, `d${d}: generazione lenta (${(c.ms / c.n).toFixed(2)} ms medi)`);
   soglia(c.msMax <= 150, `d${d}: una generazione ha preso ${c.msMax.toFixed(0)} ms`);
 });

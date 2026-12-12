@@ -47,7 +47,19 @@ export type DatiMedaglie = {
 export type Medaglia = {
   id: string;
   nome: string;
-  icona: string;
+  icona:
+    | 'fiamma'
+    | 'bussola'
+    | 'corona'
+    | 'gemma'
+    | 'fulmine'
+    | 'idea'
+    | 'calcolo'
+    | 'mappa'
+    | 'carte'
+    | 'calendario'
+    | 'bacchetta'
+    | 'luna';
   /** Cosa misura, con {n} al posto della soglia. */
   descrizione: string;
   /** Tre soglie crescenti; la prima mai 1, così la frase resta al plurale. */
@@ -68,7 +80,7 @@ export const MEDAGLIE: Medaglia[] = [
   {
     id: 'fiamma',
     nome: 'Fiamma viva',
-    icona: '🔥',
+    icona: 'fiamma',
     descrizione: 'Gioca {n} giorni di fila',
     soglie: [3, 7, 30],
     valore: (d) => d.stat.streakMax,
@@ -76,23 +88,23 @@ export const MEDAGLIE: Medaglia[] = [
   {
     id: 'viaggiatore',
     nome: 'Viaggiatore',
-    icona: '🧭',
-    descrizione: 'Completa {n} isole del sentiero',
+    icona: 'bussola',
+    descrizione: 'Completa {n} tappe di cinque livelli nel Viaggio',
     soglie: [2, 4, 8],
     valore: (d) => tappeComplete(d.stelleLivelli),
   },
   {
     id: 'corona',
     nome: 'Corona',
-    icona: '👑',
-    descrizione: 'Fai {n} isole d’oro (tutti i livelli con 3 stelle)',
+    icona: 'corona',
+    descrizione: 'Ottieni 3 stelle in ogni livello di {n} tappe del Viaggio',
     soglie: [2, 4, 8],
     valore: (d) => tappeComplete(d.stelleLivelli, 3),
   },
   {
     id: 'perfezionista',
     nome: 'Perfezionista',
-    icona: '💎',
+    icona: 'gemma',
     descrizione: 'Prendi 3 stelle in {n} partite',
     soglie: [3, 15, 50],
     valore: (d) => d.stat.treStelle,
@@ -100,39 +112,39 @@ export const MEDAGLIE: Medaglia[] = [
   {
     id: 'combo',
     nome: 'Inarrestabile',
-    icona: '⚡',
-    descrizione: 'Fai una combo da {n}',
+    icona: 'fulmine',
+    descrizione: 'Dai {n} risposte giuste di fila in un gioco a tempo',
     soglie: [10, 20, 40],
     valore: (d) => d.stat.comboMax,
   },
   {
     id: 'pensatore',
     nome: 'Pensatore',
-    icona: '🧠',
-    descrizione: 'Risolvi {n} rompicapo senza aiuti',
+    icona: 'idea',
+    descrizione: 'Risolvi {n} rompicapo senza aiuti né errori',
     soglie: [5, 25, 100],
     valore: (d) => d.stat.puliti,
   },
   {
     id: 'calcolatore',
     nome: 'Calcolatore',
-    icona: '🧮',
-    descrizione: 'Dai {n} risposte giuste',
+    icona: 'calcolo',
+    descrizione: 'Arriva a {n} sommando risposte giuste e rompicapo risolti',
     soglie: [100, 500, 2000],
     valore: (d) => d.stat.giuste + d.stat.rompicapoRisolti,
   },
   {
     id: 'esploratore',
     nome: 'Esploratore',
-    icona: '🗺️',
-    descrizione: 'Gioca a {n} giochi diversi',
+    icona: 'mappa',
+    descrizione: 'Prova {n} giochi diversi. Doppio centro e i giri contano insieme come Numero bersaglio.',
     soglie: [3, 6, 9],
     valore: (d) => Object.keys(d.stat.partitePerGioco).length,
   },
   {
     id: 'collezionista',
     nome: 'Collezionista',
-    icona: '🃏',
+    icona: 'carte',
     descrizione: 'Vinci {n} carte della collezione',
     soglie: [2, 5, 8],
     valore: (d) => d.carte,
@@ -140,15 +152,15 @@ export const MEDAGLIE: Medaglia[] = [
   {
     id: 'sfidante',
     nome: 'Sfidante',
-    icona: '📅',
-    descrizione: 'Gioca {n} sfide del giorno',
+    icona: 'calendario',
+    descrizione: 'Gioca la sfida della Sala giochi in {n} giorni diversi',
     soglie: [3, 10, 30],
     valore: (d) => d.stat.sfide,
   },
   {
     id: 'mago',
     nome: 'Apprendista mago',
-    icona: '🪄',
+    icona: 'bacchetta',
     descrizione: 'Arriva al livello {n}',
     soglie: [5, 10, 20],
     valore: (d) => d.livello,
@@ -156,8 +168,8 @@ export const MEDAGLIE: Medaglia[] = [
   {
     id: 'gufo',
     nome: 'Nottambulo',
-    icona: '🌙',
-    descrizione: 'Gioca {n} partite dopo mezzanotte',
+    icona: 'luna',
+    descrizione: 'Finisci {n} partite tra mezzanotte e le 5',
     soglie: [3, 15, 50],
     valore: (d) => d.stat.notturne,
   },

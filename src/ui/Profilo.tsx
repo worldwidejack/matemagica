@@ -1,24 +1,30 @@
+import { memoria } from '@/profilo/memoria';
+import { CHIAVE_DOPPIO, riepilogo } from '@/notturno/salvataggi';
 import { useState } from 'react';
 import { suona } from '@/audio/sfx';
 import { STELLE } from '@/content/stelle';
 import { STORIE } from '@/content/storie';
 import { GIOCHI, ORDINE_GIOCHI } from '@/games/registro';
-import { MEDAGLIE, grado, prossimaSoglia, type DatiMedaglie } from '@/profilo/medaglie';
+import { MEDAGLIE, NOMI_GRADO, grado, prossimaSoglia, type DatiMedaglie } from '@/profilo/medaglie';
 import { OBIETTIVI } from '@/profilo/giornata';
 import { SALVA_FIAMMA_MAX, giornoLocale, giornoMeno, livelloDa, statoFiamma } from '@/profilo/progressione';
 import { CHIAVE, leggi, aperta } from '@/concerto/regole';
+import { ENIGMI } from '@/due/strade';
 import { useProfilo } from '@/profilo/store';
 import { IconaGioco, Medaglione, Scheda } from './kit';
-import { giocoSbloccato } from './progressi';
+
 import { Installa } from './Installa';
 
 /** Il profilo: chi sei nel gioco, cosa hai fatto, le medaglie, le impostazioni. */
 export function Profilo() {
   const p = useProfilo();
+  const r = riepilogo();
   const spartito = leggi();
+  const voci = Object.keys(spartito).length;
   const oggi = giornoLocale(new Date());
   const liv = livelloDa(p.xp);
   const fiamma = statoFiamma(p.streak, oggi, p.salvaFiamma);
+  const recordGiorni = Math.max(p.stat.streakMax, fiamma.giorni);
   const stelleTot = Object.values(p.stelleLivelli).reduce<number>((s, n) => s + n, 0);
   const dati: DatiMedaglie = {
     stat: p.stat,
@@ -33,15 +39,41 @@ export function Profilo() {
   return (
     <div className="cielo-stellato min-h-full px-4 pt-4 pb-28">
       <h2 className="text-4xl font-semibold text-panna-50">Profilo</h2>
-      <div className="mt-4">
-        <Installa />
-      </div>
-
-      <Scheda className="mt-4">
-        <p className="titolo text-xl font-semibold">Il concerto della luna</p>
-        <p className="mt-2 text-sm">{Object.keys(spartito).length} voci su 12 · {aperta(spartito)===3?'Finale sbloccato':'Isola '+(aperta(spartito)+1)+' di 3'}</p>
+      <Scheda className="mt-3">
+        <h3 className="titolo text-xl font-semibold">Doppio centro</h3>
+        <p className="mt-1 text-sm">
+          {r.giorni} {r.giorni === 1 ? 'numero del giorno risolto' : 'numeri del giorno risolti'}
+          <span className="block text-inchiostro-chiaro">{r.bis} con due soluzioni</span>
+        </p>
+        <p className="text-sm">
+          {r.libere} {r.libere === 1 ? 'partita libera completata' : 'partite libere completate'}
+        </p>
+        <dl className="mt-3 space-y-1.5 border-t border-inchiostro/15 pt-3 text-sm">
+          <div className="flex justify-between gap-2">
+            <dt className="font-bold">Giro sulla bilancia</dt>
+            <dd>
+              {p.giro.fatti} {p.giro.fatti === 1 ? 'giro completato' : 'giri completati'}
+            </dd>
+          </div>
+          <div className="flex justify-between gap-2">
+            <dt className="font-bold">In due</dt>
+            <dd>
+              {p.strade.length} {p.strade.length === 1 ? 'enigma' : 'enigmi'} su {ENIGMI.length}
+            </dd>
+          </div>
+          <div className="flex justify-between gap-2">
+            <dt className="font-bold">Concerto della luna</dt>
+            <dd className="text-right">
+              {voci} {voci === 1 ? 'voce' : 'voci'} su 12
+              <span className="block text-xs text-inchiostro-chiaro">
+                {aperta(spartito) === 3 ? 'Finale sbloccato' : 'Isola ' + (aperta(spartito) + 1) + ' di 3'}
+              </span>
+            </dd>
+          </div>
+        </dl>
       </Scheda>
-      <h3 className="mt-6 text-2xl">Viaggio e sala giochi</h3>
+      <Impostazioni />
+      <h3 className="titolo mt-6 text-2xl font-semibold">Livello e progressi</h3>
 
       {/* Livello e grado */}
       <Scheda className="mt-4">
@@ -53,13 +85,20 @@ export function Profilo() {
             <p className="text-xs font-bold tracking-wider text-inchiostro-chiaro uppercase">Livello {liv.livello}</p>
             <p className="titolo text-2xl font-semibold">{liv.grado}</p>
             <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-panna-200">
-              <div className="h-full rounded-full bg-oro-500" style={{ width: `${(liv.xpNelLivello / liv.xpPerIlProssimo) * 100}%` }} />
+              <div
+                className="h-full rounded-full bg-oro-500"
+                style={{ width: `${(liv.xpNelLivello / liv.xpPerIlProssimo) * 100}%` }}
+              />
             </div>
             <p className="mt-1 text-xs text-inchiostro-chiaro">
               {liv.xpNelLivello} / {liv.xpPerIlProssimo} XP per il livello {liv.livello + 1}
             </p>
           </div>
         </div>
+        <p className="mt-3 border-t border-inchiostro/15 pt-3 text-sm text-inchiostro-chiaro">
+          Guadagni XP con Doppio centro, i giri sulla bilancia, il Viaggio e la Sala giochi. Due soluzioni dello stesso
+          enigma contano come una partita.
+        </p>
       </Scheda>
 
       {/* Fiamma e calendario */}
@@ -67,17 +106,18 @@ export function Profilo() {
         <div className="flex items-center justify-between">
           <div>
             <p className="titolo text-2xl font-semibold">
-              🔥 {fiamma.giorni} {fiamma.giorni === 1 ? 'giorno' : 'giorni'}
+              {fiamma.giorni} {fiamma.giorni === 1 ? 'giorno' : 'giorni di fila'}
             </p>
             <p className="text-sm text-inchiostro-chiaro">
-              Record: {Math.max(p.stat.streakMax, fiamma.giorni)} · {fiamma.protetta ? 'protetta da un salva-fiamma' : 'di fila'}
+              Record di {recordGiorni} {recordGiorni === 1 ? 'giorno' : 'giorni'}
+              {fiamma.protetta && ' · Serie protetta'}
             </p>
           </div>
           <div className="text-right" aria-label={`${p.salvaFiamma} salva-fiamma su ${SALVA_FIAMMA_MAX}`}>
             <p className="text-2xl tracking-widest">
               {Array.from({ length: SALVA_FIAMMA_MAX }, (_, i) => (
                 <span key={i} className={i < p.salvaFiamma ? '' : 'opacity-25 grayscale'}>
-                  🧊
+                  ◆
                 </span>
               ))}
             </p>
@@ -90,17 +130,26 @@ export function Profilo() {
 
       {/* Numeri */}
       <div className="mt-3 grid grid-cols-3 gap-2">
-        <Numero valore={p.partite} etichetta="partite" />
-        <Numero valore={stelleTot} etichetta="stelle" />
-        <Numero valore={`${p.carte.length}/${STORIE.length + (p.stelleLivelli.L40 ? STELLE.length : 0)}`} etichetta="carte" />
-        <Numero valore={p.stat.giuste} etichetta="risposte giuste" />
-        <Numero valore={p.stat.rompicapoRisolti} etichetta="rompicapo risolti" />
-        <Numero valore={p.stat.comboMax} etichetta="combo record" />
+        <Numero valore={p.partite} etichetta={p.partite === 1 ? 'partita' : 'partite'} />
+        <Numero valore={p.stat.giuste} etichetta={p.stat.giuste === 1 ? 'risposta giusta' : 'risposte giuste'} />
+        <Numero
+          valore={p.stat.rompicapoRisolti}
+          etichetta={p.stat.rompicapoRisolti === 1 ? 'rompicapo risolto' : 'rompicapo risolti'}
+        />
+        <Numero valore={stelleTot} etichetta={stelleTot === 1 ? 'stella del Viaggio' : 'stelle del Viaggio'} />
+        <Numero
+          valore={`${p.carte.length}/${STORIE.length + (p.stelleLivelli.L40 ? STELLE.length : 0)}`}
+          etichetta={p.carte.length === 1 ? 'carta del Viaggio' : 'carte del Viaggio'}
+        />
+        <Numero valore={p.stat.comboMax} etichetta="miglior combo" />
       </div>
 
       {/* Medaglie */}
-      <h3 className="mt-6 text-2xl font-semibold text-panna-50">
-        Medaglie <span className="text-base text-panna-100/60">{prese}/{MEDAGLIE.length}</span>
+      <h3 className="titolo mt-6 text-2xl font-semibold text-panna-50">
+        Medaglie{' '}
+        <span className="text-base text-panna-100/60">
+          {prese}/{MEDAGLIE.length}
+        </span>
       </h3>
       <ul className="mt-3 grid grid-cols-1 gap-2">
         {MEDAGLIE.map((m) => {
@@ -108,13 +157,17 @@ export function Profilo() {
           const v = m.valore(dati);
           const soglia = prossimaSoglia(m, dati);
           return (
-            <li key={m.id} className="flex items-center gap-3 rounded-2xl bg-panna-100 px-3 py-2.5 text-inchiostro shadow">
+            <li
+              key={m.id}
+              className="flex items-center gap-3 rounded-2xl bg-panna-100 px-3 py-2.5 text-inchiostro shadow"
+            >
               <Medaglione icona={m.icona} grado={g} />
               <div className="min-w-0 flex-1">
-                <div className="flex items-baseline justify-between gap-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-2">
                   <span className="titolo text-lg font-semibold">{m.nome}</span>
-                  <span className="text-xs text-inchiostro-chiaro tabular-nums">
-                    {g === 3 ? 'oro ✓' : `${Math.min(v, soglia)}/${soglia}`}
+                  <span className="text-xs font-bold text-inchiostro-chiaro tabular-nums">
+                    {g > 0 && NOMI_GRADO[g]}
+                    {g === 3 ? ' ✓' : `${g ? ' · ' : ''}${Math.min(v, soglia)}/${soglia}`}
                   </span>
                 </div>
                 <p className="text-sm text-inchiostro-chiaro">{m.descrizione.replace('{n}', String(soglia))}</p>
@@ -123,7 +176,9 @@ export function Profilo() {
                     <span key={s} className="h-1.5 flex-1 overflow-hidden rounded-full bg-panna-200">
                       <span
                         className="block h-full rounded-full bg-oro-500"
-                        style={{ width: `${Math.min(1, Math.max(0, (v - (m.soglie[i - 1] ?? 0)) / (s - (m.soglie[i - 1] ?? 0)))) * 100}%` }}
+                        style={{
+                          width: `${Math.min(1, Math.max(0, (v - (m.soglie[i - 1] ?? 0)) / (s - (m.soglie[i - 1] ?? 0)))) * 100}%`,
+                        }}
                       />
                     </span>
                   ))}
@@ -135,37 +190,50 @@ export function Profilo() {
       </ul>
 
       {/* Bravura per gioco */}
-      <h3 className="mt-6 text-2xl font-semibold text-panna-50">Bravura</h3>
-      <Scheda className="mt-3">
-        <ul className="flex flex-col gap-2.5">
-          {ORDINE_GIOCHI.filter((g) => giocoSbloccato(g, p.stelleLivelli)).map((g) => {
-            const b = p.bravura[g] ?? 0;
-            return (
-              <li key={g} className="flex items-center gap-3">
-                <IconaGioco gioco={g} className="h-9 w-9" />
-                <span className="min-w-0 flex-1">
-                  <span className="flex justify-between text-sm">
-                    <span className="truncate">{GIOCHI[g].titolo}</span>
-                    <span className="font-bold tabular-nums">{b.toFixed(1)}</span>
+      <h3 className="titolo mt-6 text-2xl font-semibold text-panna-50">Difficoltà dei classici</h3>
+      {!Object.keys(p.bravura).length && <p>Gioca in Sala giochi per scoprire il tuo livello.</p>}
+      {!!Object.keys(p.bravura).length && (
+        <Scheda className="mt-3">
+          <ul className="flex flex-col gap-2.5">
+            {ORDINE_GIOCHI.filter((g) => p.bravura[g] !== undefined).map((g) => {
+              const b = p.bravura[g] ?? 0;
+              return (
+                <li key={g} className="flex items-center gap-3">
+                  <IconaGioco gioco={g} className="h-9 w-9" />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex justify-between text-sm">
+                      <span className="truncate">{GIOCHI[g].titolo}</span>
+                      <span className="font-bold tabular-nums">{b.toFixed(1)}</span>
+                    </span>
+                    <span className="mt-1 block h-2 overflow-hidden rounded-full bg-panna-200">
+                      <span className="block h-full rounded-full bg-oro-500" style={{ width: `${b * 10}%` }} />
+                    </span>
                   </span>
-                  <span className="mt-1 block h-2 overflow-hidden rounded-full bg-panna-200">
-                    <span className="block h-full rounded-full bg-oro-500" style={{ width: `${b * 10}%` }} />
-                  </span>
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </Scheda>
+                </li>
+              );
+            })}
+          </ul>
+        </Scheda>
+      )}
 
-      <Impostazioni />
+      <div className="mt-5">
+        <Installa />
+      </div>
       <details className="mt-5 rounded-2xl bg-panna-50/10 p-4 text-sm leading-relaxed">
         <summary className="cursor-pointer font-bold text-panna-50">Privacy e salvataggi</summary>
-        <p className="mt-3">Matemagica salva progressi e preferenze su questo dispositivo. Il browser e l’app Android hanno salvataggi separati. Puoi azzerare il profilo con “Cancella i progressi”.</p>
-        <p className="mt-2">Non servono account. Il gioco non usa pubblicità o strumenti di analisi. Quando scegli di condividere un risultato, decidi tu a chi inviarlo.</p>
-        <p className="mt-2">{location.hostname === 'appassets.androidplatform.net' ?
-          'Questa versione Android contiene tutti i giochi e funziona senza Internet.' :
-          'Il sito è ospitato su Vercel. Per consegnare i file al browser, il servizio riceve informazioni tecniche sulla connessione, incluso l’indirizzo IP.'}</p>
+        <p className="mt-3">
+          Matemagica salva progressi e preferenze su questo dispositivo. Il browser e l’app Android hanno salvataggi
+          separati. Puoi azzerare il profilo con “Cancella i progressi”.
+        </p>
+        <p className="mt-2">
+          Non servono account. Il gioco non usa pubblicità o strumenti di analisi. Quando scegli di condividere un
+          risultato, decidi tu a chi inviarlo.
+        </p>
+        <p className="mt-2">
+          {location.hostname === 'appassets.androidplatform.net'
+            ? 'Questa versione Android contiene tutti i giochi e funziona senza Internet.'
+            : 'Il sito è ospitato su Vercel. Per consegnare i file al browser, il servizio riceve informazioni tecniche sulla connessione, incluso l’indirizzo IP.'}
+        </p>
       </details>
     </div>
   );
@@ -207,11 +275,15 @@ function Calendario({ giorni, oggi }: { giorni: string[]; oggi: string }) {
               title={g}
               className={[
                 'flex aspect-square items-center justify-center rounded-lg text-[11px] tabular-nums',
-                on ? 'bg-oro-400 font-bold text-inchiostro' : futuro ? 'bg-transparent text-panna-200' : 'bg-panna-200/60 text-inchiostro-chiaro',
+                on
+                  ? 'bg-oro-400 font-bold text-inchiostro'
+                  : futuro
+                    ? 'bg-transparent text-panna-200'
+                    : 'bg-panna-200/60 text-inchiostro-chiaro',
                 g === oggi ? 'ring-2 ring-notte-800' : '',
               ].join(' ')}
             >
-              {on ? '🔥' : Number(g.slice(8))}
+              {Number(g.slice(8))}
             </span>
           );
         })}
@@ -232,13 +304,13 @@ function Impostazioni() {
 
   return (
     <>
-      <h3 className="mt-6 text-2xl font-semibold text-panna-50">Impostazioni</h3>
+      <h3 className="titolo mt-6 text-2xl font-semibold text-panna-50">Impostazioni</h3>
       <Scheda className="mt-3 flex flex-col gap-1 p-2">
         <Interruttore etichetta="Suoni" acceso={!muto} onCambia={(v) => setMuto(!v)} />
         <Interruttore etichetta="Vibrazione" acceso={vibrazione} onCambia={setVibrazione} />
         <div className="px-3 py-2">
           <p className="mb-2">Obiettivo del giorno</p>
-          <div className="flex gap-2" role="radiogroup" aria-label="Obiettivo del giorno">
+          <div className="grid gap-2 min-[365px]:grid-cols-3" role="radiogroup" aria-label="Obiettivo del giorno">
             {OBIETTIVI.map((o) => (
               <button
                 key={o.partite}
@@ -248,7 +320,7 @@ function Impostazioni() {
                   suona('tap');
                   setObiettivo(o.partite);
                 }}
-                className={`flex-1 rounded-2xl px-2 py-2 text-sm ${obiettivo === o.partite ? 'bg-oro-400 font-bold' : 'bg-panna-50 text-inchiostro-chiaro'}`}
+                className={`flex min-h-11 items-center justify-between rounded-2xl px-3 py-2 text-sm min-[365px]:block min-[365px]:px-0 ${obiettivo === o.partite ? 'bg-oro-400 font-bold' : 'bg-panna-50 text-inchiostro-chiaro'}`}
               >
                 {o.nome}
                 <span className="block text-xs">
@@ -259,26 +331,33 @@ function Impostazioni() {
           </div>
         </div>
       </Scheda>
-      <div className="mt-6 text-center">
+      <div className="mt-2 text-center">
         {conferma === 0 ? (
-          <button onClick={() => setConferma(1)} className="text-sm text-panna-100/70 underline underline-offset-4">
+          <button
+            onClick={() => setConferma(1)}
+            className="min-h-11 text-sm text-panna-100 underline underline-offset-4"
+          >
             Cancella i progressi
           </button>
         ) : (
           <Scheda className="text-center">
             <p className="font-bold">Cancellare tutto?</p>
-            <p className="mt-1 text-sm text-inchiostro-chiaro">Concerto, stelle, livelli, carte, medaglie e fiamma. Non si torna indietro.</p>
+            <p className="mt-1 text-sm text-inchiostro-chiaro">
+              Perderai i progressi di tutti i giochi, le carte e le medaglie. Anche le preferenze torneranno ai valori
+              iniziali. Non puoi annullare questa scelta.
+            </p>
             <div className="mt-3 flex justify-center gap-3">
-              <button onClick={() => setConferma(0)} className="rounded-full bg-panna-50 px-5 py-2 font-bold">
+              <button onClick={() => setConferma(0)} className="min-h-11 rounded-full bg-panna-50 px-3 py-2 font-bold">
                 No, tienili
               </button>
               <button
                 onClick={() => {
-                  localStorage.removeItem(CHIAVE);
+                  for (const k of [CHIAVE, CHIAVE_DOPPIO, 'matemagica-sosta-v1']) memoria.removeItem(k);
                   azzera();
+                  setConferma(0);
                   window.scrollTo(0, 0);
                 }}
-                className="rounded-full bg-pericolo-600 px-5 py-2 font-bold text-panna-50"
+                className="min-h-11 rounded-full bg-pericolo-600 px-3 py-2 font-bold text-panna-50"
               >
                 Sì, cancella
               </button>
@@ -290,7 +369,15 @@ function Impostazioni() {
   );
 }
 
-function Interruttore({ etichetta, acceso, onCambia }: { etichetta: string; acceso: boolean; onCambia: (v: boolean) => void }) {
+function Interruttore({
+  etichetta,
+  acceso,
+  onCambia,
+}: {
+  etichetta: string;
+  acceso: boolean;
+  onCambia: (v: boolean) => void;
+}) {
   return (
     <button
       role="switch"
@@ -303,7 +390,9 @@ function Interruttore({ etichetta, acceso, onCambia }: { etichetta: string; acce
     >
       <span>{etichetta}</span>
       <span className={`relative h-7 w-12 rounded-full transition-colors ${acceso ? 'bg-oro-500' : 'bg-panna-200'}`}>
-        <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-panna-50 shadow transition-[left] ${acceso ? 'left-[1.4rem]' : 'left-0.5'}`} />
+        <span
+          className={`absolute top-0.5 h-6 w-6 rounded-full bg-panna-50 shadow transition-[left] ${acceso ? 'left-[1.4rem]' : 'left-0.5'}`}
+        />
       </span>
     </button>
   );

@@ -1,30 +1,43 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { suona } from '@/audio/sfx';
 import { nomeTappa } from '@/content/sentiero';
 import { OBIETTIVI, avanzamento, completata, giornataVuota, missioniDel } from '@/profilo/giornata';
-import { giornoLocale, statoFiamma } from '@/profilo/progressione';
+import { giornoLocale } from '@/profilo/progressione';
 import { useProfilo } from '@/profilo/store';
 import { Icona, Scheda } from './kit';
 import { livelloCorrente } from './progressi';
 import { SfidaDelGiorno } from './SfidaDelGiorno';
 
-/** Barra in cima: fiamma, stelle, il cerchio "Oggi" (obiettivo + missioni), suono. */
+/** I contatori completi sono nel profilo. */
 export function Intestazione({ onSfida }: { onSfida: () => void }) {
-  const streak = useProfilo((p) => p.streak);
   const muto = useProfilo((p) => p.muto);
   const setMuto = useProfilo((p) => p.setMuto);
   const stelleLivelli = useProfilo((p) => p.stelleLivelli);
   const giornataSalvata = useProfilo((p) => p.giornata);
   const obiettivo = useProfilo((p) => p.benvenuto.obiettivo);
   const setObiettivo = useProfilo((p) => p.setObiettivo);
-  const salvaFiamma = useProfilo((p) => p.salvaFiamma);
   const [aperta, setAperta] = useState(false);
+  const anello = useRef<HTMLButtonElement>(null);
+  const pannello = useRef<HTMLDialogElement>(null);
+
+  useLayoutEffect(() => {
+    const dialogo = pannello.current;
+    if (!aperta || !dialogo) return;
+    const origine = anello.current;
+    const pagina = document.documentElement;
+    const scorrimento = pagina.style.overflow;
+    // showModal esclude i giochi sottostanti anche dalla navigazione da tastiera.
+    dialogo.showModal();
+    pagina.style.overflow = 'hidden';
+    return () => {
+      dialogo.close();
+      pagina.style.overflow = scorrimento;
+      origine?.focus({ preventScroll: true });
+    };
+  }, [aperta]);
 
   const oggi = giornoLocale(new Date());
   const giornata = giornataSalvata.giorno === oggi ? giornataSalvata : giornataVuota(oggi);
-  const { giorni: fiamma, protetta } = statoFiamma(streak, oggi, salvaFiamma);
-  const giocatoOggi = streak.ultimoGiorno === oggi;
-  const stelle = Object.values(stelleLivelli).reduce<number>((s, n) => s + n, 0);
   const missioni = missioniDel(oggi);
   const fatte = missioni.filter((m) => completata(m, giornata)).length;
   const quota = Math.min(1, giornata.partite / obiettivo);
@@ -33,18 +46,17 @@ export function Intestazione({ onSfida }: { onSfida: () => void }) {
   return (
     <>
       <header className="barra sticky top-0 z-30 flex items-center gap-2">
-        <img className="mr-auto h-12" alt="Matemagica" src="/citta/marca.webp"/>
-        {fiamma > 0 && <span className="titolo text-sm font-bold" aria-label={fiamma + ' giorni di fila'}>
-          <span aria-hidden className={giocatoOggi ? '' : 'opacity-60 grayscale'}>{protetta ? '🧊' : '🔥'}</span> {fiamma}
-        </span>}
-        <span className="titolo text-sm font-bold" aria-label={stelle + ' stelle'}><span className="text-oro-400">★</span> {stelle}</span>
+        <span className="nt-firma mr-auto">Matemagica</span>
         <button
+          ref={anello}
+          aria-haspopup="dialog"
+          aria-expanded={aperta}
           onClick={() => {
             suona('tap');
             setAperta(true);
           }}
           className="relative -m-1 h-12 w-12 p-1"
-          aria-label={`Oggi: ${giornata.partite} partite su ${obiettivo}, ${fatte} missioni su 3`}
+          aria-label={`Oggi, ${giornata.partite} ${giornata.partite === 1 ? 'partita' : 'partite'} su ${obiettivo}, ${fatte} ${fatte === 1 ? 'missione' : 'missioni'} su 3`}
         >
           <Anello quota={quota} />
           <span className="titolo absolute inset-0 flex items-center justify-center text-sm font-semibold text-panna-50">
@@ -57,40 +69,64 @@ export function Intestazione({ onSfida }: { onSfida: () => void }) {
       </header>
 
       {aperta && (
-        <div className="fixed inset-0 z-40 flex items-end bg-notte-950/60 backdrop-blur-sm" onClick={() => setAperta(false)}>
-          <div className="animate-sale mx-auto max-h-[92dvh] w-full max-w-md overflow-y-auto p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]" onClick={(e) => e.stopPropagation()}>
+        <dialog
+          ref={pannello}
+          aria-labelledby="titolo-oggi"
+          className="fixed inset-0 m-auto mb-0 max-h-[92dvh] w-full max-w-md overflow-y-auto overscroll-contain border-0 bg-transparent p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop:bg-notte-950/60 backdrop:backdrop-blur-sm [&_button:focus-visible]:outline-inchiostro!"
+          onCancel={(e) => { e.preventDefault(); setAperta(false); }}
+          onClick={(e) => { if (e.target === e.currentTarget) setAperta(false); }}
+          onKeyDown={(e) => {
+            if (e.key !== 'Tab' || e.ctrlKey || e.metaKey || e.altKey) return;
+            const comandi = e.currentTarget.querySelectorAll<HTMLElement>('button:enabled, input:checked, a[href]');
+            const primo = comandi[0];
+            const ultimo = comandi[comandi.length - 1];
+            if (primo && ultimo && e.target === (e.shiftKey ? primo : ultimo)) {
+              e.preventDefault();
+              (e.shiftKey ? ultimo : primo).focus();
+            }
+          }}
+        >
+          <div className="animate-sale">
             <Scheda className="p-5">
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3">
                 <div className="relative h-16 w-16 shrink-0">
                   <Anello quota={quota} scuro />
                   <span className="titolo absolute inset-0 flex items-center justify-center text-lg font-semibold">
                     {Math.min(giornata.partite, obiettivo)}/{obiettivo}
                   </span>
                 </div>
-                <div>
-                  <h2 className="text-2xl font-semibold">Oggi</h2>
+                <div className="flex-1">
+                  <h2 id="titolo-oggi" className="text-2xl font-semibold">Oggi</h2>
                   <p className="text-inchiostro-chiaro">
-                    {quota >= 1 ? 'Obiettivo del giorno raggiunto!' : `Obiettivo: ${obiettivo} ${obiettivo === 1 ? 'partita' : 'partite'}`}
+                    {quota >= 1 ? 'Obiettivo del giorno raggiunto!' : `Gioca ${obiettivo} ${obiettivo === 1 ? 'partita' : 'partite'}`}
                   </p>
                 </div>
+                <button
+                  type="button"
+                  aria-label="Chiudi il pannello di oggi"
+                  className="grid size-11 shrink-0 place-items-center rounded-full bg-panna-50"
+                  onClick={() => setAperta(false)}
+                >
+                  <Icona nome="chiudi" />
+                </button>
               </div>
               <div className="mt-4 flex gap-2" role="radiogroup" aria-label="Obiettivo del giorno">
                 {OBIETTIVI.map((o) => (
-                  <button
-                    key={o.partite}
-                    role="radio"
-                    aria-checked={obiettivo === o.partite}
-                    onClick={() => {
-                      suona('tap');
-                      setObiettivo(o.partite);
-                    }}
-                    className={`flex-1 rounded-2xl px-2 py-2 text-sm ${
-                      obiettivo === o.partite ? 'bg-oro-400 font-bold' : 'bg-panna-50 text-inchiostro-chiaro'
-                    }`}
-                  >
-                    {o.nome}
-                    <span className="block text-xs">{o.durata.replace(' al giorno', '')}</span>
-                  </button>
+                  <label key={o.partite} className="relative min-w-0 flex-1 cursor-pointer text-center">
+                    <input
+                      type="radio"
+                      name="obiettivo-oggi"
+                      value={o.partite}
+                      className="peer sr-only"
+                      checked={obiettivo === o.partite}
+                      onChange={() => { suona('tap'); setObiettivo(o.partite); }}
+                    />
+                    <span className="block rounded-2xl bg-panna-50 py-2 text-[clamp(12px,3.8vw,14px)] text-inchiostro-chiaro peer-checked:bg-oro-400 peer-checked:font-bold peer-checked:text-inchiostro peer-focus:outline-2 peer-focus:outline-offset-2 peer-focus:outline-inchiostro">
+                      {o.nome}
+                      <span className="sr-only"> · {o.partite} {o.partite === 1 ? 'partita' : 'partite'} · </span>
+                      <span className="block text-xs">{o.durata.replace(' al giorno', '')}</span>
+                    </span>
+                  </label>
                 ))}
               </div>
               <h3 className="mt-5 text-lg font-semibold">Missioni del giorno</h3>
@@ -121,11 +157,10 @@ export function Intestazione({ onSfida }: { onSfida: () => void }) {
               </div>
               <p className="mt-4 text-center text-sm text-inchiostro-chiaro">
                 {tappa <= 8 ? 'Tappa ' + tappa + ' di 8' : nomeTappa(tappa)}
-                {salvaFiamma > 0 && ` · 🧊 ×${salvaFiamma}`}
               </p>
             </Scheda>
           </div>
-        </div>
+        </dialog>
       )}
     </>
   );

@@ -1,9 +1,9 @@
-import { StrictMode } from 'react';
+import { StrictMode, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import App from './App.tsx';
-import { StratoScoppi } from './anim/scoppi.tsx';
-import { Prove } from './dev/Prove.tsx';
+
+const Prove = import.meta.env.DEV ? lazy(async () => ({default:(await import('./dev/Prove.tsx')).Prove})) : null;
 import { Attrezzi } from './ui/Attrezzi.tsx';
 import { useProfilo } from './profilo/store';
 
@@ -23,13 +23,11 @@ if (!root) throw new Error('#root non trovato');
 
 createRoot(root).render(
   <StrictMode>
-    {import.meta.env.DEV && prova ? (
-      <Prove quale={prova} />
+    {Prove && prova ? (
+      <Suspense><Prove quale={prova} /></Suspense>
     ) : (
       <>
         <App />
-        {/* Gli scoppi (es. la stella sul monumento) vivono sopra tutte le schermate: uno strato solo. */}
-        <StratoScoppi />
         {/* Da capo / Salta livello: solo per le prove, con ?dev nel link. */}
         {import.meta.env.DEV && <Attrezzi />}
       </>

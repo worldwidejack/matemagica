@@ -3,11 +3,11 @@ progetto: Matemagica
 stato: attivo
 aggiornato: 2026-12-12
 dettaglio: CLAUDE.md
-rimasti: Due confronti sulla bilancia danno i numeri per centrare il bersaglio
-primo_passo: Provare il ritmo del secondo giro e la voglia di trovare una nuova soluzione
+rimasti: Doppio centro apre sul numero di oggi, da risolvere da soli o in due
+primo_passo: Osservare su telefono chi cerca il secondo conto e chi passa il gioco a un amico
 ---
 ## Siamo arrivati a
-[Gioca](https://matemagica-teal.vercel.app/gioca?gioco=giro) apre una partita senza timer. Si raccolgono due numeri, poi si usano le quattro operazioni per arrivare al bersaglio. I giochi originali sono disponibili separatamente in Giochi.
+[Gioca](https://matemagica-teal.vercel.app/gioca) apre il rompicapo del giorno con due soluzioni, ripresa e passaggio del telefono a conto coperto. Il gioco libero e il Giro sulla bilancia restano a portata di mano, gli ultimi sette giorni e i classici sono nel menu.
 
 ## Prossimo passo
-Valutare su telefono quanto viene spontaneo iniziare un secondo giro o cercare una soluzione alternativa. Tarare i confronti e il passaggio a quattro numeri.
+Provare su iPhone e Android fisici con persone nuove. Osservare il primo gesto, la voglia di cercare il bis e il passaggio a quattro tessere prima di modificare difficoltà e indizi.

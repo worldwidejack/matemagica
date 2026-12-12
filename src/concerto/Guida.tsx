@@ -1,14 +1,14 @@
 import './recita.css';
-import {useEffect,useRef,useState,type ReactNode} from 'react';
+import {useEffect,useRef,useState,useSyncExternalStore,type ReactNode} from 'react';
 import {Micio,type Posa} from '@/citta/Attori';
 import {menoMovimento} from '@/anim/orologio';
 import {suona} from '@/audio/sfx';
 import {Esempio} from './Esempio';
 
-type Evento = 'ciao'|'pensa'|'bene'|'male'|'festa'|'aiuto'|'tiro';
+type Evento = 'ciao'|'pensa'|'bene'|'male'|'festa'|'aiuto'|'tiro'|'attesa'|'preso'|'dubbio';
 type Battuta = {tipo:Evento; numero:number};
-export function useReazione(){
-  const [evento,registra]=useState<Battuta>({tipo:'ciao',numero:0});
+export function useReazione(inizio:Evento='ciao'){
+  const [evento,registra]=useState<Battuta>({tipo:inizio,numero:0});
   function reagisci(tipo:Evento){registra(v=>({tipo,numero:v.numero+1}))}
   return {evento,reagisci};
 }
@@ -16,6 +16,9 @@ export function useReazione(){
 // Unità di due fotogrammi a 24 fps. Le pose tornano al riposo anche
 // se il testo del suggerimento rimane visibile.
 const sequenze:Record<Evento,[Posa,number][]>={
+  attesa:[['riposo',10],['conta',8],['chiude',1]],
+  preso:[['riposo',2],['chiude',1],['complice',5]],
+  dubbio:[['conta',4],['chiude',1],['oops',9]],
   ciao:[['chiude',1],['saluto',12],['complice',4],['chiude',1]],
   pensa:[['conta',10],['chiude',1]],
   bene:[['chiude',1],['complice',7],['saluto',2]],
@@ -39,13 +42,25 @@ function Sorpresa({gioco}:{gioco:number}){
   </svg>;
   return null;
 }
-export function Attore({tipo,numero=0,sguardo=0,busto=false,premio,numeri=false}:{
-  tipo:Evento;numero?:number;sguardo?:number;busto?:boolean;premio?:number;numeri?:boolean
+// La posa ferma comunica l'intenzione, evitando i passaggi di mezzo
+// come il sobbalzo prima di ricontrollare un errore.
+const ferme:Record<Evento,Posa>={
+  attesa:'riposo',preso:'complice',dubbio:'conta',ciao:'riposo',pensa:'conta',
+  bene:'complice',male:'oops',festa:'evviva',aiuto:'indica',tiro:'conta',
+};
+function ascoltaMovimento(cambia:()=>void){
+  const media=matchMedia('(prefers-reduced-motion: reduce)');
+  media.addEventListener('change',cambia);
+  return ()=>media.removeEventListener('change',cambia);
+}
+export function Attore({tipo,numero=0,sguardo=0,busto=false,premio,numeri=false,inGiro=false}:{
+  tipo:Evento;numero?:number;sguardo?:number;busto?:boolean;premio?:number;numeri?:boolean;inGiro?:boolean
 }){
   const [disegno,cambia]=useState<Posa>('riposo');
-  const posa=menoMovimento()?(tipo==='pensa'?'conta':sequenze[tipo][1]![0]):disegno;
+  const ridotto=useSyncExternalStore(ascoltaMovimento,menoMovimento,menoMovimento);
+  const posa=ridotto?ferme[tipo]:disegno;
   useEffect(()=>{
-    if(menoMovimento())return;
+    if(ridotto)return;
     const timer:number[]=[];
     let t=0;
     const copione=premio===undefined?sequenze[tipo]:[...sequenze.festa.slice(0,4),...bis[premio]!];
@@ -55,13 +70,13 @@ export function Attore({tipo,numero=0,sguardo=0,busto=false,premio,numeri=false}
     }
     timer.push(window.setTimeout(()=>cambia('riposo'),t));
     return ()=>timer.forEach(id=>clearTimeout(id));
-  },[numero,tipo,premio]);
+  },[numero,tipo,premio,ridotto]);
   return <div className={'interprete '+(busto?'primo-piano':'tutto-intero')}>
-    <Micio posa={posa} sguardo={sguardo} busto={busto} ospite={premio===2}/>
-    {premio!==undefined&&<Sorpresa gioco={premio}/>}
+    <Micio posa={posa} sguardo={sguardo} busto={busto} ospite={premio===2} inGiro={inGiro}/>
+    {!inGiro&&premio!==undefined&&<Sorpresa gioco={premio}/>}
     {posa==='occhi'&&<i aria-hidden className="sobbalzo">!</i>}
     {posa==='indica'&&<i aria-hidden className="idea">✦</i>}
-    {posa==='evviva'&&<div aria-hidden className="note-in-aria"><i>{numeri?'÷':'♪'}</i><i>{numeri?'×':'♫'}</i><i>{numeri?'+':'♪'}</i></div>}
+    {!ridotto&&posa==='evviva'&&<div aria-hidden className="note-in-aria"><i>{numeri?'÷':'♪'}</i><i>{numeri?'×':'♫'}</i><i>{numeri?'+':'♪'}</i></div>}
   </div>;
 }
 
