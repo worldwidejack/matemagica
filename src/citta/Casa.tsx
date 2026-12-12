@@ -6,6 +6,7 @@ import { useProfilo } from '@/profilo/store';
 import { livelloAperto, livelloCorrente } from '@/ui/progressi';
 import { SENTIERO, nomeTappa, type Livello } from '@/content/sentiero';
 import { GIOCHI } from '@/games/registro';
+import { aperta, leggi, prossima, TITOLI } from '@/concerto/regole';
 import { Freccia, Micio, Passero } from './Attori';
 
 type Viaggio = { entra: (l: Livello) => void; indietro: () => void };
@@ -33,16 +34,14 @@ export function Palco({ felice = false, sguardo = 1, salto = false, onTocco }: {
   </div>;
 }
 
-export function Casa({ entra, mappa, oggi, libreria, profilo }: Pick<Viaggio,'entra'> & {
-  mappa: () => void; oggi: () => void; libreria: () => void; profilo: () => void
+export function Casa({ concerto, mappa, libreria, profilo }: {
+  concerto: (avvio:'gioca'|'mappa') => void; mappa: () => void; libreria: () => void; profilo: () => void
 }) {
-  const stelle = useProfilo(p => p.stelleLivelli);
-  const record = useProfilo(p => p.record.stormo);
-  const corrente = livelloCorrente(stelle);
+  const spartito = leggi();
+  const completo = aperta(spartito)===3;
+  const nuovo = !Object.keys(spartito).length;
   const [sera, setSera] = useState(false);
   const [volo, setVolo] = useState(false);
-  const l = SENTIERO[record === undefined ? 0 : corrente]!;
-  const nuovo = l.numero === 1;
   const [lancio, setLancio] = useState(false);
   const timer = useRef<number>(0);
   useEffect(()=>()=>window.clearTimeout(timer.current),[]);
@@ -55,7 +54,7 @@ export function Casa({ entra, mappa, oggi, libreria, profilo }: Pick<Viaggio,'en
     window.clearTimeout(timer.current);
     timer.current=window.setTimeout(()=> {
       setVolo(false);
-      if (gioca) entra(l);
+      if (gioca) concerto('gioca');
     }, gioca ? (matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 460) : 790);
   }
   return <div className={'citta casa'+(lancio?' lancio':'')}>
@@ -69,13 +68,13 @@ export function Casa({ entra, mappa, oggi, libreria, profilo }: Pick<Viaggio,'en
     <div className="platea">
       <button className="sipario" onClick={()=>tocca(true)}>
         <svg width="24" height="28" viewBox="0 0 24 28" aria-hidden><path fill="currentColor" d="M3 4Q3 0 7 2L22 12Q25 14 22 16L7 26Q3 28 3 24Z"/></svg>
-        {nuovo?'Gioca':corrente===40?'Tra le stelle':'Continua'}
+        {nuovo?'Gioca':completo?'Dirigi':'Continua'}
       </button>
-      {!nuovo && <span className="prossima">Livello {l.numero} · {GIOCHI[l.gioco].titolo}</span>}
+      <span className="prossima">{nuovo||completo?'Il concerto della luna':'Isola '+(aperta(spartito)+1)+' · '+TITOLI[prossima(spartito)]}</span>
     </div>
     <nav className="buca">
       <button onClick={mappa}><Icona nome="mappa"/>Viaggio</button>
-      <button onClick={oggi}><Icona nome="calendario"/>Sfida di oggi</button>
+      <button onClick={()=>concerto('mappa')}><Icona nome="stella"/>Isole</button>
       <button onClick={libreria}><Icona nome="fulmine"/>Giochi</button>
     </nav>
   </div>;

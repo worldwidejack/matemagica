@@ -14,6 +14,7 @@ import { DueStrade } from '@/due/DueStrade';
 import { Icona } from '@/ui/kit';
 import { Palestra } from '@/ui/Palestra';
 import { SpiegazioneSchermo, StoriaSchermo } from '@/ui/Schede';
+import { Concerto } from '@/concerto/Concerto';
 import { Casa, Mappa } from '@/citta/Casa';
 import '@/citta/scena.css';
 import { Profilo } from '@/ui/Profilo';
@@ -28,6 +29,7 @@ type Scheda = 'sentiero' | 'palestra' | 'collezione' | 'profilo';
 type Schermata =
   | { tipo: 'due' }
   | { tipo: 'mappa' }
+  | { tipo: 'concerto'; avvio:'mappa'|'gioca' }
   | { tipo: 'scheda'; scheda: Scheda }
   | { tipo: 'spiegazione'; gioco: GameId; poi: Schermata }
   | { tipo: 'partita'; gioco: GameId; livello?: string; sfida?: string; salto?: number }
@@ -124,10 +126,11 @@ export default function App() {
     suona('tap');
     gioca(l.gioco,l.id);
   };
+  if (cima.tipo === 'concerto') return <Colonna piena><Concerto avvio={cima.avvio} esci={nav.chiudi}/></Colonna>;
   if (cima.tipo === 'mappa') return <Colonna piena><Mappa entra={entra} indietro={nav.chiudi}/></Colonna>;
   const query = new URLSearchParams(location.search);
   if (cima.tipo === 'scheda' && cima.scheda === 'sentiero' && !query.has('paese') && !query.has('isole')) {
-    return <Colonna piena><Casa entra={entra} mappa={()=>nav.apri({tipo:'mappa'})} oggi={giocaSfida}
+    return <Colonna piena><Casa concerto={avvio=>nav.apri({tipo:'concerto',avvio})} mappa={()=>nav.apri({tipo:'mappa'})}
       libreria={()=>nav.apri({tipo:'scheda',scheda:'palestra'})} profilo={()=>nav.apri({tipo:'scheda',scheda:'profilo'})}/></Colonna>;
   }
 
