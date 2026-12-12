@@ -1,3 +1,4 @@
+import { Stormo } from '@/citta/Stormo';
 import type { FC } from 'react';
 import { ArcadeShell } from '@/engine/ArcadeShell';
 import { PuzzleShell } from '@/engine/PuzzleShell';
@@ -31,6 +32,7 @@ export type VoceGioco = {
 };
 
 export const GIOCHI: Record<GameId, VoceGioco> = {
+  stormo: { id: 'stormo', titolo: 'Sul filo', icona: '≈', tipo: 'rompicapo', fluido: true, Play: Stormo },
   'piu-grande': {
     id: 'piu-grande',
     titolo: piuGrande.title,
@@ -130,7 +132,7 @@ export const GIOCHI: Record<GameId, VoceGioco> = {
 };
 
 /** Ordine di presentazione in Palestra. */
-export const ORDINE_GIOCHI: GameId[] = ['piu-grande', 'coppie', 'catena', 'stima', 'bersaglio', 'bilancia', 'regola', 'quadrato', 'divisori', 'aree', 'sudoku'];
+export const ORDINE_GIOCHI: GameId[] = ['stormo', 'piu-grande', 'coppie', 'catena', 'stima', 'bersaglio', 'bilancia', 'regola', 'quadrato', 'divisori', 'aree', 'sudoku'];
 
 /** I giochi arcade che il Lampo misto mescola: si apre quando ne hai sbloccati almeno due. */
 export const GIOCHI_DEL_MISTO: GameId[] = ['piu-grande', 'coppie', 'catena', 'stima'];

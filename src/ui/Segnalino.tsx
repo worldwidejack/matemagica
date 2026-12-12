@@ -13,6 +13,7 @@ import seg from '../../public/paese/seg/seg.json';
 export type Famiglia = 'fiore-a' | 'fiore-b' | 'cristallo' | 'cerchio' | 'pulsante';
 
 export const FAMIGLIA_DI: Record<GameId, Famiglia> = {
+  stormo: 'fiore-b',
   'piu-grande': 'fiore-a',
   coppie: 'fiore-a',
   misto: 'fiore-a',

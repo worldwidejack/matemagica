@@ -16,7 +16,8 @@ import {
 } from './regole';
 import { Risultato } from './Risultato';
 import { FineLuogo } from '@/ui/FineLuogo';
-import { Luogo } from '@/ui/Luogo';
+import { Icona } from '@/ui/kit';
+import { Micio } from '@/citta/Attori';
 import { suona, vibra } from '@/audio/sfx';
 import { quesitoNuovo, rngConSeme, type Rng } from './caso';
 import type { RiepilogoPartita } from '@/profilo/store';
@@ -346,7 +347,7 @@ export function ArcadeShell<R, A>({
     viaRif.current();
     return pulisci;
   }, [game.fluido, pulisci]);
-  const nelLuogo = !!game.fluido && luogo !== undefined && !inPalestra;
+  const nelLuogo = luogo !== undefined && !inPalestra;
 
   if (st.fase === 'fine' && fine && nelLuogo) {
     return (
@@ -356,6 +357,7 @@ export function ArcadeShell<R, A>({
         fine={fine.fine}
         riepilogo={fine.riepilogo}
         onAncora={via}
+        onCasa={() => onEsci(false)}
         onEsci={() => onEsci(true)}
       />
     );
@@ -397,7 +399,7 @@ export function ArcadeShell<R, A>({
   const View = game.View;
 
   return (
-    <div ref={campo} className="relative flex min-h-full flex-col px-4 pt-3 pb-6">
+    <div ref={campo} data-gioco={game.id} className="osservatorio relative flex min-h-full flex-col px-4">
       {/* Bagliore di sfondo: cresce col combo, il gioco "si scalda". */}
       <div
         className="pointer-events-none absolute inset-0 transition-opacity duration-500"
@@ -412,13 +414,13 @@ export function ArcadeShell<R, A>({
       )}
 
       <header className="relative flex items-center justify-between text-lg">
-        <button onClick={() => onEsci(false)} className="text-2xl text-panna-100/50" aria-label="Esci">
-          ✕
+        <button onClick={() => onEsci(false)} className="esci" aria-label="Esci">
+          <Icona nome="chiudi"/>
         </button>
         <div className="flex gap-1.5 text-2xl" aria-label={`${st.vite} vite`}>
           {Array.from({ length: PARTITA.vite }, (_, i) => (
-            <span key={i} className={i < st.vite ? 'text-magenta-400' : 'text-panna-100/15'}>
-              ◆
+            <span key={i} className={i < st.vite ? 'text-[#ff6a54]' : 'text-panna-100/25'}>
+              ♥
             </span>
           ))}
         </div>
@@ -432,15 +434,8 @@ export function ArcadeShell<R, A>({
         </div>
       </header>
 
-      {nelLuogo && (
-        <div className="relative -mx-4 mt-2">
-          <Luogo indice={luogo ?? 0} progresso={st.giuste / totale} vittorie={st.vittorie} />
-        </div>
-      )}
-
-      <div className="relative mt-2 flex items-center justify-between text-sm text-panna-100/70">
-        <span className="tabular-nums">
-          {Math.min(st.roundGiocati + (feedback ? 0 : 1), totale)} / {totale}
+      <div className="relative mt-2 flex items-center justify-between text-sm font-bold text-panna-50">
+        <span className="battuta">{etichetta} · {Math.min(st.roundGiocati + (feedback ? 0 : 1), totale)} / {totale}
         </span>
         {molt > 1 && (
           <span key={`molt-${molt}`} className="animate-pop rounded-full bg-oro-400 px-3 py-0.5 font-bold text-inchiostro">
@@ -449,11 +444,11 @@ export function ArcadeShell<R, A>({
         )}
       </div>
 
-      <div className="relative mt-3 h-2.5 overflow-hidden rounded-full bg-notte-950/50">
+      <div className="clessidra relative mt-2 h-2 overflow-hidden rounded-full bg-notte-950/50">
         {!st.revealing && !feedback && st.fase === 'gioco' && (
           <div
             key={st.nRound}
-            className="animate-timer h-full rounded-full bg-turchese-400"
+            className="animate-timer h-full rounded-full bg-oro-400"
             style={{ animationDuration: `${st.budget}ms` }}
           />
         )}
@@ -483,6 +478,10 @@ export function ArcadeShell<R, A>({
           />
         )}
       </main>
+      {game.id!=='piu-grande' && <div className="assistente" aria-hidden>
+        <Micio sguardo={st.nRound%2?1:-1} salta={st.colpoPunti===st.colpo}
+          umore={st.colpoErrore===st.colpo?'sorpreso':st.colpoPunti===st.colpo?'felice':'attento'}/>
+      </div>}
     </div>
   );
 }

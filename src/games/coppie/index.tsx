@@ -12,19 +12,19 @@ function Regola({ round }: { round: RoundCoppie }) {
     case 'somma':
       return (
         <>
-          Unisci due numeri che <b className="text-oro-400">sommati</b> fanno {n}
+          Collega le stelle che fanno {n}
         </>
       );
     case 'prodotto':
       return (
         <>
-          Unisci due numeri che <b className="text-oro-400">moltiplicati</b> fanno {n}
+          Collega le stelle con prodotto {n}
         </>
       );
     case 'differenza':
       return (
         <>
-          Unisci due numeri che <b className="text-oro-400">sottratti</b> fanno {n}
+          Collega le stelle con differenza {n}
         </>
       );
     case 'multiplo':
@@ -76,7 +76,8 @@ function Vista({ round, onHit, onMiss, onAnswer, locked, correct }: ArcadeViewPr
   const [scoppiano, setScoppiano] = useState<Set<number>>(() => new Set());
   const [linee, setLinee] = useState<{ a: Punto; b: Punto; giusta: boolean; k: number }[]>([]);
   const [rosse, setRosse] = useState<{ ids: [number, number]; k: number } | null>(null);
-  const [aiuto, setAiuto] = useState(false);
+  const [prima, scegli] = useState<number|null>(null);
+  const [unite, fissa] = useState<[Punto,Punto][]>([]);
   const k = useRef(0);
 
   const misura = () => {
@@ -115,7 +116,7 @@ function Vista({ round, onHit, onMiss, onAnswer, locked, correct }: ArcadeViewPr
     if (da === null) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     setTiro({ da, dito: p, aggancio: null, id: e.pointerId, centri: new Map(centri.current) });
-    setAiuto(false);
+
     suona('tap');
   };
   const muovi = (e: PointerEvent<HTMLDivElement>) => {
@@ -129,13 +130,20 @@ function Vista({ round, onHit, onMiss, onAnswer, locked, correct }: ArcadeViewPr
     if (!tiro || tiro.id !== e.pointerId) return;
     setTiro(null);
     const { da, aggancio } = tiro;
-    if (aggancio === null) {
-      // Un tocco senza linea: si spiega il gesto.
-      const p0 = centri.current.get(da);
-      if (p0 && Math.hypot(tiro.dito.x - p0.x, tiro.dito.y - p0.y) < raggio.current) setAiuto(true);
-      return;
-    }
-    if (locked) return;
+    const origine = centri.current.get(da);
+    const p = qui(e);
+    const a = aggancio ?? vicino(p,da,raggio.current*1.05);
+    if (a !== null) collega(da,a);
+    else if (origine && Math.hypot(p.x-origine.x,p.y-origine.y)<raggio.current) tocca(da);
+  };
+  function tocca(da:number) {
+    if (locked || scoppiano.has(da)) return;
+    if (prima === null || prima === da) scegli(prima===da ? null : da);
+    else collega(prima,da);
+  }
+  function collega(da:number,aggancio:number) {
+    if (locked || da===aggancio || scoppiano.has(da) || scoppiano.has(aggancio)) return;
+    scegli(null);
     const a = round.celle.find((c) => c.id === da);
     const b = round.celle.find((c) => c.id === aggancio);
     const pa = centri.current.get(da);
@@ -144,6 +152,9 @@ function Vista({ round, onHit, onMiss, onAnswer, locked, correct }: ArcadeViewPr
     const n = ++k.current;
     if (formano(round, a.n, b.n)) {
       setLinee((l) => [...l, { a: pa, b: pb, giusta: true, k: n }]);
+      const area = campo.current!.getBoundingClientRect();
+      const relativo = ({x,y}:Punto) => ({x:100*x/area.width,y:100*y/area.height});
+      fissa(l=>[...l,[relativo(pa),relativo(pb)]]);
       const ora = new Set(scoppiano).add(a.id).add(b.id);
       setScoppiano(ora);
       if (ora.size >= round.coppie * 2) onAnswer('fatto');
@@ -168,9 +179,9 @@ function Vista({ round, onHit, onMiss, onAnswer, locked, correct }: ArcadeViewPr
   const pA = tiro?.aggancio != null ? tiro.centri.get(tiro.aggancio) : tiro?.dito;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="coppie-stelle flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <p className="text-center text-xl text-balance">
+        <p className="regola-stelle text-center text-xl text-balance">
           <Regola round={round} />
         </p>
         {nota(round) && <p className="text-center text-sm text-balance text-panna-100/60">{nota(round)}</p>}
@@ -180,24 +191,30 @@ function Vista({ round, onHit, onMiss, onAnswer, locked, correct }: ArcadeViewPr
         onPointerDown={giu}
         onPointerMove={muovi}
         onPointerUp={su}
-        onPointerCancel={su}
-        className={`relative mx-auto grid w-full ${colonne} touch-none gap-x-4 gap-y-3 px-1 select-none ${round.celle.length > 9 ? '' : 'max-w-[290px]'}`}
+        onPointerCancel={() => setTiro(null)}
+        className={`stellario relative mx-auto grid w-full ${colonne} touch-none gap-x-4 gap-y-3 px-1 select-none ${round.celle.length > 9 ? '' : 'max-w-[290px]'}`}
       >
+        <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
+          {unite.map(([a,b],i)=><line key={i} x1={a.x+'%'} y1={a.y+'%'} x2={b.x+'%'} y2={b.y+'%'} stroke="#ffe8ab" strokeWidth="2" opacity=".8"/>)}
+        </svg>
         {round.celle.map((c) => {
           const via = tolte.has(c.id);
           const scoppia = scoppiano.has(c.id);
-          const acceso = tiro && (tiro.da === c.id || tiro.aggancio === c.id);
+          const acceso = prima===c.id || tiro && (tiro.da === c.id || tiro.aggancio === c.id);
           const errore = rosse?.ids.includes(c.id);
           return (
             <div
               key={c.id}
+              role="button" aria-label={'Stella '+c.n} aria-pressed={acceso || false} aria-hidden={via}
+              tabIndex={locked||scoppia||via?-1:0}
+              onKeyDown={e=>{ if(e.key===' ' || e.key==='Enter'){e.preventDefault();misura();tocca(c.id)} }}
               ref={(el) => {
                 if (el) gettoni.current.set(c.id, el);
                 else gettoni.current.delete(c.id);
               }}
               className={[
-                'relative z-10 flex aspect-square items-center justify-center rounded-full border-2 text-[clamp(1.3rem,6.5vw,2rem)] titolo font-semibold tabular-nums',
-                via ? 'invisible' : scoppia ? 'scoppia' : '',
+                'astro relative z-10 flex aspect-square items-center justify-center rounded-full border-2 text-[clamp(1.3rem,6.5vw,2rem)] titolo font-semibold tabular-nums',
+                via ? 'consumata' : scoppia ? 'scoppia' : '',
                 scoppia || acceso
                   ? 'border-oro-600 bg-oro-400 text-inchiostro shadow-[0_0_18px_var(--color-oro-400)]'
                   : errore
@@ -207,7 +224,7 @@ function Vista({ round, onHit, onMiss, onAnswer, locked, correct }: ArcadeViewPr
                 'transition-[background-color,box-shadow] duration-100',
               ].join(' ')}
             >
-              {c.n}
+              {via ? '✦' : c.n}
             </div>
           );
         })}
@@ -240,12 +257,11 @@ function Vista({ round, onHit, onMiss, onAnswer, locked, correct }: ArcadeViewPr
           )}
         </svg>
       </div>
-      <p className={`text-center text-sm ${aiuto ? 'font-bold text-oro-300' : 'text-panna-100/70'}`}>
-        {aiuto
-          ? 'Tieni il dito giù e tira una linea fino al compagno'
-          : `${(round.coppie * 2 - scoppiano.size) / 2} coppie da trovare · ${
-              round.tipo === 'multiplo' ? 'qualche numero resta da solo' : 'attento ai numeri senza compagno'
-            }`}
+      <p className="text-center text-base font-bold text-panna-50">
+        {prima!==null ? 'Ora tocca la sua compagna.' : scoppiano.size===0 ?
+          'Traccia una linea o toccale una alla volta.' :
+          scoppiano.size===round.coppie*2 ? 'Tutte accese!' :
+          (round.coppie - scoppiano.size/2 === 1 ? 'Manca una coppia' : 'Mancano '+(round.coppie-scoppiano.size/2)+' coppie')}
       </p>
     </div>
   );
@@ -254,13 +270,13 @@ function Vista({ round, onHit, onMiss, onAnswer, locked, correct }: ArcadeViewPr
 export const coppieMagiche: ArcadeGame<RoundCoppie, Fatto> = {
   id: 'coppie',
   mode: 'arcade',
-  title: 'Coppie magiche',
+  title: 'Coppie di stelle',
   hint: 'Tira una linea col dito fra le coppie che rispettano la regola scritta sopra la griglia: può cambiare da una griglia all’altra. Occhio: alcuni numeri non hanno compagno.',
   generate: genera,
   View: Vista,
   check: () => true,
-  timeFor: (r, d) => tempo(r, d),
-  roundPerPartita: 5,
+  timeFor: (r, d) => tempo(r, d) + Math.max(0, 5000-900*d),
+  roundPerPartita: 3,
   fluido: true,
   reazione: (giusta) => (giusta ? 450 : 1100),
 };

@@ -15,7 +15,7 @@ type Riga = { gioco: GameId; storia?: string; limiti?: Limiti; nome?: string };
 
 const ORDINE: Riga[] = [
   // ── Tappa 1: si comincia ──
-  { gioco: 'piu-grande', nome: 'Il primo confronto' },
+  { gioco: 'stormo', nome: 'Sul filo' },
   { gioco: 'coppie' },
   { gioco: 'piu-grande' },
   { gioco: 'bersaglio' },
@@ -23,7 +23,7 @@ const ORDINE: Riga[] = [
   // ── Tappa 2: arrivano i rompicapo ──
   { gioco: 'stima' },
   { gioco: 'bilancia' },
-  { gioco: 'piu-grande' },
+  { gioco: 'stormo' },
   { gioco: 'catena' },
   { gioco: 'regola', storia: 'al-khwarizmi' },
   // ── Tappa 3 ── (da qui entrano i giochi nuovi del 23/11: bozza, l'ordine lo decide papà)

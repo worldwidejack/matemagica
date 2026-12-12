@@ -7,7 +7,9 @@
 
 ## Stato
 
-**12 dicembre 2026.** Il primo gesto apre la porta componendo 10. Il viaggio ha un finale a L40 e un bis facoltativo nelle costellazioni. [Due strade](src/due/DueStrade.tsx) si apre dalla mappa o con `?due=22`. Le due persone si passano lo stesso telefono. La sfida del giorno ha una sequenza comune e solo il primo risultato conta. Le vecchie rotte di prova funzionano in sviluppo. Per Android vedi [compilazione e firma](android/README.md). Prima di cambiare l'esperienza, rileggi le [prove di prodotto](docs/ricerca/partita-12-dicembre.md) e aggiorna i test in `scripts/`.
+**12 dicembre 2026 · La città dei pendoli.** La versione corrente si apre sul titolo illustrato. Toccare il gatto cambia la luce del giorno. Il primo gioco è Sul filo, poi Coppie di stelle e Chi è più grande. Il quarto livello comprende tre fusioni di pianeti nel Numero bersaglio. La prima tappa si conclude al livello 5 con la carta illustrata di Gauss. In `src/citta/` ci sono la scena, i personaggi animati, la mappa, il gioco e gli stili. Gli atlanti di `public/citta/` si leggono per righe da sinistra a destra. Le scene precedenti sono accessibili con `?paese` e `?isole` per confronti. Gli indizi e le combinazioni di pesi si controllano con `node scripts/verifica-stormo.ts`. Continuare a sviluppare il gioco e le animazioni dei singoli livelli.
+
+**Versione precedente del 12 dicembre.** Il primo gesto apre la porta componendo 10. Il viaggio ha un finale a L40 e un bis facoltativo nelle costellazioni. [Due strade](src/due/DueStrade.tsx) si apre dalla mappa o con `?due=22`. Le due persone si passano lo stesso telefono. La sfida del giorno ha una sequenza comune e solo il primo risultato conta. Le vecchie rotte di prova funzionano in sviluppo. Per Android vedi [compilazione e firma](android/README.md). Prima di cambiare l'esperienza, rileggi le [prove di prodotto](docs/ricerca/partita-12-dicembre.md) e aggiorna i test in `scripts/`.
 
 **Storia del progetto (notte del 23/11/2026, PR #12-#18).** Jack: «rendi questa la versione ultima definitiva
 su github». `main` e il sito live sono il paese (sentiero da sinistra a destra col gatto che cammina), l'intro senza

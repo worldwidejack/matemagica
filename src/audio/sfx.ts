@@ -11,7 +11,7 @@
  * chiamato da un click crea e riattiva il contesto.
  */
 
-export type Suono = 'tap' | 'tick' | 'giusto' | 'sbagliato' | 'combo' | 'fine' | 'stella' | 'livello' | 'festa';
+export type Suono = 'cip' | 'tap' | 'tick' | 'giusto' | 'sbagliato' | 'combo' | 'fine' | 'stella' | 'livello' | 'festa';
 
 let ctx: AudioContext | null = null;
 /** Il bus d'uscita: un compressore leggero e un filo d'eco, come in una piazza di sera. */
@@ -102,6 +102,12 @@ export function suona(s: Suono, intensita = 0): void {
   const i = Math.max(0, Math.min(1, intensita));
   const su = 2 ** (Math.min(8, Math.round(i * 12)) / 12);
   switch (s) {
+    case 'cip':
+      return note([
+        { f: 1050*su, aF: 1500*su, t: 0, dur: .1, vol: .09 },
+        { f: 1720*su, aF: 970*su, t: .08, dur: .11, vol: .056 },
+        { f: 1380*su, aF: 1660*su, t: .16, dur: .09, vol: .04 },
+      ]);
     case 'tap':
       return note([{ f: 660, t: 0, dur: 0.05, tipo: 'sine', vol: 0.08 }]);
     case 'tick':

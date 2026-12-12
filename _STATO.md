@@ -3,11 +3,11 @@ progetto: Matemagica
 stato: attivo
 aggiornato: 2026-12-12
 dettaglio: CLAUDE.md
-rimasti: Porta giocabile, 40 livelli con finale, Due strade, sfida quotidiana e prova Android
-primo_passo: Provare Due strade in coppia su un telefono fisico e osservare il passaggio di mano
+rimasti: Nuova città illustrata, gatto animato, Sul filo, Coppie di stelle, pianeti, album e sala giochi
+primo_passo: Proseguire con le scene specifiche dei giochi a partire da Stima lampo
 ---
 ## Siamo arrivati a
-Si inizia componendo 10 o si entra direttamente in Due strade con `?due=22`. Verificati in locale la partita a due, i progressi, il funzionamento offline e il pacchetto Android di prova su emulatore.
+Il titolo e la partita sono ambientati nella città dei pendoli. Il viaggio riprende dai progressi locali e il primo incontro con la banderuola si può rigiocare dalla sala giochi.
 
 ## Prossimo passo
-Provare su telefoni fisici il passaggio di mano, l'installazione dalla schermata Home, i gesti, l'audio e il recupero dei progressi dopo un riavvio. La distribuzione su Google Play richiede un account sviluppatore verificato e la firma del pacchetto.
+Portare la stessa interazione tra il gatto e i numeri dentro i puzzle successivi. Valutare sui telefoni fisici ritmo e leggibilità delle animazioni nei primi cinque livelli.

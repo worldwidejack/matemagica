@@ -1,0 +1,29 @@
+.fusione{display:grid;justify-items:center;gap:clamp(7px,1.8dvh,17px);text-align:center;align-content:center;font-weight:840}
+.luna-gatto{width:clamp(95px,min(22dvh,44vw),176px);margin-top:min(13dvh,108px);position:relative}
+.lunatico{width:105%;position:absolute;bottom:52%;left:-6%}
+.bagliore{position:relative;display:grid;align-content:center;aspect-ratio:1;background:radial-gradient(circle at 42% 34%,#ffeca9,#ffcb4c 66%,#f69a29 67%,#dd4b26 70%);border-radius:49% 51% 47% 53%;border:3px solid #ffefb0;color:#171339;box-shadow:0 0 42px #ffb13c77;line-height:1;font-family:var(--font-display)}
+.bagliore strong{font-size:clamp(32px,min(7.5dvh,14vw),62px)}
+.bagliore span{font-size:clamp(13px,2.2dvh,20px)}
+.bagliore:before{content:'';position:absolute;inset:30% -39%;rotate:-18deg;border:2px solid #ffc13c;border-radius:100%;clip-path:polygon(0 0,28% 0,28% 93%,73% 93%,73% 0,100% 0,100% 100%,0 100%)}
+.bagliore:after{content:'✦';position:absolute;right:-29%;top:6%;color:#fff3be;font-size:32px;animation:brilla 3s ease-in-out infinite}
+.satelliti{display:flex;justify-content:center;align-items:center;gap:clamp(10px,4vw,20px);flex-wrap:wrap;width:100%;max-width:347px;margin-top:1.55dvh}
+.satelliti:has(>:nth-child(4):last-child){gap:13px}
+.satelliti:has(>:nth-child(4):last-child) .satellite{min-width:min(18vw,68px)}
+.satellite{--luce:#97fff3;--mare:#25c9c5;--fondo:#13718a;position:relative;min-width:clamp(57px,min(21vw,10dvh),82px);padding:0 7px;aspect-ratio:1;cursor:pointer;touch-action:none;user-select:none;border:2px solid #fff0ba;color:#101640;border-radius:47% 53% 52% 48%;font:830 clamp(25px,min(7vw,5dvh),32px)/1 var(--font-display);background:radial-gradient(ellipse at 38% 30%,var(--luce),var(--mare) 62%,var(--fondo) 64%);box-shadow:0 6px #050c27;transition:scale .16s,translate .21s}
+.satellite:nth-child(2n){--luce:#ffd6a8;--mare:#ff8155;--fondo:#d33939}
+.satellite:nth-child(3n){--luce:#ecdfff;--mare:#ae96ff;--fondo:#6649ac}
+.satellite:nth-child(4n){--luce:#fff6b8;--mare:#ffcd49;--fondo:#df7930}
+.satellite:before{content:"";position:absolute;top:11%;left:17%;width:21%;height:9%;rotate:-30deg;background:#fff2cfcd;border-radius:50%}
+.satellite[aria-pressed=true],.satellite.sfiorato{outline:2.5px dashed #ffda47;outline-offset:3px;translate:0 -6px;box-shadow:0 0 27px #ffe642aa}
+.satellite.fuso{animation:fusione .56s both}
+@keyframes fusione{0%{scale:.45;rotate:-18deg;filter:brightness(3)}40%{scale:1.24;rotate:7deg}72%{scale:.91}100%{scale:1;rotate:0deg;filter:none}}
+.fusione.accesa .bagliore{animation:fusione .7s both;box-shadow:0 0 63px #ffde23}
+.fusione>p{text-shadow:0 2px 6px #111439;font-size:clamp(15px,4.7vw,19px)}
+.segni,.correggi,.traccia{display:flex;justify-content:center;gap:13px}
+.segni button{width:clamp(46px,15vw,61px);aspect-ratio:1;line-height:1;border:2px solid #ffd84c;background:#ffd84c;color:#191539;border-radius:43%;font-size:33px;font-weight:1000;box-shadow:0 4px #d03c2c;transition:scale .18s,background .16s}
+.segni button:disabled{background:#102456cc;border-color:#ffc84480;color:#ffefcdcf;box-shadow:0 4px #0e1640}
+.segni button:active:enabled{scale:.85}
+.traccia{flex-wrap:wrap;font-size:14px;min-height:20px;gap:4px 10px;color:#ffdf82}
+.correggi button{border-radius:30px;background:#172b61df;color:#fff4d9;padding:9px 16px;min-height:44px}
+.correggi button:disabled{opacity:.55}
+@media(max-height:700px){.fusione{gap:7px}.luna-gatto{width:17dvh;margin-top:9dvh}.satelliti{margin-top:5px}.segni button{width:47px}.traccia{min-height:0}.traccia:empty{display:none}.bagliore strong{font-size:33px}}

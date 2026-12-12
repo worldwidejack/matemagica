@@ -14,7 +14,8 @@ import { DueStrade } from '@/due/DueStrade';
 import { Icona } from '@/ui/kit';
 import { Palestra } from '@/ui/Palestra';
 import { SpiegazioneSchermo, StoriaSchermo } from '@/ui/Schede';
-import { Benvenuto } from '@/ui/Benvenuto';
+import { Casa, Mappa } from '@/citta/Casa';
+import '@/citta/scena.css';
 import { Profilo } from '@/ui/Profilo';
 import { Sentiero } from '@/ui/Sentiero';
 import { SentieroPaese } from '@/ui/SentieroPaese';
@@ -26,6 +27,7 @@ type Scheda = 'sentiero' | 'palestra' | 'collezione' | 'profilo';
 
 type Schermata =
   | { tipo: 'due' }
+  | { tipo: 'mappa' }
   | { tipo: 'scheda'; scheda: Scheda }
   | { tipo: 'spiegazione'; gioco: GameId; poi: Schermata }
   | { tipo: 'partita'; gioco: GameId; livello?: string; sfida?: string; salto?: number }
@@ -81,8 +83,7 @@ export default function App() {
   // Il livello che ha appena preso la prima stella: la mappa lo racconta (salto o scoperta)
   // quando ci torni, poi si dimentica. È navigazione, non profilo: niente migrazione.
   const [appenaFatto, setAppenaFatto] = useState<string>();
-  /** Il gatto è appena entrato dalla porta: la sua luce si spegne sul primo luogo. */
-  const [luce, setLuce] = useState(false);
+
 
   // Le scene del gatto si scaricano con calma dopo l'avvio: a fine partita partono senza buco.
   useEffect(() => {
@@ -118,18 +119,16 @@ export default function App() {
     }} /></Colonna>;
   }
 
-  // Prima apertura: benvenuto; il gatto entra dalla porta e si apre il mondo sul primo luogo.
-  if (!benvenutoFatto && cima.tipo === 'scheda') {
-    return (
-      <Colonna piena>
-      <Benvenuto
-        onFine={(motivo, obiettivo) => {
-          completaBenvenuto(motivo, obiettivo);
-          setLuce(true);
-        }}
-      />
-      </Colonna>
-    );
+  const entra = (l: Livello) => {
+    if (!benvenutoFatto) completaBenvenuto('', 3);
+    suona('tap');
+    gioca(l.gioco,l.id);
+  };
+  if (cima.tipo === 'mappa') return <Colonna piena><Mappa entra={entra} indietro={nav.chiudi}/></Colonna>;
+  const query = new URLSearchParams(location.search);
+  if (cima.tipo === 'scheda' && cima.scheda === 'sentiero' && !query.has('paese') && !query.has('isole')) {
+    return <Colonna piena><Casa entra={entra} mappa={()=>nav.apri({tipo:'mappa'})} oggi={giocaSfida}
+      libreria={()=>nav.apri({tipo:'scheda',scheda:'palestra'})} profilo={()=>nav.apri({tipo:'scheda',scheda:'profilo'})}/></Colonna>;
   }
 
   if (cima.tipo === 'spiegazione') {
@@ -148,7 +147,7 @@ export default function App() {
 
   if (cima.tipo === 'partita') {
     return (
-      <Colonna>
+      <Colonna piena>
       <Partita
         key={`${cima.gioco}-${cima.livello ?? cima.sfida ?? cima.salto ?? 'palestra'}`}
         gioco={cima.gioco}
@@ -156,7 +155,15 @@ export default function App() {
         sfida={cima.sfida}
         salto={cima.salto}
         onPrimaStella={setAppenaFatto}
-        onEsci={nav.chiudi}
+        onEsci={(dopo) => {
+          const i = SENTIERO.findIndex(l=>l.id===cima.livello);
+          const l = SENTIERO[i+1];
+          if (dopo && i>=0 && i<39 && l && useProfilo.getState().stelleLivelli[cima.livello!]) {
+            const partita: Schermata = {tipo:'partita',gioco:l.gioco,livello:l.id};
+            nav.sostituisci(viste.includes(l.gioco) || GIOCHI[l.gioco].fluido ? partita :
+              {tipo:'spiegazione',gioco:l.gioco,poi:partita});
+          } else nav.chiudi();
+        }}
       />
       </Colonna>
     );
@@ -171,7 +178,7 @@ export default function App() {
   }
 
   return (
-    <div className="mx-auto min-h-full max-w-md">
+    <div className="foyer mx-auto min-h-full max-w-md">
       <Intestazione onSfida={giocaSfida} />
       {cima.scheda === 'sentiero' && !new URLSearchParams(window.location.search).has('isole') && (
         <SentieroPaese
@@ -192,25 +199,18 @@ export default function App() {
           onVisto={() => setAppenaFatto(undefined)}
         />
       )}
-      {cima.scheda === 'palestra' && <Palestra onGioca={(g) => gioca(g)} onSfida={giocaSfida} />}
+      {cima.scheda === 'palestra' && <Palestra onDue={()=>nav.apri({tipo:'due'})} onGioca={(g) => gioca(g)} onSfida={giocaSfida} />}
       {cima.scheda === 'collezione' && <Collezione onCarta={(id) => nav.apri({ tipo: 'storia', id, nuova: false })} />}
       {cima.scheda === 'profilo' && <Profilo />}
-      <Schede attiva={cima.scheda} onScheda={nav.scheda} />
-      {luce && (
-        <div
-          aria-hidden
-          onAnimationEnd={() => setLuce(false)}
-          className="luce-svanisce pointer-events-none fixed inset-0 z-50 bg-oro-300"
-        />
-      )}
+      <Schede attiva={cima.scheda} onScheda={(s)=> { if (cima.scheda !== 'sentiero') { if (s === 'sentiero') nav.chiudi(); else nav.sostituisci({tipo:'scheda',scheda:s}); } else nav.apri({tipo:'scheda',scheda:s}); }} />
     </div>
   );
 }
 
 function Schede({ attiva, onScheda }: { attiva: Scheda; onScheda: (s: Scheda) => void }) {
   const voci: { s: Scheda; icona: 'mappa' | 'fulmine' | 'carte' | 'persona'; nome: string }[] = [
-    { s: 'sentiero', icona: 'mappa', nome: 'Viaggio' },
-    { s: 'palestra', icona: 'fulmine', nome: 'Palestra' },
+    { s: 'sentiero', icona: 'mappa', nome: 'Inizio' },
+    { s: 'palestra', icona: 'fulmine', nome: 'Giochi' },
     { s: 'collezione', icona: 'carte', nome: 'Carte' },
     { s: 'profilo', icona: 'persona', nome: 'Profilo' },
   ];
@@ -256,7 +256,7 @@ function Partita({
   salto?: number;
   /** Il livello del sentiero ha appena preso la sua prima stella. */
   onPrimaStella: (livello: string) => void;
-  onEsci: () => void;
+  onEsci: (dopo: boolean) => void;
 }) {
   const saltaATappa = useProfilo((p) => p.saltaATappa);
   const bravura = useProfilo((p) => p.bravura[gioco] ?? 0);
@@ -306,7 +306,7 @@ function Partita({
       bravura={bravura}
       record={record}
       limiti={fasciaSalto ?? livello?.limiti}
-      quesiti={livello?.debutto && !salto && !sfida ? PARTITA.lunghezzaDebutto : undefined}
+      quesiti={livello?.debutto && !salto && !sfida ? (gioco === 'bersaglio' ? 3 : PARTITA.lunghezzaDebutto) : undefined}
       etichetta={
         salto ? `Salta ${versoTappa(salto)} · servono 2 stelle` : sfida ? 'Sfida del giorno' : livello ? `Livello ${livello.numero}` : 'Palestra'
       }
