@@ -1,4 +1,4 @@
-import { nomeTappa } from '../content/sentiero.ts';
+import { livelliTappa, nomeTappa } from '../content/sentiero.ts';
 
 // Ogni riga segue lo stesso ordine del disegno. La riga zero è il primo invito.
 const capitoli = [
@@ -137,6 +137,6 @@ const bis = [
 ];
 export const titolo = (n: number) => capitoli[n - 1]?.[0] ?? nomeTappa(n);
 export const invito = (n: number, k: number) =>
-  inviti[n - 1]?.[k] || capitoli[n - 1]?.[k === 5 ? 6 : 1] || bis[k];
+  inviti[n - 1]?.[k] || capitoli[n - 1]?.[k === 5 ? 6 : 1] || bis[k === 0 ? 0 : k + 5 - livelliTappa(n).length];
 export const traguardo = (n: number, k: number) =>
-  capitoli[n - 1]?.[k + 1] ?? (k === 5 ? nomeTappa(n) : 'Una stella in più');
+  capitoli[n - 1]?.[k + 1] ?? (k === livelliTappa(n).length ? nomeTappa(n) : 'Una stella in più');

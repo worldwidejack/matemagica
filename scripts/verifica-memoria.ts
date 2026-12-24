@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { CHIAVE_ACCORDO, primoAccordo, salvaAccordo } from '../src/viaggio/partitura.ts';
 import { titolo, traguardo, invito } from '../src/viaggio/capitoli.ts';
-import { SENTIERO } from '../src/content/sentiero.ts';
+import { livelloAperto, livelloCorrente, livelloDiStoria } from '../src/ui/progressi.ts';
+import { SENTIERO, livelliTappa, TAPPE_TOTALI } from '../src/content/sentiero.ts';
 import { archivioProfilo, avvisoMemoria, memoria } from '../src/profilo/memoria.ts';
 
 const archivio = new Map<string, string>();
@@ -115,7 +116,7 @@ stato().azzera();
 assert.ok(!archivio.has(CHIAVE_ACCORDO));
 assert.equal(primoAccordo(), 3);
 for (const l of SENTIERO) {
-  const passo = 1 + (l.numero - 1) % 5;
+  const passo = 1 + livelliTappa(l.tappa).indexOf(l);
   assert.ok(titolo(l.tappa));
   assert.ok(invito(l.tappa, passo - 1));
   assert.ok(traguardo(l.tappa, passo));
@@ -123,6 +124,61 @@ for (const l of SENTIERO) {
 assert.equal(dati().state.xp, 0);
 assert.equal(archivio.has(k + '-danneggiato'), false);
 assert.equal(archivio.get(k + '-copia'), archivio.get(k));
+
+// Il numero in mappa può cambiare senza spostare un singolo dato storico.
+assert.equal(SENTIERO.length, 339);
+assert.equal(TAPPE_TOTALI, 68);
+assert.deepEqual(livelliTappa(9).map((l) => l.id), ['L41', 'L42', 'L43', 'L45']);
+assert.equal(livelloDiStoria('stella-orsa-maggiore')?.numero, 44);
+assert.equal(livelloDiStoria('stella-cassiopea')?.numero, 49);
+for (let t = 1; t <= TAPPE_TOTALI; t++) {
+  const livelli = livelliTappa(t);
+  assert.equal(livelli.length, t === 9 ? 4 : 5);
+  assert.ok(livelli.slice(0, -1).every((l) => !l.storia));
+}
+for (const [i, l] of SENTIERO.entries()) {
+  assert.equal(l.numero, i + 1);
+  assert.equal(l.id, 'L' + (i < 43 ? i + 1 : i + 2));
+  assert.equal(l.precedenti, SENTIERO.slice(0, i).filter((x) => x.gioco === l.gioco).length);
+  assert.deepEqual(l.debutto, !l.precedenti);
+  assert.ok(l.limiti[0] >= 0 && l.limiti[0] <= l.limiti[1] && l.limiti[1] <= 10);
+}
+for (const n of [42, 43, 44, 45, 46, 49, 50, 339, 340]) {
+  const stelleLivelli = Object.fromEntries(Array.from({ length: n }, (_, i) => ['L' + (i + 1), i % 3 + 1]));
+  const carte = SENTIERO.filter((l) => stelleLivelli[l.id] && l.storia).map((l) => l.storia!);
+  const state = { stelleLivelli, carte, xp: 4300, partite: n, stat: { treStelle: 12 }, record: { cubi: 315 } };
+  archivio.set(k, JSON.stringify({ state, version: 6 }));
+  await carica();
+  const prima = stato();
+  assert.deepEqual(prima.stelleLivelli, stelleLivelli);
+  assert.deepEqual(prima.carte, carte);
+  assert.equal(prima.xp, 4300);
+  assert.equal(prima.stat.treStelle, 12);
+  assert.equal(prima.record.cubi, 315);
+  const corrente = livelloCorrente(prima.stelleLivelli);
+  assert.equal(corrente, Math.min(338, n - Number(n >= 44)));
+  assert(livelloAperto(corrente, prima.stelleLivelli));
+  if (n === 43 || n === 44) {
+    assert(!livelloAperto(corrente + 1, prima.stelleLivelli));
+    const l = SENTIERO[corrente]!;
+    const esito = { ...partita, gioco: l.gioco, livello: l.id, storia: l.storia };
+    const r = stato().registraPartita(esito);
+    assert.equal(r.tappaCompletata, 9);
+    assert.equal(r.cartaNuova, 'stella-orsa-maggiore');
+    assert.equal(stato().registraPartita(esito).cartaNuova, undefined);
+    await carica();
+    assert.equal(stato().stelleLivelli.L44, stelleLivelli.L44);
+    assert.equal(stato().stelleLivelli.L45, 3);
+    assert.equal(stato().carte.length, 9);
+    assert.equal(livelloCorrente(stato().stelleLivelli), 44);
+  }
+}
+stato().azzera();
+stato().saltaATappa(10);
+assert.equal(stato().stelleLivelli.L44, undefined);
+assert.equal(stato().stelleLivelli.L45, 1);
+assert.equal(livelloCorrente(stato().stelleLivelli), 44);
+console.log('339 livelli, 68 tappe, 9 profili v6, salto tappa, stelle e carte verificate.');
 
 const futuro = JSON.stringify({ state: { xp: 811, nuovo: true }, version: 42 });
 archivio.set(k, futuro);

@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { mkdir } from 'node:fs/promises';
-import { SENTIERO, SENTIERO_BASE } from '../src/content/sentiero.ts';
+import { SENTIERO, SENTIERO_BASE, livelliTappa } from '../src/content/sentiero.ts';
 
 const { chromium, webkit, devices } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const url = new URL(process.argv[2]);
@@ -15,7 +15,7 @@ const livelloTest = process.env.LIVELLI_TEST?.split(',').map(Number);
 const livelli = SENTIERO.filter((l) =>
   livelloTest
     ? livelloTest.includes(l.numero)
-    : l.numero <= 41 || [45, 46, 121, SENTIERO.length].includes(l.numero),
+    : l.numero <= 49 || [50, 121, SENTIERO.length].includes(l.numero),
 );
 assert(livelli.length);
 const foto = process.env.CATTURE_TEST;
@@ -90,14 +90,14 @@ async function verifica(l) {
   await p.reload({ waitUntil: 'domcontentloaded' });
   await azione(n).waitFor();
   await p
-    .locator('[data-capitolo="' + l.tappa + '"][data-passi="' + ((n - 1) % 5) + '"]')
+    .locator('[data-capitolo="' + l.tappa + '"][data-passi="' + livelliTappa(l.tappa).indexOf(l) + '"]')
     .first()
     .waitFor();
   await misura(l.id + '-mappa');
-  if (l.tappa > 1 && n % 5 === 1) {
+  if (l.tappa > 1 && livelliTappa(l.tappa)[0] === l) {
     await tasto('Tappa precedente').tap();
     await p
-      .locator('[data-capitolo="' + (l.tappa - 1) + '"][data-passi="5"]')
+      .locator('[data-capitolo="' + (l.tappa - 1) + '"][data-passi="' + livelliTappa(l.tappa - 1).length + '"]')
       .first()
       .waitFor();
     await tasto('Tappa successiva').tap();
@@ -110,14 +110,13 @@ async function verifica(l) {
   const gioco = await p.evaluate(() => history.state.mm2.gioco);
   if (n <= SENTIERO_BASE.length) assert.equal(gioco, l.gioco);
   const partita = p.locator(gioco === 'stormo' ? '.sul-filo' : '[data-gioco="' + gioco + '"]');
-  const spiega = p.locator('.vi-lettura button');
-  const via = tasto('Via!');
-  await partita.or(spiega).or(via).first().waitFor();
-  if (await spiega.isVisible()) {
-    await spiega.tap();
-    await partita.or(via).first().waitFor();
-  }
-  if (await via.isVisible()) await via.tap();
+  await p.locator('[data-intro="' + gioco + '"]').waitFor();
+  assert.equal(await p.locator('[data-gioco], .sul-filo, .animate-timer, .animate-lampo').count(), 0);
+  const esempio = tasto('Rivedi l’esempio');
+  if (await esempio.isVisible()) await esempio.tap();
+  await p.locator('.vi-esempio').waitFor();
+  await misura(l.id + '-intro');
+  await tasto('Inizia').tap();
   await partita.waitFor();
   assert.equal(await p.evaluate(() => history.state.mm2.livello), l.id);
   // Il movimento ridotto non deve nascondere le operazioni a tempo.

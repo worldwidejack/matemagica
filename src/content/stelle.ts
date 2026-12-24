@@ -2,7 +2,7 @@ import type { Storia } from './storie.ts';
 
 /**
  * Le carte delle stelle: il premio di ogni costellazione del sentiero oltre la
- * torre (una per tappa, al quinto livello). Un fatto vero di cielo e numeri,
+ * torre (una per tappa, all’ultimo livello). Un fatto vero di cielo e numeri,
  * da leggere in piedi in 20 secondi.
  *
  * Bozze di Claude, controllate su fonti di astronomia: papà può riscriverle.

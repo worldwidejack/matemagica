@@ -187,9 +187,9 @@ function disegno(gioco: GameId | 'due') {
     case 'spazio':
       return (
         <>
-          <path d="M12 18H30V38H44V56H12Z" fill={milk} />
-          <path d="M52 26H78V56H52Z" fill={gold} />
-          <path d="M21 18V56M30 38V56M12 28H30M12 38H30M12 47H44M65 26V56M52 36H78M52 46H78" stroke={ink} strokeWidth="1" opacity=".35" />
+          <path d="M12 16H32V36H42V56H12Z" fill={milk} />
+          <path d="M54 26H74V56H54Z" fill={gold} />
+          <path d="M22 16V56M32 36V56M12 26H32M12 36H32M12 46H42M64 26V56M54 36H74M54 46H74" stroke={ink} strokeWidth="1" opacity=".35" />
         </>
       );
     case 'specchio':

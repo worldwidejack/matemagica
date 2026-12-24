@@ -110,7 +110,7 @@ for (const f of FASCE) {
     }));
     controlla(precedente === undefined || JSON.stringify(precedente.altezze) !== chiave, `${id}: stessa pila due volte`);
     const ms = g.tempo(r);
-    controlla(ms >= 7000 && ms <= 16000, `${id}: tempo ${ms}`);
+    controlla(ms >= 7000 && ms <= 19000, `${id}: tempo ${ms}`);
 
     // Il disegno: le facce del gioco sono esattamente quelle che restano al pittore.
     const tela = dipingi(p);

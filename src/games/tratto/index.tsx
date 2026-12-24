@@ -80,8 +80,8 @@ function Vista({ round, onTry, locked, risolto }: PuzzleViewProps<RoundTratto, n
   // nel foglio finale solo i token che trova in una classe, e stile.css da solo non basta.
   return (
     <section className="tratto">
-      <p className="tratto-consegna">Ripassa tutta la figura senza staccare la penna e senza ripassare un tratto.</p>
-      <div className="tratto-foglio" style={{ width: larga, aspectRatio: `${larga} / ${alta}` }}>
+      <p className="tratto-consegna">Tocca i punti. Usa ogni linea una sola volta.</p>
+      <div className="tratto-foglio" style={{ width: `min(${larga}px, ${(larga / alta) * 51}dvh)`, aspectRatio: `${larga} / ${alta}` }}>
         <svg viewBox={`0 0 ${larga} ${alta}`} aria-hidden>
           {tratti.map(([a, b]) => (
             <line key={`${a}-${b}`} className="tratto-matita stroke-lilla" x1={x(a)} y1={y(a)} x2={x(b)} y2={y(b)} />

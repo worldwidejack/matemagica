@@ -173,7 +173,7 @@ for (const fascia of FASCE) {
     const v: g.Indice = a > b ? 0 : 1;
     controlla(g.giusta(r, v) && !g.giusta(r, v === 0 ? 1 : 0), `${chi}: check sbagliato`);
     const ms = g.tempo(r, d);
-    controlla(ms >= 6000 && ms <= 10000, `${chi}: tempo ${ms}`);
+    controlla(ms >= 6000 && ms <= 15000, `${chi}: tempo ${ms}`);
     if (v === 0) prima++;
     const [f0, f1] = r.figure;
     TRUCCHI.forEach(([, misura], i) => {

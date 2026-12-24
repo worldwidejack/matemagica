@@ -1,3 +1,4 @@
+import { livelliTappa } from '@/content/sentiero';
 import { Luogo } from './Luoghi';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Micio, Passero } from '@/citta/Attori';
@@ -275,7 +276,7 @@ export function Mondo({
   useEffect(() => {
     if (!nuovo || (capitolo === 1 && passi === 1)) return;
     const cambio = primoAccordo();
-    const note = passi === 5 ? [0, 1, 2, 3, 4, 5, 6] : [passi - 1, passi, passi + 1];
+    const note = passi === livelliTappa(capitolo).length ? [0, 1, 2, 3, 4, 5, 6] : [passi - 1, passi, passi + 1];
     const eventi = note.map((n, i) => setTimeout(() => campana(n, cambio), 150 + i * 125));
     return () => eventi.forEach(clearTimeout);
   }, [capitolo, nuovo, passi]);

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { SENTIERO } from '@/content/sentiero';
 import type { GameId } from '@/engine/cartuccia';
 
 export type Scheda = 'sentiero' | 'palestra' | 'collezione' | 'profilo';
@@ -24,7 +25,14 @@ const casa: Pagina = { tipo: 'mappa' };
 function paginaCorrente(): Pagina {
   const stato = history.state;
   if (stato?.profondita === 0 && stato.mm2?.tipo === 'oggi' && !stato.mm2.data) return casa;
-  return stato?.mm2 ?? daLink();
+  // Una scheda già aperta sul vecchio L44 torna al punto raggiunto del viaggio.
+  const pagina: Pagina | undefined = stato?.mm2;
+  const partita = pagina?.tipo === 'spiegazione' ? pagina.poi : pagina;
+  if (partita?.tipo === 'partita' && partita.livello) {
+    const l = SENTIERO.find((x) => x.id === partita.livello);
+    return l ? { ...partita, gioco: l.gioco } : casa;
+  }
+  return pagina ?? daLink();
 }
 
 export const dataValida = (data: string) => {

@@ -1,5 +1,5 @@
 import type { Stelle } from '@/engine/regole';
-import { SENTIERO, type Livello } from '@/content/sentiero';
+import { SENTIERO, type Livello } from '../content/sentiero.ts';
 
 /**
  * Regole di sblocco, calcolate dal profilo (niente stato in più da salvare):

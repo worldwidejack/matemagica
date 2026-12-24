@@ -65,14 +65,15 @@ function leggiEvento(id: string | undefined, stelle: Record<string, Stelle>, cor
   const da = SENTIERO.find((l) => l.id === id);
   // Vale solo se è proprio il livello appena prima di dove sei arrivato.
   if (!da || (stelle[da.id] ?? 0) === 0 || corrente !== da.numero) return null;
-  if (da.numero % 5 === 0 && SENTIERO[corrente]?.tappa === da.tappa + 1) return { tipo: 'scoperta', da, tappa: da.tappa + 1 };
+  if (SENTIERO[corrente]?.tappa === da.tappa + 1) return { tipo: 'scoperta', da, tappa: da.tappa + 1 };
   return { tipo: 'salto', da };
 }
 
 /** Solo in sviluppo: ?scoperta=L5 fa ripartire la sequenza (per fotografarla). */
 function eventoDiProva(): string | undefined {
   if (!import.meta.env.DEV) return undefined;
-  return new URLSearchParams(window.location.search).get('scoperta') ?? undefined;
+  const numero = new URLSearchParams(window.location.search).get('scoperta');
+  return SENTIERO[Number(numero?.replace(/^L/, '')) - 1]?.id;
 }
 
 /** In % della mappa: x sulla larghezza, y sull'altezza. */

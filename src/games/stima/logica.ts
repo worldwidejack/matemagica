@@ -273,17 +273,4 @@ export function genera(d: number, rng: Rng): RoundStima {
   return { testo: '38 × 21', valore: 798, opzioni: [600, 800, 1100], giusta: 1, famiglia: 'calcolo' };
 }
 
-/** Secondi in più per leggere: il resto ha due righe e due conti, le conversioni una formula. */
-const LETTURA: Record<Famiglia, number> = {
-  calcolo: 0,
-  resto: 2500,
-  'miglia-km': 1200,
-  'km-miglia': 1200,
-  'c-f': 1800,
-  'f-c': 1800,
-};
-
-/** Poco tempo, apposta: il calcolo esatto non ci sta, la stima sì. */
-export function tempo(d: number, r?: RoundStima): number {
-  return Math.round(Math.max(2800, 4200 - 120 * d)) + (r ? LETTURA[r.famiglia] : 0);
-}
+export { tempoStima as tempo } from '../../engine/tempi.ts';

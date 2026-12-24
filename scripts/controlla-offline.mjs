@@ -55,6 +55,7 @@ try {
   await contesto.setOffline(true);
   await pagina.reload();
   await primo.tap();
+  await pagina.getByRole('button', { name: 'Inizia' }).tap();
   await pagina.locator('[aria-label="Equilibrio 1 di 3"]').waitFor();
   await pagina.getByRole('button', { name: 'Uccellino 3', exact: true }).tap();
   await pagina.getByRole('button', { name: 'Uccellino 4', exact: true }).tap();

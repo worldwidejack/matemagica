@@ -86,13 +86,15 @@ export const TAPPE = [
 ] as const;
 
 export type Livello = {
+  /** Chiave storica dei salvataggi. Dopo la rimozione non coincide sempre col numero mostrato. */
   id: string;
   numero: number;
   gioco: GameId;
   limiti: Limiti;
   storia?: string;
   nome?: string;
-  /** Prima volta che questo gioco compare nel sentiero: prima si mostra la spiegazione. */
+  /** Incontri precedenti con il gioco lungo il percorso. */
+  precedenti: number;
   debutto: boolean;
   tappa: number;
 };
@@ -117,6 +119,7 @@ export const SENTIERO_BASE: Livello[] = (() => {
       limiti: r.limiti ?? fasciaPer(k),
       storia: r.storia,
       nome: r.nome,
+      precedenti: k,
       debutto: k === 0,
       tappa: Math.floor(i / 5) + 1,
     };
@@ -128,8 +131,8 @@ export const SENTIERO_BASE: Livello[] = (() => {
 /**
  * Dopo la torre il viaggio continua tra le costellazioni, all'infinito: ogni
  * tappa è una costellazione e i livelli si generano da soli. Ogni tappa
- * contiene 5 giochi diversi (seme fisso: uguale per tutti) e la fascia di
- * difficoltà resta alta ma mai piatta: 1 livello su 5 è "di respiro".
+ * contiene giochi diversi (seme fisso) e la fascia di
+ * difficoltà sale gradualmente, con una prova più facile per tappa.
  */
 export const COSTELLAZIONI = [
   'Orsa Maggiore',
@@ -193,20 +196,35 @@ export function nomeTappa(n: number): string {
 
 const SENTIERO_STELLE: Livello[] = (() => {
   const livelli: Livello[] = [];
+  const incontri = new Map(SENTIERO_BASE.map((l) => [l.gioco, l.precedenti + 1]));
   for (let t = 0; t < TAPPE_GENERATE; t++) {
     const tappa = TAPPE.length + t + 1;
     const rng = semeLivelli(tappa);
-    // 5 giochi diversi, mescolati col seme della tappa.
+    // Conservare la pesca storica: sort con comparatore casuale dipende dal browser.
+    // Cambiare algoritmo o mazzo sposterebbe esercizi già giocati su quel dispositivo.
     const giochi = [...ROTAZIONE].sort(() => rng() - 0.5).slice(0, 5);
     const respiro = Math.floor(rng() * 5);
     giochi.forEach((gioco, k) => {
-      const numero = SENTIERO_BASE.length + t * 5 + k + 1;
-      // Sale piano da 6-9 fino a 7-10; il livello "di respiro" è una fascia più bassa.
-      const su = Math.min(1, t / 20);
-      const limiti: Limiti = k === respiro ? [3, 6.5] : [Math.round((6 + su) * 10) / 10, Math.round((9 + su) * 10) / 10];
-      // Il primo giro di costellazioni regala una carta delle stelle al quinto livello.
+      const id = `L${SENTIERO_BASE.length + t * 5 + k + 1}`;
+      // Escludi la posizione originale solo DOPO la pesca. L45 conserva la carta
+      // e diventa il 44 visibile. Le eventuali stelle di L44 restano nel totale storico.
+      if (id === 'L44') return;
+      const numero = SENTIERO_BASE.length + livelli.length + 1;
+      const precedenti = incontri.get(gioco) ?? 0;
+      incontri.set(gioco, precedenti + 1);
+      // Evita il salto diretto a 6–9 dopo la torre. Una meccanica nuova (Misto)
+      // parte dalla fascia di debutto anche se esce molte costellazioni più avanti.
+      const salita = Math.min(1, t / 20);
+      const ingresso = Math.max(0, 3 - t * 0.5);
+      const min = Math.round((6 + salita - ingresso) * 10) / 10;
+      const max = Math.round((9 + salita - ingresso) * 10) / 10;
+      const [da, a] = fasciaPer(precedenti);
+      const limiti: Limiti = [
+        Math.min(da, k === respiro ? 3 : min),
+        Math.min(a, k === respiro ? 6.5 : max),
+      ];
       const storia = k === 4 ? STELLE[t]?.id : undefined;
-      livelli.push({ id: `L${numero}`, numero, gioco, limiti, debutto: false, tappa, storia });
+      livelli.push({ id, numero, gioco, limiti, precedenti, debutto: precedenti === 0, tappa, storia });
     });
   }
   return livelli;
@@ -215,4 +233,11 @@ const SENTIERO_STELLE: Livello[] = (() => {
 /** Tutto il sentiero: le 8 tappe di papà e poi le stelle. */
 export const SENTIERO: Livello[] = [...SENTIERO_BASE, ...SENTIERO_STELLE];
 
-export const TAPPE_TOTALI = SENTIERO.length / 5;
+export const TAPPE_TOTALI = TAPPE.length + TAPPE_GENERATE;
+const tappe = Array.from({ length: TAPPE_TOTALI }, () => [] as Livello[]);
+for (const l of SENTIERO) tappe[l.tappa - 1]!.push(l);
+
+/** L'Orsa Maggiore ha quattro prove. Le altre tappe ne hanno cinque. */
+export function livelliTappa(tappa: number): readonly Livello[] {
+  return tappe[tappa - 1] ?? [];
+}

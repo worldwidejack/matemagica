@@ -189,7 +189,4 @@ export function genera(d: number, rng: Rng): RoundDivisori {
   return { n: 91, famiglia: 'sette' };
 }
 
-/** Più tempo in alto: provare 13 o 17 a mente è un conto vero. */
-export function tempo(d: number, round?: RoundDivisori): number {
-  return Math.round(6000 + 600 * d) + (round && round.n > 500 ? 1500 : 0);
-}
+export { tempoDivisori as tempo } from '../../engine/tempi.ts';

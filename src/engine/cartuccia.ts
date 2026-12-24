@@ -63,20 +63,16 @@ export type ArcadeGame<R, A> = {
   /** Una riga. Se ne serve più di una, il gioco è troppo complicato. */
   hint: string;
   /** Il misto evita il gioco appena uscito nella stessa partita. */
-  generate(difficulty: number, rng: Rng, precedente?: R): R;
+  generate(difficulty: number, rng: Rng, precedente?: R, precedenti?: number): R;
   View: FC<ArcadeViewProps<R, A>>;
   check(round: R, a: A): boolean;
   /** Millisecondi concessi per rispondere. */
-  timeFor(round: R, difficulty: number): number;
+  timeFor(round: R, difficulty: number, precedenti?: number): number;
   /** Millisecondi di rivelazione prima che parta il timer. Default 0. */
   revealFor?(round: R): number;
   /** Quesiti per partita. Default 20; meno per i quesiti lunghi (una griglia intera). */
   roundPerPartita?: number;
-  /**
-   * «Oltre la porta» (14/11): la partita non si ferma. Niente schermata «Pronto» né
-   * spiegazione prima, si gioca muovendo oggetti; nel sentiero sopra il gioco c'è il
-   * pezzo di paese che cambia a ogni vittoria. Assente = le viste di prima.
-   */
+  /** Stile di reazione tra i quesiti. Il primo via è sempre manuale. */
   fluido?: boolean;
   /** Millisecondi in cui l'oggetto reagisce prima del quesito dopo. Default 420 / 1100.
    * Il quesito serve al Lampo misto, dove ogni gioco ha la sua pausa. */
@@ -111,6 +107,6 @@ export type PuzzleGame<R, A> = {
   soluzione(round: R): string;
   /** Rompicapi per partita. Default 5. */
   roundPerPartita?: number;
-  /** Come negli arcade: niente «Pronto», niente «Avanti» fra un rompicapo e l'altro. */
+  /** Avanzamento automatico fra rompicapo dopo il via manuale. */
   fluido?: boolean;
 };

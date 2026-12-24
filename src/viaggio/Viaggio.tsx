@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Icona } from '@/ui/kit';
 import { Suoni } from '@/ui/Suoni';
 import { suona } from '@/audio/sfx';
-import { SENTIERO, type Livello } from '@/content/sentiero';
+import { SENTIERO, livelliTappa, type Livello } from '@/content/sentiero';
 import { GIOCHI } from '@/games/registro';
 import { useProfilo } from '@/profilo/store';
 import { livelloCorrente } from '@/ui/progressi';
@@ -38,7 +38,7 @@ export function Azione({
 export function Viaggio({ entra, nav }: { entra: (l: Livello) => void; nav: Navigazione }) {
   const stelle = useProfilo((p) => p.stelleLivelli);
   const qui = livelloCorrente(stelle);
-  const attuale = Math.floor(qui / 5);
+  const attuale = SENTIERO[qui]!.tappa - 1;
   const [scelta, vai] = useState<number>();
   const indice = Math.min(scelta ?? qui, qui);
   const album = useRef<HTMLDialogElement>(null);
@@ -49,14 +49,15 @@ export function Viaggio({ entra, nav }: { entra: (l: Livello) => void; nav: Navi
     dialogo.showModal();
     return () => dialogo.close();
   }, [indiceAperto]);
-  const pagina = Math.floor(indice / 5);
   const livello = SENTIERO[indice]!;
-  const fatti = SENTIERO.slice(pagina * 5, pagina * 5 + 5).filter((l) => stelle[l.id]).length;
-  const capitolo = pagina + 1;
+  const capitolo = livello.tappa;
+  const pagina = capitolo - 1;
+  const livelli = livelliTappa(capitolo);
+  const fatti = livelli.filter((l) => stelle[l.id]).length;
   function sfoglia(delta: number) {
     suona('tap');
-    const primo = (pagina + delta) * 5;
-    vai(primo === attuale * 5 ? undefined : Math.min(qui, primo + 4));
+    const ultima = livelliTappa(capitolo + delta).at(-1);
+    vai(!ultima || pagina + delta === attuale ? undefined : ultima.numero - 1);
   }
   return (
     <main className="vi">
@@ -83,7 +84,7 @@ export function Viaggio({ entra, nav }: { entra: (l: Livello) => void; nav: Navi
           >
             <small>
               {pagina < 8 ? 'Capitolo ' + String(capitolo).padStart(2, '0') : 'Costellazione ' + (pagina - 7)}{' '}
-              <b>✦</b> {fatti}/5 prove <span aria-hidden>⌄</span>
+              <b>✦</b> {fatti}/{livelli.length} prove <span aria-hidden>⌄</span>
             </small>
             <strong>{titolo(capitolo)}</strong>
           </button>
@@ -119,7 +120,7 @@ export function Viaggio({ entra, nav }: { entra: (l: Livello) => void; nav: Navi
             </button>
           </header>
           <ol>
-            {SENTIERO.slice(pagina * 5, pagina * 5 + 5).map((l) => {
+            {livelli.map((l) => {
               const n = stelle[l.id] ?? 0;
               return (
                 <li key={l.id}>

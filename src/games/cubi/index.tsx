@@ -140,7 +140,7 @@ export const quantiCubi: ArcadeGame<RoundCubi, number> = {
   generate: genera,
   View: Vista,
   check: (r, a) => a === r.totale,
-  timeFor: tempo,
+  timeFor: (r, _d, n) => tempo(r, n),
   roundPerPartita: 6,
   fluido: true,
   // Un po' più degli altri giochi: c'è da leggere il conto sulle colonne.
