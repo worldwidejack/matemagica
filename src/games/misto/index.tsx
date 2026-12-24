@@ -2,16 +2,17 @@ import type { FC } from 'react';
 import type { ArcadeGame, ArcadeViewProps, GameId } from '@/engine/cartuccia';
 import { scegli, type Rng } from '@/engine/caso';
 import { piuGrande } from '../piu-grande';
-import { coppieMagiche } from '../coppie';
+import { quantiCubi } from '../cubi';
+import { chiCopre } from '../spazio';
 import { catena } from '../catena';
 import { stimaLampo } from '../stima';
 
 /**
  * Lampo misto: i giochi arcade mescolati, un quesito ciascuno. È una cartuccia
- * come le altre: il motore non sa che dentro ci sono quattro giochi.
+ * come le altre: il motore non sa che dentro ci sono cinque giochi.
  *
  * Ogni quesito porta con sé la vista e il controllo del suo gioco, così i tipi
- * dei quattro giochi restano separati.
+ * dei cinque giochi restano separati.
  */
 type Pezzo = {
   gioco: GameId;
@@ -21,6 +22,8 @@ type Pezzo = {
   check: (a: unknown) => boolean;
   tempo: number;
   rivelazione: number;
+  /** La pausa del gioco da cui viene il quesito (i cubi si guardano più a lungo). */
+  reazione?: (giusta: boolean) => number;
 };
 
 function pezzo<R, A>(g: ArcadeGame<R, A>, d: number, rng: Rng): Pezzo {
@@ -34,6 +37,7 @@ function pezzo<R, A>(g: ArcadeGame<R, A>, d: number, rng: Rng): Pezzo {
     check: (a) => g.check(round, a as A),
     tempo: g.timeFor(round, d),
     rivelazione: g.revealFor?.(round) ?? 0,
+    reazione: g.reazione ? (giusta) => g.reazione!(giusta, round) : undefined,
   };
 }
 
@@ -41,9 +45,8 @@ function carta<R, A>(gioco: ArcadeGame<R, A>) {
   return { id: gioco.id, pesca: (d: number, rng: Rng) => pezzo(gioco, d, rng) };
 }
 
-/** Coppie è una griglia intera: esce più di rado degli altri (1 su 7). */
-const BREVI = [carta(piuGrande), carta(stimaLampo), carta(catena)];
-const MAZZO = [...BREVI, ...BREVI, carta(coppieMagiche)];
+/** Cinque giochi a un tocco solo: conti e figure si alternano. */
+const MAZZO = [carta(piuGrande), carta(stimaLampo), carta(catena), carta(quantiCubi), carta(chiCopre)];
 
 function genera(d: number, rng: Rng, precedente?: Pezzo): Pezzo {
   // Nessuna memoria fra due partite. Anche se si rigenera un doppione,
@@ -75,8 +78,8 @@ export const lampoMisto: ArcadeGame<Pezzo, unknown> = {
   check: (r, a) => r.check(a),
   timeFor: (r) => r.tempo,
   revealFor: (r) => r.rivelazione,
-  roundPerPartita: 10,
-  // Tutti e quattro i giochi dentro sono fluidi: anche il misto non si ferma mai.
+  roundPerPartita: 8,
+  // Tutti i giochi dentro sono fluidi: anche il misto non si ferma mai.
   fluido: true,
-  reazione: (giusta) => (giusta ? 750 : 1300),
+  reazione: (giusta, r) => r.reazione?.(giusta) ?? (giusta ? 750 : 1300),
 };

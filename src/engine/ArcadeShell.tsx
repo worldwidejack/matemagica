@@ -297,7 +297,7 @@ export function ArcadeShell<R, A>({
       st.d = dentroLimiti(diffDopoRisposta(st.d, ok, rapidita, undefined, PARTITA.round / totale), limiti);
       ridisegna();
       // Nei giochi fluidi la pausa è solo il tempo in cui l'oggetto reagisce.
-      const pausa = game.reazione?.(ok) ?? (ok ? PAUSA_GIUSTA : PAUSA_SBAGLIATA);
+      const pausa = game.reazione?.(ok, st.round) ?? (ok ? PAUSA_GIUSTA : PAUSA_SBAGLIATA);
       attendi(nuovoRound, pausa);
     },
     [attendi, game, limiti, nuovoRound, pulisci, ridisegna, totale],

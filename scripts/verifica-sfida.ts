@@ -27,7 +27,7 @@ function partita(g: Cartuccia, seme: number, esperto: boolean): string[] {
     precedente = round;
     d = g.mode === 'arcade'
       ? diffDopoRisposta(d, esperto || i > 1, esperto ? 1 : 0.1, undefined, PARTITA.round / n)
-      : diffDopoRompicapo(d, esperto || i > 1, esperto);
+      : diffDopoRompicapo(d, esperto || i > 1, esperto, ROMPICAPO.roundPredefiniti / n);
   }
   return quesiti;
 }
@@ -76,7 +76,7 @@ try {
   } finally {
     Math.random = random;
   }
-  assert.equal(giochi.size, 9);
+  assert.equal(giochi.size, 12);
   const sfida = '2026-12-22';
   const { gioco } = sfidaDel(sfida);
   const registra = useProfilo.getState().registraPartita;

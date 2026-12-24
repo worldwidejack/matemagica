@@ -78,19 +78,25 @@ const capitoli = [
 const inviti = [
   [
     'Accendi la strada verso la torre.',
-    'Unisci le stelle per disegnare il cielo.',
-    'Raddrizza la luna sulla bilancia.',
-    'Colpisci la luna per aprire la porta.',
+    'Trova la figura più grande del cielo.',
+    'Scegli il più grande e raddrizza la luna.',
+    'Conta i cubi per aprire la porta.',
     'Raggiungi la torre e falla cantare.',
   ],
   [
     '',
-    'Allunga il ponte.',
-    'Costruisci l’arco rovesciato.',
-    'Chiudi il ponte con un altro arco.',
-    'Capovolgi la città.',
+    'Rifletti la figura e allunga il ponte.',
+    'Stima a occhio: nasce l’arco rovesciato.',
+    'Chiudi il ponte con un solo tratto.',
+    'Segui la catena e capovolgi la città.',
   ],
-  ['', 'Accosta altre due scaglie.', 'Completa la croce.', 'Riempi i quattro angoli.', 'Sveglia la tartaruga.'],
+  [
+    '',
+    'Accosta altre due scaglie.',
+    'Conta i cubi e completa la croce.',
+    'Trova la regola e riempi gli angoli.',
+    'Centra il numero e sveglia la tartaruga.',
+  ],
   [
     '',
     'Muovi il sole lungo la piazza.',
@@ -106,7 +112,13 @@ const inviti = [
     'Fai girare il quadrante.',
     'Scopri cosa c’è al centro.',
   ],
-  ['', 'Aggiungi un contrappeso.', 'Metti in moto la leva.', 'Stacca il pianeta da terra.', 'Solleva il mondo.'],
+  [
+    'Scomponi il numero e pianta la leva.',
+    'Misura la figura: sarà il contrappeso.',
+    'Stima il peso e metti in moto la leva.',
+    'Stacca il pianeta da terra.',
+    'Solleva il mondo.',
+  ],
   [
     '',
     'Cerca altre due luci.',

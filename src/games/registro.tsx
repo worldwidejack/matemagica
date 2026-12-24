@@ -16,6 +16,10 @@ import { lampoMisto } from './misto';
 import { dueDivisori } from './divisori';
 import { quantoGrande } from './aree';
 import { miniSudoku } from './sudoku';
+import { quantiCubi } from './cubi';
+import { chiCopre } from './spazio';
+import { loSpecchio } from './specchio';
+import { unSoloTratto } from './tratto';
 
 /**
  * Tutti i giochi di Matemagica. Un gioco nuovo = una cartella in src/games/
@@ -121,6 +125,38 @@ export const GIOCHI: Record<GameId, VoceGioco> = {
     tipo: 'rompicapo',
     Play: (p) => <PuzzleShell game={miniSudoku} {...p} />,
   },
+  cubi: {
+    id: 'cubi',
+    titolo: quantiCubi.title,
+    fluido: quantiCubi.fluido,
+    icona: '🧊',
+    tipo: 'arcade',
+    Play: (p) => <ArcadeShell game={quantiCubi} {...p} />,
+  },
+  spazio: {
+    id: 'spazio',
+    titolo: chiCopre.title,
+    fluido: chiCopre.fluido,
+    icona: '🟦',
+    tipo: 'arcade',
+    Play: (p) => <ArcadeShell game={chiCopre} {...p} />,
+  },
+  specchio: {
+    id: 'specchio',
+    titolo: loSpecchio.title,
+    fluido: loSpecchio.fluido,
+    icona: '🪞',
+    tipo: 'rompicapo',
+    Play: (p) => <PuzzleShell game={loSpecchio} {...p} />,
+  },
+  tratto: {
+    id: 'tratto',
+    titolo: unSoloTratto.title,
+    fluido: unSoloTratto.fluido,
+    icona: '✏️',
+    tipo: 'rompicapo',
+    Play: (p) => <PuzzleShell game={unSoloTratto} {...p} />,
+  },
   misto: {
     id: 'misto',
     titolo: lampoMisto.title,
@@ -131,8 +167,6 @@ export const GIOCHI: Record<GameId, VoceGioco> = {
   },
 };
 
-/** Ordine di presentazione in Palestra. */
-export const ORDINE_GIOCHI: GameId[] = ['stormo', 'piu-grande', 'coppie', 'catena', 'stima', 'bersaglio', 'bilancia', 'regola', 'quadrato', 'divisori', 'aree', 'sudoku'];
+/** Ordine di presentazione in Palestra: la geometria in testa. Coppie resta nel registro ma non si mostra più (24/12). */
+export const ORDINE_GIOCHI: GameId[] = ['stormo', 'spazio', 'cubi', 'aree', 'specchio', 'tratto', 'piu-grande', 'bersaglio', 'stima', 'catena', 'bilancia', 'regola', 'divisori', 'quadrato', 'sudoku'];
 
-/** I giochi arcade che il Lampo misto mescola: si apre quando ne hai sbloccati almeno due. */
-export const GIOCHI_DEL_MISTO: GameId[] = ['piu-grande', 'coppie', 'catena', 'stima'];

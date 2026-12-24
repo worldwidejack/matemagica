@@ -26,6 +26,7 @@ export function Tastierino({ valore, onCambia, onInvia, disabilitato, maxCifre =
           key={t}
           onClick={() => tasto(t)}
           disabled={disabilitato}
+          aria-label={t === '⌫' ? 'Cancella' : undefined}
           className={[
             'rounded-2xl py-2.5 text-2xl font-bold active:scale-95 disabled:opacity-40',
             t === 'OK' ? 'bg-oro-400 text-inchiostro' : t === '⌫' ? 'bg-panna-200 text-inchiostro' : 'bg-panna-100 text-inchiostro',

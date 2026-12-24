@@ -66,7 +66,10 @@ export function stelle(e: EsitoPartita, totale: number = PARTITA.round): Stelle 
 // ── Rompicapo ────────────────────────────────────────────────────────────
 
 export const ROMPICAPO = {
+  /** Riferimento dei passi adattivi (tarati su 5 rompicapo); ogni gioco dichiara i suoi. */
   roundPredefiniti: 5,
+  /** Il livello in cui incontri un rompicapo per la prima volta: assaggio da 2. */
+  roundDebutto: 2,
   /** Ogni aiuto usato toglie un quarto dei punti del rompicapo. */
   costoAiuto: 0.25,
   /** Ogni tentativo sbagliato toglie il 15%, fino a un minimo del 40%. */
@@ -101,9 +104,13 @@ export function stelleRompicapo(e: EsitoRompicapo): Stelle {
   return 0;
 }
 
-export function diffDopoRompicapo(d: number, risolto: boolean, pulito: boolean): number {
-  if (!risolto) return clampDiff(d - ROMPICAPO.discesaSalto);
-  return clampDiff(d + (pulito ? ROMPICAPO.salitaPulita : ROMPICAPO.salitaSporca));
+/**
+ * `scala` allunga i passi nelle partite corte (2-4 rompicapo invece di 5), come per
+ * l'arcade: senza, due rompicapo risolti puliti non bastavano a far salire la bravura.
+ */
+export function diffDopoRompicapo(d: number, risolto: boolean, pulito: boolean, scala = 1): number {
+  if (!risolto) return clampDiff(d - ROMPICAPO.discesaSalto * Math.min(scala, 2));
+  return clampDiff(d + (pulito ? ROMPICAPO.salitaPulita : ROMPICAPO.salitaSporca) * scala);
 }
 
 /**
@@ -155,8 +162,8 @@ export function bravuraConLimiti(prima: number, calcolata: number, diffGiuste: r
 }
 
 /**
- * `scala` allunga i passi per i giochi con partite corte (Coppie ha 5 griglie
- * invece di 20 quesiti): così ogni gioco si adatta in un numero simile di partite.
+ * `scala` allunga i passi per i giochi con partite corte (Catena ha 5 quesiti,
+ * Chi è più grande 8): così ogni gioco si adatta in un numero simile di partite.
  */
 export function diffDopoRisposta(
   d: number,
@@ -183,4 +190,14 @@ export function bravuraDopoPartita(
   if (diffGiuste.length === 0) return clampDiff(bravura - 1);
   const vetta = Math.max(...diffGiuste) - 0.5;
   return clampDiff(bravura + p.peso * (vetta - bravura));
+}
+
+/**
+ * Rompicapo: le partite sono di 2-4 quesiti e un salto abbassa molto la difficoltà del
+ * quesito dopo. Senza questo fondo, saltarne uno e risolvere il successivo toglieva più
+ * bravura (da 5 a 2,3) che non risolverne nessuno (da 5 a 4): una partita non toglie mai
+ * più di 1 punto.
+ */
+export function bravuraDopoRompicapo(bravura: number, diffRisolti: readonly number[]): number {
+  return Math.max(clampDiff(bravura - 1), bravuraDopoPartita(bravura, diffRisolti));
 }

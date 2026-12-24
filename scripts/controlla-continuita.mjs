@@ -5,7 +5,6 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { soluzioni } from '../src/citta/pesi.ts';
-import { formano } from '../src/games/coppie/logica.ts';
 import { opera } from '../src/games/bersaglio/logica.ts';
 import { SENTIERO } from '../src/content/sentiero.ts';
 
@@ -36,25 +35,6 @@ async function sulFilo(p, provaErrore) {
       await tocca(altro);
       await tocca(giusta[1]);
     } else for (const n of giusta) await tocca(n);
-  }
-}
-
-async function coppie(p) {
-  const regola = await p.locator('.regola-stelle').innerText();
-  const obiettivo = Number(regola.match(/\d+/)[0]);
-  const tipo = ['prodotto', 'differenza', 'multiplo', 'primi'].find((t) => regola.includes(t)) ?? 'somma';
-  const stelle = p.locator('.stellario [aria-label^="Stella "][tabindex="0"][aria-pressed="false"]');
-  const numeri = (await stelle.allInnerTexts()).map(Number);
-  while (numeri.length) {
-    const n = numeri.shift();
-    const j = numeri.findIndex((m) => formano({ tipo, obiettivo }, n, m));
-    if (j === -1) continue;
-    for (const k of [n, numeri.splice(j, 1)[0]]) {
-      await stelle
-        .and(p.getByLabel('Stella ' + k, { exact: true }))
-        .first()
-        .tap();
-    }
   }
 }
 
@@ -104,8 +84,10 @@ async function bersaglio(p) {
 export async function giocaLivello(p, numero, provaErrore = false) {
   if (numero === 1) await sulFilo(p, provaErrore);
   else {
-    const rispondi = { 2: coppie, 3: maggiore, 4: bersaglio, 5: coppie, 40: bilancia }[numero];
-    assert(rispondi, 'Test dei livelli 1–5 e 40');
+    // Percorso del 24/12: L2 è «Chi copre di più?» e L4 «Quanti cubi?», che non hanno ancora
+    // un robot; quello della Bilancia (L40) va riscritto: ora si digita il numero.
+    const rispondi = { 3: maggiore, 5: bersaglio, 40: bilancia }[numero];
+    assert(rispondi, `Manca il robot per il livello ${numero}: il percorso è cambiato il 24/12`);
     for (let i = 1; i <= 30; i++) {
       const indicatore = p
         .locator('.battuta')

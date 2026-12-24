@@ -7,7 +7,9 @@
 
 ## Stato
 
-**12 dicembre 2026 · La luna spezzata.** La home è il Viaggio. Le due uscite immediate sono Giochi e Modalità. In `src/viaggio` vivono gli otto paesaggi, le cinque trasformazioni di ciascuno e le costellazioni. La vittoria è già il paesaggio trasformato. `FineLuogo` permette di proseguire subito o tornare alla mappa. Il primo equilibrio di Sul filo salva l’ordine dei pesi in `matemagica-accordo-v1`. Senza questa chiave il ponte suona 3 + 4. Il finale riprende le sette luci. Mantenere il profilo v6, la sequenza dei livelli e le chiavi delle modalità. Controlli su telefono simulato in `scripts/controlla-continuita.mjs`, `scripts/controlla-viaggio.mjs` e `scripts/controlla-offline.mjs`. Osservare su dispositivi fisici se le persone suonano la luna e ritrovano il proprio posto dopo una partita libera. Le voci successive descrivono le versioni storiche.
+**24 dicembre 2026 · Geometria prima, partite corte.** Jack: Coppie «boring as hell», geometria prima, meccaniche semplici, nessun livello lungo. Coppie magiche è nascosta: codice e id `coppie` restano, ma non compare più in sentiero, Giochi, Lampo misto e sfida. Quattro giochi nuovi a tocco: `spazio` (Chi copre di più?), `cubi` (Quanti cubi?), `specchio` (Lo specchio), `tratto` (Un solo tratto). Sentiero riordinato in `src/content/sentiero.ts`: il capitolo 1 è `stormo`, `spazio`, `piu-grande`, `cubi`, `bersaglio`; debutti `spazio` L2, `cubi` L4, `aree` L6, `specchio` L7, `tratto` L9, `quadrato` L12, `divisori` L16, `bilancia` L18, `sudoku` L22. Le stelle restano salvate per `L<n>`: chi aveva già giocato le ritrova sul numero del livello, non sul gioco. Ogni gioco dichiara `roundPerPartita` (arcade 5-8 quesiti, rompicapo 2-4); al debutto 5 quesiti arcade e 2-3 rompicapo. Semplificate le meccaniche di bilancia, divisori, stima, regola, aree e quadrato. Combo: medaglia a 4 / 6 / 8, missioni a 4 e 6 (le partite sono più corte). Profilo v6 e chiavi delle modalità invariati; Modalità non toccate. Non eseguiti: gli script Playwright `scripts/controlla-*.mjs` (in `controlla-continuita.mjs` mancano i robot per L2 e L4 e quello di L40 va riscritto). Grafica, storia e gatto: solo proposta a parte, fuori da `src/`.
+
+**12 dicembre 2026 · La luna spezzata.** La home è il Viaggio. Le due uscite immediate sono Giochi e Modalità. In `src/viaggio` vivono gli otto paesaggi, le cinque trasformazioni di ciascuno e le costellazioni. La vittoria è già il paesaggio trasformato. `FineLuogo` permette di proseguire subito o tornare alla mappa. Il primo equilibrio di Sul filo salva l’ordine dei pesi in `matemagica-accordo-v1`. Senza questa chiave il ponte suona 3 + 4. Il finale riprende le sette luci. Mantenere il profilo v6 e le chiavi delle modalità (la sequenza dei livelli è cambiata il 24/12 su richiesta di Jack). Controlli su telefono simulato in `scripts/controlla-continuita.mjs`, `scripts/controlla-viaggio.mjs` e `scripts/controlla-offline.mjs`. Osservare su dispositivi fisici se le persone suonano la luna e ritrovano il proprio posto dopo una partita libera. Le voci successive descrivono le versioni storiche.
 
 **12 dicembre 2026 · Doppio centro.** Il primo schermo è la partita del giorno. Il catalogo in `src/giro/doppio.ts` garantisce almeno due idee diverse per ogni tavola. Una seconda persona può provare gli stessi numeri a conto coperto. Gioco libero con sei fasce e ripresa, bilancia accessibile dal tavolo. Ultime sette date e classici nel menu. I giochi storici si caricano a richiesta. Conservare il profilo v6, la sosta della bilancia e il libro di mosse del Notturno. L’ordine delle tavole è parte del salvataggio. Verifiche e decisioni in [docs/studio](docs/studio/README.md). Prima di cambiare di nuovo l’apertura osservare se dopo il primo centro viene voglia di cercare il secondo. Le voci successive descrivono le versioni storiche.
 
@@ -24,7 +26,7 @@
 **Storia del progetto (notte del 23/11/2026, PR #12-#18).** Jack: «rendi questa la versione ultima definitiva
 su github». `main` e il sito live sono il paese (sentiero da sinistra a destra col gatto che cammina), l'intro senza
 camminata (porta che si spalanca), la fine partita col gatto (1★ v15, 2★/3★ v3d non approvate), 8 giochi rifatti coi
-gesti (`fluido`), 3 giochi nuovi in bozza per papà (`divisori` L11, `aree` L14, `sudoku` L18; domande in
+gesti (`fluido`), 3 giochi nuovi in bozza per papà (`divisori`, `aree`, `sudoku`: dal 24/12 debuttano a L16, L6 e L22; domande in
 `docs/papa/03-per-papa.md`) e il giro di juice (`src/audio/sfx.ts`, `src/anim/conta.ts`). Il `main` vecchio (isole) è
 nel tag `main-isole`. Rotte di prova: `?dev`, `?papa`, `?prova=gioco&id=<GameId>&b=<bravura>`,
 `?prova=fineluogo&stelle=N&luogo=n`, `?prova=risultato&stelle=N`, `?cammino=L<n>`. Da fare dopo la prova con papà:
@@ -133,12 +135,12 @@ rig a pezzi in After Effects bocciato il 19/10.
 > capito il trucco.
 
 Il gioco dei segni è stato buttato per questo (bastava contare i meno). Ogni generatore
-smonta i trucchi ovvi e `npm run verifica` li misura su 46.000 quesiti:
+smonta i trucchi ovvi e `npm run verifica` li misura su decine di migliaia di quesiti per gioco:
 
 | Gioco | Trucco smontato | Misura |
 |---|---|---|
 | Chi è più grande? | "vince il numero più grosso"; numeri in comune; "vince il quadrato" (4 × 4 contro 9 + 6); "vince il dividendo più grande" | sbaglia nel 48% da d2; 0 numeri in comune; 47%; 51% |
-| Coppie magiche | "l'ultima coppia è obbligata"; primi: "sommo e basta" / "scarto i non primi"; differenza: "guardo solo le unità" | esche nel ~99,6% delle griglie (d≥2); sbagliano nel 100% / 98%; coppia falsa nel 100% |
+| Coppie magiche (nascosta dal 24/12) | "l'ultima coppia è obbligata"; primi: "sommo e basta" / "scarto i non primi"; differenza: "guardo solo le unità" | esche nel ~99,6% delle griglie (d≥2); sbagliano nel 100% / 98%; coppia falsa nel 100% |
 | Catena | "guardo solo l'ultima operazione" (cerco due risposte legate da lei) | indovina 26% (a caso 25%): le risposte sono due coppie, la giusta è "prima" o "dopo" 50/50 |
 | Stima lampo | "la giusta è quella in mezzo"; "guardo l'ultima cifra"; "guardo le distanze fra le opzioni" | 34/32/34%; opzioni arrotondate; 34% (a caso 33%) |
 | Il Numero bersaglio | "sommo tutto"; un'operazione sola | 0% da d≥2; risolutore esaustivo |
@@ -147,6 +149,10 @@ smonta i trucchi ovvi e `npm run verifica` li misura su 46.000 quesiti:
 | I due divisori | «provo 2, 3, 5 / guardo l'ultima cifra»; «colpisco sempre il 7» o «spazzo 7, 11, 13 in fila» | 2·3·5 bastano 99% (d0) → 24% (d5) → 0% da d6; ultima cifra 0% da d6; miglior tacca fissa 29% a d8-10; chi spazza in fila sbaglia 1,66 / 1,84 / 1,99 colpi a quesito (d8/9/10) |
 | Quanto è grande? | "conto i quadretti interi/toccati"; "metà del rettangolo" | interi e toccati giusti 0% da d≥2; metà del rettangolo 12% a d4, 3% a d10; area verificata in 4 modi |
 | Mini sudoku | "guardo solo righe e colonne"; "riempio i candidati soli" | da d3 0% risolvibili senza riquadri; soli candidati: 0% a d5 e da d7; soluzione unica a forza bruta |
+| Chi copre di più? | «vince la più alta / la più larga / il riquadro / il contorno più grande» | dalla fascia 2-4 nessuna regola d'ingombro supera il 56% (a caso 50%); a d0-1 il riquadro basta (è il debutto) |
+| Quanti cubi? | «conto quelli che vedo»; «tabella degli scarti» | i visibili bastano nel 64% a d0-1, poi 33% (a caso 33%); scarti fissi 32-35% |
+| Lo specchio | «ricopio la figura»; «ribalto sempre destra-sinistra» | copia 0%; su diagonale e centro (85% dei quesiti a d5-7, tutti da d8) lo specchio dritto dà 0% |
+| Un solo tratto | «parto a caso»; «parto dal punto dispari e poi vado a caso»; «evito solo i vicoli ciechi» | a caso 43 / 16 / 9 / 5% per fascia; dal punto dispari 84 / 56 / 41 / 29%; senza vicoli ciechi 50 / 20 / 11 / 6%; in ogni figura si può sbagliare |
 
 Le famiglie nuove dalle risposte di papà (16/10) restano minoritarie: in Chi è più grande? mista
 23%, divisione 11% (da d 4), quadrato 6% (da d 2); in Coppie differenza 15%, multiplo 9%, primi
@@ -183,7 +189,7 @@ stai sbagliando file.
 - Difficoltà continua 0-10. Ogni gioco ha una **bravura** salvata nel profilo.
 - Arcade: la partita parte 1 sotto la bravura; giusta → sale (di più se rapida), sbagliata →
   scende di colpo. Errore ogni ~8 quesiti. I passi si allungano per le partite corte
-  (`scala = 20 / quesiti`: Coppie ha 5 griglie, Catena 10, Stima 15).
+  (`scala = 20 / quesiti`: Catena ha 5 quesiti, Chi è più grande? e Stima 8).
 - Rompicapo: risolto pulito → +0,8; con aiuti o sbagli → +0,3; saltato → −1,2.
 - A fine partita la bravura va verso la difficoltà più alta raggiunta (−0,5). Nel sentiero
   ogni livello ha una **fascia** (`limiti`): se tocchi il tetto, la bravura non scende.
@@ -195,8 +201,8 @@ stai sbagliando file.
 ### Sentiero, sblocchi, collezione
 - `src/content/sentiero.ts`: l'ordine dei 40 livelli (lo decide papà). La fascia di un livello
   si calcola dalla k-esima apparizione di quel gioco (parte facile, sale); si può forzare.
-- Un livello si apre quando il precedente ha ≥1 stella. Un gioco entra in Palestra quando lo
-  incontri in un livello aperto. Calcolato dal profilo (`src/ui/progressi.ts`), niente stato extra.
+- Un livello si apre quando il precedente ha ≥1 stella. I giochi dell'uscita
+  Giochi sono tutti aperti, nell'ordine di `ORDINE_GIOCHI` (`src/games/registro.tsx`): geometria in testa.
 - Ogni 5 livelli una storia: si sblocca la prima volta che quel livello prende una stella e
   diventa una carta della collezione.
 

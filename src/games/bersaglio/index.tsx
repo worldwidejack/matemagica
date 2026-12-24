@@ -117,5 +117,6 @@ export const numeroBersaglio: PuzzleGame<RoundBersaglio, Passo[]> = {
   check: verifica,
   aiuti,
   soluzione,
+  roundPerPartita: 3,
   fluido: true,
 };

@@ -26,6 +26,11 @@ export type GameId =
   | 'divisori'
   | 'aree'
   | 'sudoku'
+  /** Giochi di geometria del 24/12: solo tocchi, partite da un minuto. */
+  | 'cubi'
+  | 'spazio'
+  | 'specchio'
+  | 'tratto'
   /** Lampo misto: i giochi arcade mescolati, un quesito ciascuno. */
   | 'misto';
 
@@ -73,8 +78,9 @@ export type ArcadeGame<R, A> = {
    * pezzo di paese che cambia a ogni vittoria. Assente = le viste di prima.
    */
   fluido?: boolean;
-  /** Millisecondi in cui l'oggetto reagisce prima del quesito dopo. Default 420 / 1100. */
-  reazione?(giusta: boolean): number;
+  /** Millisecondi in cui l'oggetto reagisce prima del quesito dopo. Default 420 / 1100.
+   * Il quesito serve al Lampo misto, dove ogni gioco ha la sua pausa. */
+  reazione?(giusta: boolean, round: R): number;
 };
 
 // ── Rompicapo: niente timer né vite, si ragiona ──────────────────────────

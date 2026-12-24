@@ -457,5 +457,6 @@ export const miniSudoku: PuzzleGame<RoundSudoku, Risposta> = {
   check: corretta,
   aiuti,
   soluzione,
+  roundPerPartita: 2,
   fluido: true,
 };

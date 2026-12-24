@@ -138,7 +138,15 @@ const INIZIALE: Profilo = {
 const CHIAVE = 'matemagica-profilo';
 const VERSIONE = 6;
 const archivio = archivioProfilo(VERSIONE);
-const giochi = new Set(SENTIERO.map((l) => l.gioco));
+/** Tutti i giochi mai esistiti, anche quelli usciti dal sentiero (Coppie, 24/12): un
+ * salvataggio vecchio li nomina ancora e non deve perdere sfide e spiegazioni viste.
+ * Il `Record` obbliga ad aggiungere qui ogni gioco nuovo. */
+const TUTTI_I_GIOCHI: Record<GameId, true> = {
+  stormo: true, 'piu-grande': true, coppie: true, catena: true, stima: true, bersaglio: true,
+  bilancia: true, regola: true, quadrato: true, divisori: true, aree: true, sudoku: true,
+  cubi: true, spazio: true, specchio: true, tratto: true, misto: true,
+};
+const giochi = new Set(Object.keys(TUTTI_I_GIOCHI) as GameId[]);
 
 function oggetto(v: unknown): Record<string, unknown> {
   return typeof v === 'object' && v && !Array.isArray(v) ? v as Record<string, unknown> : {};
