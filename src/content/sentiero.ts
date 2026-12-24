@@ -14,53 +14,58 @@ import { STELLE } from './stelle.ts';
 type Riga = { gioco: GameId; storia?: string; limiti?: Limiti; nome?: string };
 
 const ORDINE: Riga[] = [
+  // Ordine del 24/12 (Jack: «i giochi con la geometria sono molto bellini, mettili prima
+  // nel percorso»; Coppie tolta: «boring as hell»). Bozza: l'ultima parola resta a papà.
+  // In ogni tappa almeno un gioco di geometria; i due preferiti di Jack (confronto e
+  // bersaglio) tornano nelle tappe 1, 3, 5, 7 e 8; mai lo stesso gioco due volte di fila.
+  // Il quadrato magico debutta nella tappa di Lo Shu, che ne racconta la storia.
   // ── Tappa 1: si comincia ──
   { gioco: 'stormo', nome: 'Sul filo' },
-  { gioco: 'coppie' },
+  { gioco: 'spazio' },
   { gioco: 'piu-grande' },
-  { gioco: 'bersaglio' },
-  { gioco: 'coppie', storia: 'gauss' },
-  // ── Tappa 2: arrivano i rompicapo ──
-  { gioco: 'stima' },
-  { gioco: 'bilancia' },
-  { gioco: 'stormo' },
-  { gioco: 'catena' },
-  { gioco: 'regola', storia: 'al-khwarizmi' },
-  // ── Tappa 3 ── (da qui entrano i giochi nuovi del 23/11: bozza, l'ordine lo decide papà)
-  { gioco: 'divisori' },
-  { gioco: 'bersaglio' },
-  { gioco: 'stima' },
+  { gioco: 'cubi' },
+  { gioco: 'bersaglio', storia: 'gauss' },
+  // ── Tappa 2: forme e specchi ──
   { gioco: 'aree' },
-  { gioco: 'catena', storia: 'lo-shu' },
-  // ── Tappa 4 ──
+  { gioco: 'specchio' },
+  { gioco: 'stima' },
+  { gioco: 'tratto' },
+  { gioco: 'catena', storia: 'al-khwarizmi' },
+  // ── Tappa 3: arrivano i rompicapo coi numeri ──
+  { gioco: 'piu-grande' },
   { gioco: 'quadrato' },
+  { gioco: 'cubi' },
   { gioco: 'regola' },
-  { gioco: 'sudoku' },
-  { gioco: 'bersaglio' },
+  { gioco: 'bersaglio', storia: 'lo-shu' },
+  // ── Tappa 4 ──
+  { gioco: 'divisori' },
+  { gioco: 'spazio' },
+  { gioco: 'bilancia' },
+  { gioco: 'aree' },
   { gioco: 'stima', storia: 'eratostene' },
   // ── Tappa 5 ──
-  { gioco: 'bilancia' },
-  { gioco: 'catena' },
+  { gioco: 'specchio' },
+  { gioco: 'sudoku' },
   { gioco: 'piu-grande' },
-  { gioco: 'regola' },
-  { gioco: 'coppie', storia: 'fibonacci' },
+  { gioco: 'tratto' },
+  { gioco: 'bersaglio', storia: 'fibonacci' },
   // ── Tappa 6 ──
-  { gioco: 'bersaglio' },
-  { gioco: 'stima' },
+  { gioco: 'catena' },
+  { gioco: 'cubi' },
   { gioco: 'bilancia' },
-  { gioco: 'catena' },
-  { gioco: 'regola', storia: 'zero' },
-  // ── Tappa 7 ──
-  { gioco: 'piu-grande' },
-  { gioco: 'coppie' },
-  { gioco: 'bersaglio' },
-  { gioco: 'stima' },
-  { gioco: 'bilancia', storia: 'archimede' },
-  // ── Tappa 8: il gran finale ──
-  { gioco: 'catena' },
   { gioco: 'regola' },
+  { gioco: 'spazio', storia: 'zero' },
+  // ── Tappa 7 ──
+  { gioco: 'divisori' },
+  { gioco: 'aree' },
+  { gioco: 'stima' },
+  { gioco: 'specchio' },
+  { gioco: 'bersaglio', storia: 'archimede' },
+  // ── Tappa 8: il gran finale ──
   { gioco: 'piu-grande' },
-  { gioco: 'bersaglio' },
+  { gioco: 'tratto' },
+  { gioco: 'quadrato' },
+  { gioco: 'catena' },
   { gioco: 'bilancia', storia: 'ramanujan', nome: 'Il gran finale' },
 ];
 
@@ -149,7 +154,23 @@ export const COSTELLAZIONI = [
 const TAPPE_GENERATE = 60;
 
 /** I giochi che girano nelle tappe tra le stelle. */
-const ROTAZIONE: GameId[] = ['piu-grande', 'coppie', 'catena', 'stima', 'bersaglio', 'bilancia', 'regola', 'quadrato', 'divisori', 'aree', 'sudoku', 'misto'];
+const ROTAZIONE: GameId[] = [
+  'piu-grande',
+  'catena',
+  'stima',
+  'bersaglio',
+  'bilancia',
+  'regola',
+  'quadrato',
+  'divisori',
+  'aree',
+  'sudoku',
+  'cubi',
+  'spazio',
+  'specchio',
+  'tratto',
+  'misto',
+];
 
 function semeLivelli(t: number): () => number {
   let a = (t * 2654435761) >>> 0;

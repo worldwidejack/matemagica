@@ -23,6 +23,10 @@ const gruppo = {
   aree: 3,
   sudoku: 0,
   misto: 2,
+  cubi: 0,
+  spazio: 2,
+  specchio: 3,
+  tratto: 1,
   due: 1,
 };
 
@@ -162,6 +166,53 @@ function disegno(gioco: GameId | 'due') {
           <path d="M17 56L55 9V56Z" fill={milk} />
           <path d="M40 56L69 24V56Z" fill={ink} />
           <path d="M55 41V56H40Z" fill={gold} />
+        </>
+      );
+    case 'cubi':
+      return (
+        <>
+          {[
+            [31, 46],
+            [57, 46],
+            [44, 27],
+          ].map(([x, y]) => (
+            <g key={x} transform={`translate(${x} ${y})`}>
+              <path d="M0 -13L13 -6.5 0 0 -13 -6.5Z" fill={milk} />
+              <path d="M-13 -6.5L0 0V13L-13 6.5Z" fill={gold} />
+              <path d="M13 -6.5L0 0V13L13 6.5Z" fill={ink} />
+            </g>
+          ))}
+        </>
+      );
+    case 'spazio':
+      return (
+        <>
+          <path d="M12 18H30V38H44V56H12Z" fill={milk} />
+          <path d="M52 26H78V56H52Z" fill={gold} />
+          <path d="M21 18V56M30 38V56M12 28H30M12 38H30M12 47H44M65 26V56M52 36H78M52 46H78" stroke={ink} strokeWidth="1" opacity=".35" />
+        </>
+      );
+    case 'specchio':
+      return (
+        <>
+          <path d="M40 16H26V32H14V52H40Z" fill={milk} />
+          <path d="M48 16H62V32H74V52H48Z" fill="none" stroke={ink} strokeWidth="3" strokeLinejoin="round" />
+          <path d="M44 6V66" stroke={ink} strokeWidth="2.5" strokeDasharray="5 4" />
+        </>
+      );
+    case 'tratto':
+      return (
+        <>
+          <path d="M26 58V30L44 13 62 30V58H26L62 30H26L62 58" fill="none" stroke={ink} strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round" />
+          {[
+            [26, 58],
+            [62, 58],
+            [26, 30],
+            [62, 30],
+            [44, 13],
+          ].map(([x, y]) => (
+            <circle key={x + '-' + y} cx={x} cy={y} r="4.5" fill={milk} stroke={ink} strokeWidth="2" />
+          ))}
         </>
       );
     case 'misto':

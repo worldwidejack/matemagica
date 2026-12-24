@@ -29,7 +29,7 @@ export const SPIEGAZIONI: Record<GameId, Spiegazione> = {
     esempio: '7  → +5  → ×2  → −3   =  21',
   },
   stima: {
-    come: 'Un calcolo troppo lungo per pochi secondi e tre risposte. Scegli la più vicina.',
+    come: 'Un calcolo troppo lungo per pochi secondi e tre risposte in fila, dalla più piccola alla più grande. Tocca la più vicina.',
     trucco: 'Arrotonda i numeri a cifre tonde e fai il conto facile. 38 × 21 è circa 40 × 20 = 800.',
     esempio: '38 × 21 ≈ ?  600 · 800 · 1 100  →  800',
   },
@@ -42,7 +42,7 @@ export const SPIEGAZIONI: Record<GameId, Spiegazione> = {
     esempio: 'Numeri 4, 5, 3 · bersaglio 23  →  4 × 5 = 20, 20 + 3 = 23',
   },
   bilancia: {
-    come: 'Bilance in equilibrio con forme misteriose. Scopri quanto pesa la forma chiesta.',
+    come: 'Bilance in equilibrio con forme misteriose. Scopri quanto pesa la forma chiesta e scrivi il numero.',
     trucco: 'Parti dalla bilancia più semplice. Quello che sai da una, usalo nelle altre.',
     esempio: '🔺🔺🔺 = 12  →  ogni 🔺 pesa 4',
   },
@@ -57,12 +57,12 @@ export const SPIEGAZIONI: Record<GameId, Spiegazione> = {
     esempio: '8 · 1 · 6  →  somma 15: in ogni riga, colonna e diagonale.',
   },
   divisori: {
-    come: 'Compare un cristallo con un numero. Gira lo scalpello sull’anello fino a un numero che lo divide, poi spingilo verso il centro: il cristallo si spacca nei due numeri che moltiplicati lo danno.',
+    come: 'Compare un cristallo con un numero. Tocca un numero che lo divide: il cristallo si spacca nei due numeri che moltiplicati lo danno.',
     trucco: 'Prima guarda l’ultima cifra: pari si spacca col 2, 0 o 5 col 5. Somma le cifre: se fa 3, 6 o 9 si spacca col 3. Quando nessuno dei tre funziona, prova 7, 11, 13… uno per volta, a mente.',
     esempio: '91 non è pari, non finisce per 5, 9 + 1 = 10 non va col 3. Col 7? 7 × 13 = 91: si spacca in 7 e 13.',
   },
   aree: {
-    come: 'Sotto la figura c’è un rettangolo d’oro: tira il suo angolo finché è grande quanto la figura, poi spingilo su.',
+    come: 'Sotto la figura c’è un rettangolo d’oro: tira il suo angolo, o tocca un quadretto, finché è grande quanto la figura. Poi tocca Fatto.',
     trucco: 'Non contare i quadretti uno a uno: chiudi la figura nel rettangolo che la contiene e togli quello che avanza. Ogni triangolo d’angolo è metà del suo rettangolo.',
     esempio: 'Rettangolo 6 × 4 = 24, meno due triangoli da 3: restano 18. Fai un rettangolo 6 × 3.',
   },
@@ -71,8 +71,28 @@ export const SPIEGAZIONI: Record<GameId, Spiegazione> = {
     trucco: 'Cerca la casella a cui resta un numero solo. Quando non ce n’è, cambia domanda: in questa riga (o riquadro) il 3 dove può andare? Se c’è un posto solo, è lì. I segni < > aiutano: la punta indica la casella più piccola.',
     esempio: 'Riga 1, colonna 4: la riga ha già 2 e 3, la colonna il 4 → lì va l’1.',
   },
+  cubi: {
+    come: 'Una pila di cubetti e tre numeri. Tocca quanti cubi ci sono in tutto, anche quelli nascosti.',
+    trucco: 'Non contare le facce: guarda quanto è alta ogni colonna e somma le altezze.',
+    esempio: 'Colonne alte 3, 2, 2 e 1  →  3 + 2 + 2 + 1 = 8 cubi.',
+  },
+  spazio: {
+    come: 'Due figure sulla stessa carta a quadretti. Tocca quella che ne copre di più.',
+    trucco: 'Non fidarti di altezza e contorno: taglia, sposta i pezzi e rifai un rettangolo. Un triangolo è metà del suo.',
+    esempio: 'Triangolo 6 × 5 oppure rettangolo 7 × 2?  →  15 contro 14: vince il triangolo.',
+  },
+  specchio: {
+    come: 'Una figura da una parte dello specchio: tocca le caselle dall’altra parte per accendere la sua immagine.',
+    trucco: 'Conta quanto dista ogni casella dallo specchio: l’immagine sta alla stessa distanza, dall’altra parte. Se c’è un punto, la figura fa mezzo giro.',
+    esempio: 'Specchio in mezzo a 6 colonne: la casella in colonna 1 si riflette in colonna 6, quella in colonna 3 in colonna 4.',
+  },
+  tratto: {
+    come: 'Tocca un punto per partire, poi un punto vicino alla volta. Ripassa ogni tratto una volta sola, senza staccare la penna.',
+    trucco: 'Conta i tratti che escono da ogni punto: se due punti ne hanno un numero dispari, si parte da uno e si finisce nell’altro.',
+    esempio: 'Un rombo con una riga in mezzo: ai due capi della riga escono 3 tratti. Parti da uno dei due.',
+  },
   misto: {
-    come: 'Un quesito per gioco, sempre diverso: confronti, catene, stime e coppie mescolati.',
+    come: 'Un quesito per gioco, sempre diverso: confronti, catene, stime, cubi e figure mescolati.',
     trucco: 'Leggi il nome del gioco sopra al quesito prima di tutto: cambia il modo di pensare.',
     esempio: '17 × 3 o 49 + 4?  →  poi una catena  →  poi una stima…',
   },

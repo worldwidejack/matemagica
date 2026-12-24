@@ -114,7 +114,8 @@ export const MEDAGLIE: Medaglia[] = [
     nome: 'Inarrestabile',
     icona: 'fulmine',
     descrizione: 'Dai {n} risposte giuste di fila in un gioco a tempo',
-    soglie: [10, 20, 40],
+    // Le partite a tempo hanno al massimo 8 quesiti (24/12): oltre non si arriva.
+    soglie: [4, 6, 8],
     valore: (d) => d.stat.comboMax,
   },
   {

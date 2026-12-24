@@ -3,7 +3,7 @@ import { lazy, Suspense, useCallback, useState } from 'react';
 import { suona } from '@/audio/sfx';
 import type { GameId } from '@/engine/cartuccia';
 import type { FinePartita } from '@/engine/partita';
-import { PARTITA } from '@/engine/regole';
+import { PARTITA, ROMPICAPO } from '@/engine/regole';
 import { versoTappa } from '@/content/isole';
 import { SENTIERO, type Livello } from '@/content/sentiero';
 import { GIOCHI } from '@/games/registro';
@@ -321,9 +321,11 @@ function Partita({
       limiti={fasciaSalto ?? livello?.limiti}
       quesiti={
         livello?.debutto && !salto && !sfida
-          ? gioco === 'bersaglio'
-            ? 3
-            : PARTITA.lunghezzaDebutto
+          ? GIOCHI[gioco].tipo === 'arcade'
+            ? PARTITA.lunghezzaDebutto
+            : gioco === 'bersaglio'
+              ? 3
+              : ROMPICAPO.roundDebutto
           : undefined
       }
       etichetta={

@@ -6,7 +6,7 @@ import { Pronto } from './Pronto';
 import {
   ROMPICAPO,
   bravuraConLimiti,
-  bravuraDopoPartita,
+  bravuraDopoRompicapo,
   dentroLimiti,
   diffDopoRompicapo,
   diffIniziale,
@@ -118,7 +118,7 @@ export function PuzzleShell<R, A>({
       sbagliTotali: s.sbagliTotali + s.sbagliQui,
       pulitiTotali: s.pulitiTotali + (esito === 'risolto' && pulito ? 1 : 0),
       diffRisolti: esito === 'risolto' ? [...s.diffRisolti, s.d] : s.diffRisolti,
-      d: dentroLimiti(diffDopoRompicapo(s.d, esito === 'risolto', pulito), limiti),
+      d: dentroLimiti(diffDopoRompicapo(s.d, esito === 'risolto', pulito, ROMPICAPO.roundPredefiniti / totale), limiti),
     };
   };
 
@@ -167,7 +167,7 @@ export function PuzzleShell<R, A>({
     const f: FinePartita = {
       punteggio: st.punteggio,
       stelle: stelleRompicapo(esito),
-      bravuraDopo: bravuraConLimiti(bravura, bravuraDopoPartita(bravura, st.diffRisolti), st.diffRisolti, limiti),
+      bravuraDopo: bravuraConLimiti(bravura, bravuraDopoRompicapo(bravura, st.diffRisolti), st.diffRisolti, limiti),
       dati: [
         { etichetta: 'Risolti', valore: `${risolti}/${totale}` },
         { etichetta: 'Aiuti', valore: String(st.aiutiTotali) },

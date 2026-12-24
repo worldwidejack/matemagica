@@ -3,7 +3,7 @@
 /* Le due metà volano via lungo la perpendicolare alla crepa. */
 .divisori-meta {
   transform-box: view-box;
-  transform-origin: 170px 170px;
+  transform-origin: 110px 110px;
   animation: divisori-separa 0.55s var(--ease-rimbalzo) 0.12s both;
 }
 .divisori-ferma {
@@ -50,7 +50,7 @@
 /* Il cristallo regge: trema. */
 .divisori-regge {
   transform-box: view-box;
-  transform-origin: 170px 170px;
+  transform-origin: 110px 110px;
   animation: divisori-trema 0.4s ease-in-out;
 }
 @keyframes divisori-trema {
@@ -72,7 +72,7 @@
   }
 }
 
-/* La scheggia schizza fuori, verso lo scalpello. */
+/* La scheggia schizza fuori, verso l'alto. */
 .divisori-scheggia {
   transform-box: view-box;
   animation: divisori-schizza 0.6s ease-out forwards;

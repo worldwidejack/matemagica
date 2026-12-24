@@ -253,6 +253,10 @@ const LOCANDINE: Record<GameId, number> = {
   aree: 10,
   misto: 11,
   sudoku: 8,
+  cubi: 8,
+  spazio: 10,
+  specchio: 10,
+  tratto: 7,
 };
 export function IconaGioco({ gioco, className = 'h-14 w-14' }: { gioco: GameId; className?: string }) {
   const i = LOCANDINE[gioco];

@@ -26,6 +26,10 @@ export const FAMIGLIA_DI: Record<GameId, Famiglia> = {
   sudoku: 'cristallo',
   aree: 'cerchio',
   bilancia: 'cerchio',
+  cubi: 'cristallo',
+  spazio: 'cerchio',
+  specchio: 'cerchio',
+  tratto: 'fiore-b',
 };
 
 /** Altezza a schermo (px) e dove sta il punto di appoggio sulla strada. */

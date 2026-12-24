@@ -10,8 +10,9 @@ import { scegli } from '../../engine/caso.ts';
  * è 7, 11, 13, 17 o 19 (49, 77, 91, 119, 143, 221…), mescolati a numeri che si spaccano
  * in più modi (77 = 7 × 11 si spacca col 7 e con l'11; 1001 = 7 × 11 × 13 in tre).
  *
- * Il secondo trucco nasce dal gesto: lo scalpello gira su un anello di numeri da 2 a 19,
- * quindi «colpisco sempre il 7» o «spazzo 7, 11, 13 in fila». Lo smontano le dosi: in alto
+ * Il secondo trucco nasce dal gesto: i numeri da 2 a 19 stanno tutti in una griglia da
+ * toccare (dal 24/12; prima era un anello da girare), quindi «tocco sempre il 7» o «provo
+ * 7, 11, 13 in fila». Lo smontano le dosi: in alto
  * il 7 è il fattore giusto al massimo una volta su tre, e chi spazza in fila sbaglia in
  * media più di un colpo a quesito (ogni colpo sbagliato costa una vita).
  *
@@ -24,7 +25,7 @@ export type RoundDivisori = { n: number; famiglia: Famiglia };
 /** La risposta: i due pezzi del cristallo. `b` può non essere intero se `a` non divide. */
 export type Spacco = { a: number; b: number };
 
-/** I numeri sull'anello dello scalpello. */
+/** I numeri che si possono toccare (il nome viene dal vecchio anello). */
 export const ANELLO: readonly number[] = Array.from({ length: 18 }, (_, i) => i + 2);
 export const ANELLO_MAX = 19;
 

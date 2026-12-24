@@ -6,7 +6,7 @@
 import type { GameId } from '../engine/cartuccia.ts';
 import { rngConSeme } from '../engine/caso.ts';
 
-const GIOCHI_SFIDA: GameId[] = ['piu-grande', 'coppie', 'catena', 'stima', 'bersaglio', 'bilancia', 'regola', 'quadrato', 'misto'];
+const GIOCHI_SFIDA: GameId[] = ['piu-grande', 'catena', 'stima', 'bersaglio', 'bilancia', 'regola', 'quadrato', 'misto', 'cubi', 'spazio', 'specchio', 'tratto'];
 
 /** Hash stabile della data (FNV-1a): stesso giorno, stesso numero. */
 function seme(giorno: string): number {

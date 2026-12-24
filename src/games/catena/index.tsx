@@ -220,7 +220,7 @@ export const catena: ArcadeGame<RoundCatena, number> = {
   check: (r, a) => a === r.risultato,
   timeFor: () => 4500,
   revealFor: rivelazione,
-  roundPerPartita: 10,
+  roundPerPartita: 5,
   fluido: true,
   reazione: (giusta) => (giusta ? 750 : 1300),
 };

@@ -9,6 +9,8 @@ import { aiuti, corretta, genera, linee, soluzione, testoNumero, type RoundQuadr
 export type Risposta = number[];
 
 type Tessera = { id: number; n: number };
+/** Scelta a tocchi: una tessera del vassoio o una casella vuota, in attesa dell'altra metà. */
+type Scelta = { tessera: number } | { casella: number } | null;
 type Presa = { t: number; da: number | null; pid: number; x0: number; y0: number; gx: number; gy: number; mosso: boolean };
 
 /** Il dito copre la tessera: la si tiene un po' più su. */
@@ -51,6 +53,7 @@ function Vista({ round, onTry, locked, sbagli, risolto }: PuzzleViewProps<RoundQ
   /** Dove sta ogni tessera: l'indice della casella, o null se è nel vassoio. */
   const [pos, setPos] = useState<(number | null)[]>(() => tessere.map(() => null));
   const [presa, setPresa] = useState<Presa | null>(null);
+  const [scelta, setScelta] = useState<Scelta>(null);
   const [inviato, setInviato] = useState(false);
   const [errore, setErrore] = useState(false);
   const [acceseStato, setAccese] = useState(0);
@@ -96,6 +99,7 @@ function Vista({ round, onTry, locked, sbagli, risolto }: PuzzleViewProps<RoundQ
     const timer = window.setTimeout(
       () => {
         setPos(tessere.map(() => null));
+        setScelta(null);
         setErrore(false);
         setInviato(false);
       },
@@ -157,12 +161,31 @@ function Vista({ round, onTry, locked, sbagli, risolto }: PuzzleViewProps<RoundQ
     if (!presa || presa.pid !== e.pointerId) return;
     const { t, da, mosso } = presa;
     setPresa(null);
+    if (e.type === 'pointercancel') return;
     let verso: number | null;
     if (!mosso) {
-      // Un tocco: dalla casella torna nel vassoio; dal vassoio va alla prima casella libera.
-      verso = da !== null ? null : (vuote.find((i) => !pos.includes(i)) ?? null);
+      if (da !== null && scelta && 'tessera' in scelta && scelta.tessera !== t) {
+        // Una tessera già scelta prende il posto di quella toccata, che torna nel vassoio.
+        const nuova = scelta.tessera;
+        suona('tap', 0.2);
+        setPos((p) => p.map((x, k) => (k === nuova ? da : k === t ? null : x)));
+        setScelta(null);
+        return;
+      } else if (da !== null) {
+        // Tocco su una casella piena: la tessera torna nel vassoio, la casella resta scelta.
+        verso = null;
+        setScelta({ casella: da });
+      } else if (scelta && 'casella' in scelta) {
+        verso = scelta.casella;
+        setScelta(null);
+      } else {
+        // Tocco sulla tessera: si sceglie (o si lascia) e si aspetta la casella.
+        setScelta(scelta?.tessera === t ? null : { tessera: t });
+        return;
+      }
     } else {
       verso = casellaSotto(e.clientX, e.clientY - SOPRA_IL_DITO);
+      setScelta(null);
     }
     if (verso === da) return;
     suona('tap', 0.2);
@@ -174,6 +197,17 @@ function Vista({ round, onTry, locked, sbagli, risolto }: PuzzleViewProps<RoundQ
       if (altra >= 0) n[altra] = da;
       return n;
     });
+  };
+
+  /** Tocco su una casella vuota: ci va la tessera scelta, altrimenti si sceglie la casella. */
+  const tocca = (i: number) => {
+    if (bloccato) return;
+    suona('tap', 0.2);
+    if (scelta && 'tessera' in scelta) {
+      const t = scelta.tessera;
+      setPos((p) => p.map((x, k) => (k === t ? i : x)));
+      setScelta(null);
+    } else setScelta({ casella: i });
   };
 
   const testo = lato === 3 ? 'text-3xl' : 'text-2xl';
@@ -210,14 +244,21 @@ function Vista({ round, onTry, locked, sbagli, risolto }: PuzzleViewProps<RoundQ
           const tessera = t !== undefined ? tessere[t] : undefined;
           const mostrata = tessera?.n ?? (risolto ? x : undefined);
           const sopra = presa?.t === t && t !== undefined;
+          const vuota = t === undefined && !risolto;
+          const attesa = vuota && scelta !== null && 'casella' in scelta && scelta.casella === i;
           return (
             <div
               key={i}
               ref={(el) => {
                 celle.current[i] = el;
               }}
+              role={vuota ? 'button' : undefined}
+              aria-label={vuota ? 'Casella vuota' : undefined}
+              aria-pressed={vuota ? attesa : undefined}
+              onClick={vuota ? () => tocca(i) : undefined}
               className={[
                 base,
+                'touch-manipulation',
                 'border-2 transition-colors duration-150',
                 lit.has(i)
                   ? 'border-oro-400 bg-oro-400 text-inchiostro'
@@ -225,7 +266,9 @@ function Vista({ round, onTry, locked, sbagli, risolto }: PuzzleViewProps<RoundQ
                     ? errore
                       ? 'border-pericolo-400 bg-pericolo-400/10'
                       : 'border-solid border-oro-600 bg-notte-950/40'
-                    : 'border-dashed border-panna-100/35 bg-notte-950/20',
+                    : attesa
+                      ? 'border-solid border-oro-400 bg-oro-400/25'
+                      : 'border-dashed border-panna-100/35 bg-notte-950/20',
               ].join(' ')}
               style={stile}
             >
@@ -258,16 +301,18 @@ function Vista({ round, onTry, locked, sbagli, risolto }: PuzzleViewProps<RoundQ
         {tessere.map((t) => {
           const fuori = pos[t.id] !== null;
           const inMano = presa?.t === t.id;
+          const attesa = scelta !== null && 'tessera' in scelta && scelta.tessera === t.id;
           return (
             <div
               key={t.id}
               role="button"
               aria-label={`Tessera ${testoNumero(t.n)}`}
+              aria-pressed={attesa}
               onPointerDown={fuori ? undefined : prendi(t.id, null)}
               onPointerMove={muovi}
               onPointerUp={lascia}
               onPointerCancel={lascia}
-              className={`${tesseraStile} touch-none text-xl`}
+              className={`${tesseraStile} touch-none text-xl ${attesa ? 'ring-4 ring-panna-50' : ''}`}
               style={{
                 width: 48,
                 height: 44,
@@ -299,11 +344,12 @@ export const quadratoMagico: PuzzleGame<RoundQuadrato, Risposta> = {
   id: 'quadrato',
   mode: 'puzzle',
   title: 'Il Quadrato magico',
-  hint: 'Righe, colonne e diagonali fanno la stessa somma: trascina le tessere nelle caselle vuote.',
+  hint: 'Righe, colonne e diagonali fanno la stessa somma: tocca una casella e poi una tessera.',
   generate: genera,
   View: Vista,
   check: corretta,
   aiuti,
   soluzione,
+  roundPerPartita: 2,
   fluido: true,
 };

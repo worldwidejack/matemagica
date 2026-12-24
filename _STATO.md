@@ -1,13 +1,13 @@
 ---
 progetto: Matemagica
 stato: attivo
-aggiornato: 2026-12-12
+aggiornato: 2026-12-24
 dettaglio: CLAUDE.md
-rimasti: Il Viaggio apre il gioco. Otto paesaggi, sette luci da suonare e un finale
-primo_passo: Osservare su telefono chi suona la luna e ritrova la strada dopo una partita libera
+rimasti: Geometria in testa, 4 giochi nuovi, Coppie nascosta, partite da un minuto
+primo_passo: Jack prova i primi dieci livelli dal telefono e sceglie la direzione del mondo
 ---
 ## Siamo arrivati a
-[Gioca](https://matemagica-teal.vercel.app/gioca) apre sul prossimo livello del Viaggio. Il primo equilibrio diventa un ponte musicale, le vittorie cambiano otto paesaggi e dalla mappa si arriva subito a Giochi e Modalità.
+[Gioca](https://matemagica-teal.vercel.app/gioca): il 24/12 il percorso è stato riordinato con la geometria nei primi livelli, Coppie magiche è nascosta e sono entrati Chi copre di più?, Quanti cubi?, Lo specchio e Un solo tratto. Ogni partita dura da 2 a 8 quesiti e sei giochi hanno mosse più semplici. Grafica, storia e gatto non sono stati toccati nell'app.
 
 ## Prossimo passo
-Con persone nuove su iPhone e Android fisici, osservare il primo tocco e il ritorno dopo una partita libera. Verificare se si scoprono le sette note anche con l’audio spento.
+Jack prova i primi dieci livelli dal telefono, dice quali giochi nuovi restano e sceglie la direzione di grafica, storia e gatto dalla proposta a parte; decide anche se sfoltire le Modalità. Claude riscrive i robot di `scripts/controlla-continuita.mjs` per il percorso nuovo.
