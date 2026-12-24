@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { Pronto } from '@/engine/Pronto';
 import { Icona } from '@/ui/kit';
 import { Suoni } from '@/ui/Suoni';
 import { menoMovimento } from '@/anim/orologio';
@@ -106,7 +107,16 @@ function Luna({ meta, posati, angolo }: { meta: number; posati: number[]; angolo
   );
 }
 
-export function Stormo({ luogo, onFine, onEsci, bravura, inPalestra }: PlayProps) {
+export function Stormo(props: PlayProps) {
+  const [avviato, avvia] = useState(false);
+  if (avviato) return <Equilibri {...props} />;
+  return (
+    <Pronto gioco="stormo" titolo="Sul filo" totale={3} etichetta={props.etichetta} nelViaggio={props.luogo !== undefined}
+      onVia={() => { suona('tap'); avvia(true); }} onEsci={() => props.onEsci(false)} />
+  );
+}
+
+function Equilibri({ luogo, onFine, onEsci, bravura, inPalestra }: PlayProps) {
   const grado = luogo === 0 ? 0 : Math.max(1, bravura);
   const [giro, cambia] = useState(0);
   const [prove, prepara] = useState(() => partita(Math.random, grado));

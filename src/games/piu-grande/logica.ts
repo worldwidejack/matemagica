@@ -374,10 +374,4 @@ export function risultato(valore: number): string {
   return `${arrotondato === valore ? '=' : '≈'} ${String(arrotondato).replace('.', ',')}`;
 }
 
-/**
- * Più tempo ai quesiti difficili: la pressione la fa il bonus rapidità, non il panico.
- * Due rapporti si stimano più piano di due prodotti: 1,5 s in più alle divisioni.
- */
-export function tempo(d: number, round?: RoundPiuGrande): number {
-  return Math.round(4500 + 300 * d) + (round?.famiglia === 'divisione' ? 1500 : 0);
-}
+export { tempoConfronto as tempo } from '../../engine/tempi.ts';

@@ -1,4 +1,4 @@
-import { SENTIERO, nomeTappa } from './sentiero.ts';
+import { livelliTappa, nomeTappa } from './sentiero.ts';
 
 /**
  * Le isole del sentiero (stile S5, struttura «Sassi e isole»): una tappa = un'isola
@@ -95,8 +95,8 @@ export const ISOLE: Isola[] = [
 
 /** L'isola dipinta della tappa `n` (1, 2, …), o undefined se non c'è ancora. */
 export function isolaDellaTappa(n: number): Isola | undefined {
-  const quinto = SENTIERO[n * 5 - 1];
-  const storia = quinto?.storia;
+  const ultimo = livelliTappa(n).at(-1);
+  const storia = ultimo?.storia;
   return storia ? ISOLE.find((i) => i.storia === storia) : undefined;
 }
 
@@ -111,9 +111,9 @@ const NOMI_PER_STORIA: Record<string, string> = {
   ramanujan: "L'osservatorio",
 };
 
-/** Il nome della tappa `n`: quello dell'isola (o della storia) del suo 5° livello, se no quello del sentiero. */
+/** Il nome della tappa `n`: quello dell'isola (o della storia) del suo ultimo livello, se no quello del sentiero. */
 export function nomeDellaTappa(n: number): string {
-  const storia = SENTIERO[n * 5 - 1]?.storia;
+  const storia = livelliTappa(n).at(-1)?.storia;
   return isolaDellaTappa(n)?.nome ?? (storia ? NOMI_PER_STORIA[storia] : undefined) ?? nomeTappa(n);
 }
 

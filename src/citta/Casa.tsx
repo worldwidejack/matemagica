@@ -4,7 +4,7 @@ import { Suoni } from '@/ui/Suoni';
 import { suona } from '@/audio/sfx';
 import { useProfilo } from '@/profilo/store';
 import { livelloAperto, livelloCorrente } from '@/ui/progressi';
-import { SENTIERO, nomeTappa, type Livello } from '@/content/sentiero';
+import { SENTIERO, livelliTappa, nomeTappa, type Livello } from '@/content/sentiero';
 import { GIOCHI } from '@/games/registro';
 import { Freccia, Micio, Passero } from './Attori';
 
@@ -81,11 +81,11 @@ const nodi = [[22,82],[64,72],[80,48],[39,39],[25,15]];
 export function Mappa({ entra, indietro }: Viaggio) {
   const stelle = useProfilo(p=>p.stelleLivelli);
   const qui = livelloCorrente(stelle);
-  const aperta = Math.floor(qui / 5);
+  const aperta = SENTIERO[qui]!.tappa - 1;
   const [pagina, vai] = useState(aperta);
   const [scelta, scegli] = useState(qui);
   const giro = (p:number) => {
-    suona('tap'); vai(p); scegli(p === aperta ? qui : p * 5);
+    suona('tap'); vai(p); scegli(p === aperta ? qui : livelliTappa(p + 1)[0]!.numero - 1);
   };
   const livello = SENTIERO[scelta]!;
   return <div className="citta mappa">
@@ -104,7 +104,7 @@ export function Mappa({ entra, indietro }: Viaggio) {
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
         <path d="M22 82Q38 85 64 72C103 53 73 36 39 39C20 39 10 23 25 15" stroke="#fff3cd" opacity=".8" strokeWidth="1.2" strokeDasharray=".1 3" strokeLinecap="round" fill="none"/>
       </svg>
-      {SENTIERO.slice(pagina*5,pagina*5+5).map((l,i)=>{
+      {livelliTappa(pagina + 1).map((l,i)=>{
         const j = l.numero-1;
         const n = stelle[l.id] ?? 0;
         const chiuso = !livelloAperto(j,stelle);

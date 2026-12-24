@@ -50,7 +50,6 @@ type Stato<R> = {
 export function PuzzleShell<R, A>({
   game,
   bravura,
-  record,
   limiti,
   quesiti,
   etichetta,
@@ -180,15 +179,8 @@ export function PuzzleShell<R, A>({
     setFase('fine');
   };
 
-  // Legge 2 nei rompicapo fluidi: niente «Pronto» e niente «Avanti». Risolto, la
-  // soluzione si legge un attimo sopra il gioco e arriva il rompicapo dopo.
+  // Dopo il via, i rompicapo fluidi avanzano da soli fra le soluzioni.
   const nelLuogo = luogo !== undefined && !inPalestra;
-  const partito = useRef(false);
-  useEffect(() => {
-    if (!game.fluido || partito.current) return;
-    partito.current = true;
-    via();
-  }, [game.fluido, via]);
   const avantiRif = useRef(avanti);
   useEffect(() => {
     avantiRif.current = avanti;
@@ -231,15 +223,13 @@ export function PuzzleShell<R, A>({
   }
 
   if (fase === 'pronto' || !st) {
-    if (game.fluido) return null;
     return (
       <Pronto
         titolo={game.title}
-        hint={game.hint}
+        gioco={game.id}
+        nelViaggio={nelLuogo}
         etichetta={etichetta}
-        bravura={bravura}
-        record={record}
-        tipo="puzzle"
+        totale={totale}
         onVia={via}
         onEsci={() => onEsci(false)}
       />

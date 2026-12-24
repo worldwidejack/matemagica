@@ -2,6 +2,7 @@ import { memoria } from '@/profilo/memoria';
 import { CHIAVE_DOPPIO, riepilogo } from '@/notturno/salvataggi';
 import { useState } from 'react';
 import { suona } from '@/audio/sfx';
+import { SENTIERO } from '@/content/sentiero';
 import { STELLE } from '@/content/stelle';
 import { STORIE } from '@/content/storie';
 import { GIOCHI, ORDINE_GIOCHI } from '@/games/registro';
@@ -39,7 +40,7 @@ export function Profilo() {
     stelleLivelli: p.stelleLivelli,
   };
   const qui = livelloCorrente(p.stelleLivelli);
-  const capitolo = Math.floor(qui / 5) + 1;
+  const capitolo = SENTIERO[qui]!.tappa;
   const prese = MEDAGLIE.filter((m) => grado(m, dati) > 0).length;
 
   return (

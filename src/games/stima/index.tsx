@@ -65,7 +65,7 @@ export const stimaLampo: ArcadeGame<RoundStima, number> = {
   generate: genera,
   View: Vista,
   check: (r, i) => i === r.giusta,
-  timeFor: (r, d) => tempo(d, r),
+  timeFor: (r, d, n) => tempo(d, r, n),
   roundPerPartita: 8,
   fluido: true,
   reazione: (giusta) => (giusta ? 750 : 1300),

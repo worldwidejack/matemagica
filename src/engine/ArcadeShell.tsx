@@ -137,9 +137,9 @@ function punisci<R, A>(st: Stato<R, A>, campo: HTMLDivElement | null): void {
 export function ArcadeShell<R, A>({
   game,
   bravura,
-  record,
   limiti,
   quesiti,
+  precedenti = 0,
   etichetta,
   inPalestra,
   luogo,
@@ -181,35 +181,39 @@ export function ArcadeShell<R, A>({
       fermoDa: document.hidden ? ora : null,
     };
   }, [pulisci]);
+  // Stessa pausa per il pulsante e per una telefonata: congela anche la
+  // sequenza di Catena. Al ritorno il giocatore decide quando riprendere.
+  const [inPausa, mostraPausa] = useState(false);
+  const sospendi = useCallback(() => {
+    const t = timer.current;
+    if (!t || t.fermoDa !== null) return;
+    if (t.id !== null) window.clearTimeout(t.id);
+    t.id = null;
+    t.fermoDa = performance.now();
+    mostraPausa(true);
+  }, []);
+  const riprendi = () => {
+    const t = timer.current;
+    if (!t || t.fermoDa === null || document.hidden) return;
+    const ora = performance.now();
+    const pausa = ora - t.fermoDa;
+    t.scadenza += pausa;
+    t.fermoDa = null;
+    if (!s.current.locked) s.current.inizio += pausa;
+    t.id = window.setTimeout(t.azione, Math.max(0, t.scadenza - ora));
+    mostraPausa(false);
+  };
   useEffect(() => {
-    // Una telefonata non deve costare vite né far sparire i numeri della Catena.
-    let animazioni: Animation[] = [];
     const visibilita = () => {
-      const t = timer.current;
-      if (!t) return;
-      const ora = performance.now();
-      if (document.hidden && t.fermoDa === null) {
-        if (t.id !== null) window.clearTimeout(t.id);
-        t.id = null;
-        t.fermoDa = ora;
-        animazioni = campo.current?.getAnimations({ subtree: true }).filter((a) => a.playState === 'running') ?? [];
-        for (const a of animazioni) a.pause();
-      } else if (!document.hidden && t.fermoDa !== null) {
-        const pausa = ora - t.fermoDa;
-        t.scadenza += pausa;
-        t.fermoDa = null;
-        if (!s.current.locked) s.current.inizio += pausa; // stesso bonus rapidità
-        t.id = window.setTimeout(t.azione, Math.max(0, t.scadenza - ora));
-        for (const a of animazioni) if (a.playState === 'paused') a.play();
-        animazioni = [];
-      }
+      if (document.hidden) sospendi();
+      else if (timer.current?.fermoDa != null) mostraPausa(true);
     };
     document.addEventListener('visibilitychange', visibilita);
     return () => {
       document.removeEventListener('visibilitychange', visibilita);
       pulisci();
     };
-  }, [pulisci]);
+  }, [pulisci, sospendi]);
 
   const chiudi = useCallback(() => {
     pulisci();
@@ -247,19 +251,19 @@ export function ArcadeShell<R, A>({
     if (st.round === null) return;
     st.revealing = false;
     st.locked = false;
-    st.budget = game.timeFor(st.round, st.d);
+    st.budget = game.timeFor(st.round, st.d, precedenti);
     st.inizio = performance.now();
     st.colpo++;
     ridisegna();
     attendi(() => risposta.current(null), st.budget);
-  }, [attendi, game, ridisegna]);
+  }, [attendi, game, precedenti, ridisegna]);
 
   const nuovoRound = useCallback(() => {
     const st = s.current;
     if (st.roundGiocati >= totale || st.vite <= 0) return chiudi();
     st.d = difficoltaRound(seme, st.roundGiocati, totale, st.d);
     const precedente = st.round ?? undefined;
-    st.round = quesitoNuovo(() => game.generate(st.d, rng.current, precedente), visti.current);
+    st.round = quesitoNuovo(() => game.generate(st.d, rng.current, precedente, precedenti), visti.current);
     st.nRound++;
     st.given = null;
     st.correct = null;
@@ -274,12 +278,12 @@ export function ArcadeShell<R, A>({
     } else {
       avviaTimer();
     }
-  }, [attendi, game, chiudi, avviaTimer, ridisegna, seme, totale]);
+  }, [attendi, game, chiudi, avviaTimer, precedenti, ridisegna, seme, totale]);
 
   const rispondi = useCallback(
     (a: A | null) => {
       const st = s.current;
-      if (st.locked || st.round === null || st.fase !== 'gioco') return;
+      if (timer.current?.fermoDa != null || st.locked || st.round === null || st.fase !== 'gioco') return;
       pulisci();
       st.locked = true;
       const rapidita = a === null ? 0 : rapiditaOra(st);
@@ -308,14 +312,14 @@ export function ArcadeShell<R, A>({
 
   const onHit = useCallback(() => {
     const st = s.current;
-    if (st.locked || st.fase !== 'gioco') return;
+    if (timer.current?.fermoDa != null || st.locked || st.fase !== 'gioco') return;
     premia(st, rapiditaOra(st));
     ridisegna();
   }, [ridisegna]);
 
   const onMiss = useCallback(() => {
     const st = s.current;
-    if (st.locked || st.fase !== 'gioco') return;
+    if (timer.current?.fermoDa != null || st.locked || st.fase !== 'gioco') return;
     punisci(st, campo.current);
     ridisegna();
     if (st.vite <= 0) {
@@ -327,6 +331,7 @@ export function ArcadeShell<R, A>({
   const onAnswer = useCallback((a: A) => risposta.current(a), []);
 
   const via = useCallback(() => {
+    if (s.current.fase === 'gioco' || document.hidden) return;
     pulisci();
     setFine(null);
     s.current = statoIniziale<R, A>(bravura, limiti);
@@ -337,18 +342,6 @@ export function ArcadeShell<R, A>({
     nuovoRound();
   }, [bravura, limiti, nuovoRound, pulisci, seme]);
 
-  // Legge 2: nei giochi fluidi niente «Pronto», si entra e si gioca. Si parte al
-  // montaggio e si spegne allo smontaggio (in sviluppo React monta due volte: la
-  // seconda riparte pulita, se no il timer del primo quesito andava perso).
-  const viaRif = useRef(via);
-  useEffect(() => {
-    viaRif.current = via;
-  }, [via]);
-  useEffect(() => {
-    if (!game.fluido) return;
-    viaRif.current();
-    return pulisci;
-  }, [game.fluido, pulisci]);
   const nelLuogo = luogo !== undefined && !inPalestra;
 
   if (st.fase === 'fine' && fine && nelLuogo) {
@@ -381,15 +374,14 @@ export function ArcadeShell<R, A>({
   }
 
   if (st.fase === 'pronto') {
-    if (game.fluido) return null;
     return (
       <Pronto
         titolo={game.title}
-        hint={game.hint}
+        gioco={game.id}
+        nelViaggio={nelLuogo}
         etichetta={etichetta}
-        bravura={bravura}
-        record={record}
-        tipo="arcade"
+        totale={totale}
+        aTempo
         onVia={via}
         onEsci={() => onEsci(false)}
       />
@@ -401,7 +393,8 @@ export function ArcadeShell<R, A>({
   const View = game.View;
 
   return (
-    <div ref={campo} data-gioco={game.id} className="osservatorio relative flex min-h-full flex-col px-4">
+    <>
+    <div ref={campo} inert={inPausa} data-gioco={game.id} className="osservatorio relative flex min-h-full flex-col px-4">
       {/* Bagliore di sfondo: cresce col combo, il gioco "si scalda". */}
       <div
         className="pointer-events-none absolute inset-0 transition-opacity duration-500"
@@ -416,7 +409,7 @@ export function ArcadeShell<R, A>({
       )}
 
       <header className="relative flex items-center justify-between text-lg">
-        <button onClick={() => onEsci(false)} className="esci" aria-label="Esci">
+        <button onClick={() => { pulisci(); onEsci(false); }} className="esci" aria-label="Esci">
           <Icona nome="chiudi"/>
         </button>
         <div className="flex gap-1.5 text-2xl" aria-label={`${st.vite} vite`}>
@@ -434,11 +427,15 @@ export function ArcadeShell<R, A>({
             </span>
           ) : null}
         </div>
+        <button className="vi-ferma" onClick={sospendi} aria-label="Pausa">
+          <span aria-hidden />
+        </button>
         <Suoni />
       </header>
 
       <div className="relative mt-2 flex items-center justify-between text-sm font-bold text-panna-50">
-        <span className="battuta">{etichetta} · {Math.min(st.roundGiocati + (feedback ? 0 : 1), totale)} / {totale}
+        <span className="battuta" role="status">
+          {feedback && st.given === null ? 'Tempo scaduto' : etichetta} · {Math.min(st.roundGiocati + (feedback ? 0 : 1), totale)} / {totale}
         </span>
         {molt > 1 && (
           <span key={`molt-${molt}`} className="animate-pop rounded-full bg-oro-400 px-3 py-0.5 font-bold text-inchiostro">
@@ -494,5 +491,14 @@ export function ArcadeShell<R, A>({
           umore={st.colpoErrore===st.colpo?'sorpreso':st.colpoPunti===st.colpo?'felice':'attento'}/>
       </div>}
     </div>
+    {inPausa && (
+      <section className="vi-sosta" role="dialog" aria-modal="true" aria-label="In pausa">
+        <p>{etichetta} · {game.title}</p>
+        <h1>In pausa</h1>
+        <button className="vi-continua" onClick={riprendi}>Riprendi</button>
+        <button onClick={() => { pulisci(); onEsci(false); }}>Esci</button>
+      </section>
+    )}
+    </>
   );
 }

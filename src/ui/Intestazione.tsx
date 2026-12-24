@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { suona } from '@/audio/sfx';
-import { nomeTappa } from '@/content/sentiero';
+import { nomeTappa, SENTIERO } from '@/content/sentiero';
 import { OBIETTIVI, avanzamento, completata, giornataVuota, missioniDel } from '@/profilo/giornata';
 import { giornoLocale } from '@/profilo/progressione';
 import { useProfilo } from '@/profilo/store';
@@ -41,7 +41,7 @@ export function Intestazione({ onSfida }: { onSfida: () => void }) {
   const missioni = missioniDel(oggi);
   const fatte = missioni.filter((m) => completata(m, giornata)).length;
   const quota = Math.min(1, giornata.partite / obiettivo);
-  const tappa = Math.floor(livelloCorrente(stelleLivelli) / 5) + 1;
+  const tappa = SENTIERO[livelloCorrente(stelleLivelli)]!.tappa;
 
   return (
     <>

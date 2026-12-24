@@ -532,6 +532,9 @@
   }
 }
 @media (max-height: 635px) {
+  .osservatorio[data-gioco='bilancia'] main .grid > button {
+    padding-block: 6px;
+  }
   .osservatorio[data-gioco='bilancia'] main > div {
     gap: 4px;
   }
@@ -541,4 +544,45 @@
   .osservatorio[data-gioco='bilancia'] > main ~ div {
     margin-top: 3px;
   }
+}
+.vi-ferma {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.vi-ferma span {
+  width: 14px;
+  height: 17px;
+  border-inline: 5px solid var(--vi-milk);
+}
+.osservatorio[inert],
+.osservatorio[inert] * {
+  visibility: hidden !important;
+  animation-play-state: paused !important;
+}
+.vi-sosta {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: var(--vi-ink);
+  color: var(--vi-milk);
+  font: 800 17px var(--font-corpo);
+}
+.vi-sosta h1 {
+  font: 760 36px var(--vi-type);
+}
+.vi-sosta button {
+  min-height: 48px;
+  padding-inline: 40px;
+}
+.vi-continua {
+  background: var(--vi-gold);
+  color: var(--vi-ink);
+  border-radius: 32px;
 }

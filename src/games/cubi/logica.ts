@@ -218,7 +218,4 @@ function prova(d: number, rng: Rng, prima: string | undefined): RoundCubi | null
   return migliore;
 }
 
-/** 7 s più 0,35 s per cubo, al massimo 16 s. */
-export function tempo(r: RoundCubi): number {
-  return Math.min(16000, 7000 + 350 * r.totale);
-}
+export { tempoCubi as tempo } from '../../engine/tempi.ts';

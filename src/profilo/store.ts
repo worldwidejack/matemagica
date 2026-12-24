@@ -7,7 +7,7 @@ import type { GameId } from '@/engine/cartuccia';
 import type { Stelle } from '@/engine/regole';
 import { SALVA_FIAMMA_MAX, giornoLocale, livelloDa, streakDopoPartita, xpDaPartita, type Streak } from './progressione.ts';
 import { STAT_VUOTE, medaglieNuove, type DatiMedaglie, type MedagliaNuova, type Statistiche } from './medaglie.ts';
-import { SENTIERO } from '../content/sentiero.ts';
+import { livelliTappa, SENTIERO } from '../content/sentiero.ts';
 import { completata, giornataDopoPartita, giornataVuota, missioniDel, type Giornata, type Missione } from './giornata.ts';
 
 /**
@@ -74,7 +74,7 @@ export type RiepilogoPartita = {
   salvaVinto: boolean;
   /** Salva-fiamma consumati per tenere viva la fiamma (giorni saltati). */
   salvaUsati: number;
-  /** La tappa del sentiero appena completata (tutti e 5 i livelli con almeno una stella). */
+  /** La tappa del sentiero appena completata (tutti i livelli con almeno una stella). */
   tappaCompletata?: number;
 };
 
@@ -240,11 +240,11 @@ function datiMedaglie(p: Profilo): DatiMedaglie {
   };
 }
 
-/** La tappa di un livello appena aperto, se ora ha tutti e 5 i livelli con almeno una stella. */
+/** La tappa di un livello appena aperto, se ora ha tutti i livelli con almeno una stella. */
 function tappaFinita(livello: string, stelle: Record<string, Stelle>): number | undefined {
   const l = SENTIERO.find((x) => x.id === livello);
   if (!l) return undefined;
-  const tappa = SENTIERO.filter((x) => x.tappa === l.tappa);
+  const tappa = livelliTappa(l.tappa);
   return tappa.every((x) => (stelle[x.id] ?? 0) > 0) ? l.tappa : undefined;
 }
 

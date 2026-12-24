@@ -1,3 +1,4 @@
+import { passoCatena } from '../../engine/tempi.ts';
 import type { Rng } from '../../engine/caso.ts';
 import { intero, scegli } from '../../engine/caso.ts';
 
@@ -113,9 +114,8 @@ function risposte(x: number, primaUltimo: number, ultimo: Passo, giustaDopo: boo
   return mescola(rng, scegli(rng, rng() < 0.5 ? sopra : sotto));
 }
 
-export function genera(d: number, rng: Rng): RoundCatena {
+export function genera(d: number, rng: Rng, precedenti = 0): RoundCatena {
   const nPassi = Math.min(7, 3 + Math.floor(d / 2.5));
-  const msPasso = Math.round(Math.max(650, 1150 - 50 * d));
   for (let t = 0; t < 60; t++) {
     const inizio = intero(rng, d < 3 ? 2 : 5, d < 3 ? 12 : 30);
     const passi: Passo[] = [];
@@ -133,7 +133,7 @@ export function genera(d: number, rng: Rng): RoundCatena {
     const ultimo = passi[passi.length - 1]!;
     const dopo = risposte(x, primaUltimo, ultimo, true, rng);
     const prima = risposte(x, primaUltimo, ultimo, false, rng);
-    if (dopo && prima) return { inizio, passi, risultato: x, opzioni: rng() < 0.5 ? dopo : prima, msPasso };
+    if (dopo && prima) return { inizio, passi, risultato: x, opzioni: rng() < 0.5 ? dopo : prima, msPasso: passoCatena(passi, precedenti) };
   }
   // Riserva (non esce mai nelle misure): 7 → +5 → ×2 → −3 = 21, coppie 24/21 e 26/23.
   return {
@@ -145,7 +145,7 @@ export function genera(d: number, rng: Rng): RoundCatena {
     ],
     risultato: 21,
     opzioni: [26, 21, 23, 24],
-    msPasso,
+    msPasso: passoCatena([{ op: '×', v: 2 }], precedenti),
   };
 }
 

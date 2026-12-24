@@ -1,5 +1,5 @@
 import { isolaDellaTappa, nomeDellaTappa, type Isola, type Punto } from '@/content/isole';
-import { SENTIERO, TAPPE_TOTALI, type Livello } from '@/content/sentiero';
+import { SENTIERO, livelliTappa, TAPPE_TOTALI, type Livello } from '@/content/sentiero';
 import { rngConSeme } from '@/engine/caso';
 
 /**
@@ -117,7 +117,7 @@ function pezzoIsola(n: number, isola: Isola, y: number): PezzoIsola {
     nome: isola.nome,
     riquadro,
     monumento: dentro(isola.monumento),
-    livelli: SENTIERO.slice((n - 1) * 5, n * 5),
+    livelli: [...livelliTappa(n)],
     sassi: isola.sassi.map(dentro),
   };
 }
@@ -127,7 +127,7 @@ function pezzoCielo(n: number, y: number): PezzoCielo {
   const h = SOPRA + CIELO_ALTO + SOTTO;
   const rng = rngConSeme(n * 7919);
   const lato = rng() < 0.5 ? 1 : -1;
-  const sassi = Array.from({ length: 5 }, (_, k) => ({
+  const sassi = Array.from({ length: livelliTappa(n).length }, (_, k) => ({
     x: 50 + lato * (k % 2 === 0 ? -1 : 1) * (12 + rng() * 16),
     y: y + SOPRA + (0.82 - k * 0.18 + (rng() - 0.5) * 0.04) * CIELO_ALTO,
   }));
@@ -140,7 +140,7 @@ function pezzoCielo(n: number, y: number): PezzoCielo {
     cieloSopra: n,
     stelle: stelleDi(n * 104729, h),
     nome: nomeDellaTappa(n),
-    livelli: SENTIERO.slice((n - 1) * 5, n * 5),
+    livelli: [...livelliTappa(n)],
     sassi,
     nebbia: { cx: 30 + (n % 5) * 10, cy: 30 + (n % 3) * 18, ruota: -30 + (n % 7) * 9 },
   };

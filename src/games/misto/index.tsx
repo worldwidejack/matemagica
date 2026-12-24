@@ -1,3 +1,4 @@
+import { CAMBIO_GIOCO } from '@/engine/tempi';
 import type { FC } from 'react';
 import type { ArcadeGame, ArcadeViewProps, GameId } from '@/engine/cartuccia';
 import { scegli, type Rng } from '@/engine/caso';
@@ -26,8 +27,8 @@ type Pezzo = {
   reazione?: (giusta: boolean) => number;
 };
 
-function pezzo<R, A>(g: ArcadeGame<R, A>, d: number, rng: Rng): Pezzo {
-  const round = g.generate(d, rng);
+function pezzo<R, A>(g: ArcadeGame<R, A>, d: number, rng: Rng, n: number): Pezzo {
+  const round = g.generate(d, rng, undefined, n);
   return {
     gioco: g.id,
     titolo: g.title,
@@ -35,24 +36,24 @@ function pezzo<R, A>(g: ArcadeGame<R, A>, d: number, rng: Rng): Pezzo {
     // Sicuro: la vista riceve sempre il quesito generato dal suo stesso gioco.
     View: g.View as unknown as FC<ArcadeViewProps<unknown, unknown>>,
     check: (a) => g.check(round, a as A),
-    tempo: g.timeFor(round, d),
+    tempo: g.timeFor(round, d, n) + CAMBIO_GIOCO,
     rivelazione: g.revealFor?.(round) ?? 0,
     reazione: g.reazione ? (giusta) => g.reazione!(giusta, round) : undefined,
   };
 }
 
 function carta<R, A>(gioco: ArcadeGame<R, A>) {
-  return { id: gioco.id, pesca: (d: number, rng: Rng) => pezzo(gioco, d, rng) };
+  return { id: gioco.id, pesca: (d: number, rng: Rng, n: number) => pezzo(gioco, d, rng, n) };
 }
 
 /** Cinque giochi a un tocco solo: conti e figure si alternano. */
 const MAZZO = [carta(piuGrande), carta(stimaLampo), carta(catena), carta(quantiCubi), carta(chiCopre)];
 
-function genera(d: number, rng: Rng, precedente?: Pezzo): Pezzo {
+function genera(d: number, rng: Rng, precedente?: Pezzo, n = 0): Pezzo {
   // Nessuna memoria fra due partite. Anche se si rigenera un doppione,
   // il gioco da escludere è sempre quello mostrato per ultimo.
   const gioco = scegli(rng, MAZZO.filter((g) => g.id !== precedente?.gioco));
-  return gioco.pesca(d, rng);
+  return gioco.pesca(d, rng, n);
 }
 
 function Vista(props: ArcadeViewProps<Pezzo, unknown>) {

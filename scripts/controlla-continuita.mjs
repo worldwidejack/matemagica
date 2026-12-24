@@ -81,13 +81,62 @@ async function bersaglio(p) {
   assert.fail('Bersaglio irraggiungibile');
 }
 
+async function spazio(p) {
+  const fig = p.locator('button[aria-label^="Figura "]');
+  const aree = await fig.evaluateAll((bottoni) => bottoni.map((b) => {
+    const punti = Array.from(b.querySelector('polygon').points);
+    return Math.abs(punti.reduce((a, q, i) => {
+      const r = punti[(i + 1) % punti.length];
+      return a + q.x * r.y - r.x * q.y;
+    }, 0)) / 2;
+  }));
+  assert(aree.length === 2 && aree[0] !== aree[1]);
+  await fig.nth(aree[0] > aree[1] ? 0 : 1).tap();
+}
+
+async function cubi(p) {
+  // Procedendo dal fondo lungo ogni diagonale, ogni cima è un passo
+  // più avanti della precedente. La distanza dalla base ne dà l'altezza.
+  const totale = await p.getByLabel('Una pila di cubetti').evaluate((svg) => {
+    const [base, ...facce] = svg.querySelectorAll('polygon');
+    const origine = base.points[0];
+    const cime = facce.filter((f) => f.points[0].x !== f.points[3].x && f.points[1].x !== f.points[2].x);
+    const dx = cime[0].points[0].x - cime[0].points[1].x;
+    const dy = cime[0].points[0].y - cime[0].points[1].y;
+    const viste = new Map();
+    return cime.reduce((somma, cima) => {
+      const q = cima.points[1];
+      const a = Math.round((q.x - origine.x) / dx);
+      const b = Math.round((q.y - origine.y) / dy);
+      const i = viste.get(a) ?? 0;
+      viste.set(a, i + 1);
+      return somma + (Math.abs(a) + 2 * i - b) / 2;
+    }, 0);
+  });
+  await tasto(p, totale + ' cubi').tap();
+}
+
+async function specchio(p) {
+  const { posto, riflessa } = await import('../src/games/specchio/logica.ts');
+  const { griglia, figura } = await p.locator('[data-gioco="specchio"] main .grid').evaluate((g) => {
+    const linea = g.parentElement.querySelector('line');
+    const asse = !linea ? 'centro' : linea.getAttribute('x1') === '50%' ? 'verticale'
+      : linea.getAttribute('y1') === '50%' ? 'orizzontale' : 'diagonale';
+    const colonne = getComputedStyle(g).gridTemplateColumns.split(' ').length;
+    const figura = [...g.children].flatMap((q, i) => q.classList.contains('bg-turchese-300') ? [i] : []);
+    return { griglia: { colonne, righe: g.children.length / colonne, asse }, figura };
+  });
+  assert(figura.length);
+  for (const i of figura) await tasto(p, posto(griglia, riflessa(griglia, i))).tap();
+}
+
 export async function giocaLivello(p, numero, provaErrore = false) {
+  const gioco = await p.locator('[data-intro]').getAttribute('data-intro');
+  await tasto(p, 'Inizia').tap();
   if (numero === 1) await sulFilo(p, provaErrore);
   else {
-    // Percorso del 24/12: L2 è «Chi copre di più?» e L4 «Quanti cubi?», che non hanno ancora
-    // un robot; quello della Bilancia (L40) va riscritto: ora si digita il numero.
-    const rispondi = { 3: maggiore, 5: bersaglio, 40: bilancia }[numero];
-    assert(rispondi, `Manca il robot per il livello ${numero}: il percorso è cambiato il 24/12`);
+    const rispondi = { spazio, 'piu-grande': maggiore, cubi, bersaglio, bilancia, specchio }[gioco];
+    assert(rispondi, `Manca il robot per il livello ${numero}`);
     for (let i = 1; i <= 30; i++) {
       const indicatore = p
         .locator('.battuta')
@@ -101,20 +150,20 @@ export async function giocaLivello(p, numero, provaErrore = false) {
   }
   await p.waitForFunction(
     (id) => JSON.parse(localStorage.getItem('matemagica-profilo'))?.state.stelleLivelli[id] > 0,
-    'L' + numero,
+    SENTIERO[numero - 1].id,
     attesa,
   );
   const s = await stato(p);
-  console.log('L' + numero, s.stelleLivelli['L' + numero] + ' stelle', s.xp + ' XP');
+  console.log('L' + numero, s.stelleLivelli[SENTIERO[numero - 1].id] + ' stelle', s.xp + ' XP');
 }
 
-// L40. Dal contenuto dei piatti ricostruiamo le equazioni, poi usiamo i pesi e il fermo.
+// L40. Dal contenuto dei piatti ricostruiamo le equazioni, poi usiamo il tastierino.
 async function bilancia(p) {
-  const { FORME, scriviNumero, valoriPossibili } = await import('../src/games/bilancia/logica.ts');
+  const { FORME, valoriPossibili } = await import('../src/games/bilancia/logica.ts');
   const vista = p.locator('[data-gioco="bilancia"] main');
-  const domanda = await vista.getByText('quanto pesa?', { exact: true }).locator('..').textContent();
+  const domanda = await vista.getByText(/Quanto pesa/).textContent();
   const forma = FORME.findIndex((n) => domanda.includes(n));
-  const righe = vista.locator('div > p:first-child + div > div > div:first-child');
+  const righe = vista.locator(':scope > div > p + div > div > div:first-child');
   const piatto = (s) => ({
     forme: FORME.map((f) => s.split(f).length - 1),
     peso: Number(s.match(/\d+/)?.[0] ?? 0),
@@ -124,21 +173,9 @@ async function bilancia(p) {
   const risposte = valoriPossibili(bilance, FORME.length, forma, -15, 15);
   assert.equal(risposte.size, 1, JSON.stringify(pesi));
   const [numero] = risposte;
-  let resto = Math.abs(numero);
-  for (const n of [10, 5, 2, 1])
-    while (resto >= n) {
-      await tasto(p, 'Peso ' + scriviNumero(Math.sign(numero) * n)).tap();
-      resto -= n;
-    }
-  const fermo = tasto(p, 'Sfila il fermo per provare');
-  await fermo.scrollIntoViewIfNeeded();
-  const b = await fermo.boundingBox();
-  const { x, width } = await fermo.locator('..').boundingBox();
-  const y = b.y + b.height / 2;
-  await p.mouse.move(b.x + b.width / 2, y);
-  await p.mouse.down();
-  await p.mouse.move(x + width - 6, y, { steps: 10 });
-  await p.mouse.up();
+  if (numero < 0) await tasto(p, 'Cambia segno').tap();
+  for (const cifra of String(Math.abs(numero))) await tasto(p, cifra).tap();
+  await tasto(p, 'OK').tap();
 }
 
 const profilo = 'matemagica-profilo';
@@ -255,6 +292,7 @@ async function capitolo(p, url) {
     .getByRole('button', { name: /Numero bersaglio/i })
     .first()
     .tap();
+  await tasto(p, 'Inizia').tap();
   await p.locator('[data-pianeta]').first().waitFor(attesa);
   await tasto(p, 'Esci').tap();
   await p.getByText('Sala giochi', { exact: true }).first().waitFor(attesa);
@@ -263,6 +301,10 @@ async function capitolo(p, url) {
   for (let n = 1; n <= 5; n++) {
     await gioca(p, n).tap();
     await giocaLivello(p, n, n === 1);
+    if (process.env.CATTURE_TEST) {
+      await p.waitForTimeout(1100);
+      await p.screenshot({scale: 'css', path: process.env.CATTURE_TEST + '/L' + n + '-vittoria.png'});
+    }
     if (n === 1) {
       await p.getByText('3 + 4 = 7', { exact: true }).waitFor(attesa);
       await tasto(p, 'Suona la stella 7').tap();
@@ -270,6 +312,9 @@ async function capitolo(p, url) {
     if (n === 5) await tasto(p, 'Nuova carta').waitFor(attesa);
     if (n === 2) {
       await p.locator('.vi-esito .vi-gioca').tap();
+      await p.locator('[data-intro="piu-grande"]').waitFor(attesa);
+      assert.equal(await p.locator('.animate-timer').count(), 0);
+      await tasto(p, 'Inizia').tap();
       await p.locator('[data-gioco="piu-grande"]').waitFor(attesa);
       await tasto(p, 'Esci').tap();
     } else if (n === 5) await p.locator('.vi-esito .vi-gioca').tap();
@@ -311,6 +356,32 @@ async function finale(p, url) {
   console.log('Ramanujan, primo livello delle costellazioni, ritorno');
 }
 
+async function orsa(p, url) {
+  await p.goto(url);
+  await aCasa(p, 44);
+  await gioca(p, 44).tap();
+  assert.equal(await p.evaluate(() => history.state.mm2.livello), 'L45');
+  const gioco = await p.locator('[data-intro]').getAttribute('data-intro');
+  // La pesca storica varia tra motori JS. Non imporre il gioco di Node ad altri browser.
+  if (!['specchio', 'cubi'].includes(gioco)) {
+    console.log('Nuovo 44 su questo motore:', gioco, '· verificato solo ingresso');
+    return;
+  }
+  await giocaLivello(p, 44);
+  const s = await stato(p);
+  assert.equal(s.carte.length, 9);
+  assert(s.carte.includes('stella-orsa-maggiore'));
+  assert.equal(s.stelleLivelli.L44, 2);
+  assert.equal(s.stelleLivelli.L45, 3);
+  assert.equal((await p.locator('.vi-esito [data-capitolo="9"]').getAttribute('data-passi')), '4');
+  await tasto(p, 'Nuova carta').waitFor();
+  await p.locator('.vi-esito .vi-gioca').tap();
+  await aCasa(p, 45);
+  await p.reload();
+  await aCasa(p, 45);
+  console.log(gioco, '· vecchie stelle intatte, Orsa completata, ingresso in Cassiopea.');
+}
+
 async function avvia() {
   const { chromium, webkit, devices } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
   const url = new URL(process.argv[2]);
@@ -349,6 +420,11 @@ async function avvia() {
     if (!breve) {
       await prova({}, capitolo);
       await prova(conProgresso(dati, 39), finale);
+      const vecchio = conProgresso(dati, 43);
+      const v6 = JSON.parse(vecchio[profilo]);
+      v6.state.stelleLivelli.L44 = 2;
+      vecchio[profilo] = vecchio[profilo + '-copia'] = JSON.stringify(v6);
+      await prova(vecchio, orsa);
     }
   } finally {
     await browser.close();

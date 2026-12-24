@@ -1,3 +1,4 @@
+import { tempoCatena } from '@/engine/tempi';
 import { useRef, useState, type PointerEvent as PE } from 'react';
 import type { ArcadeGame, ArcadeViewProps } from '@/engine/cartuccia';
 import { menoMovimento } from '@/anim/orologio';
@@ -71,7 +72,8 @@ function Vista({ round, onAnswer, locked, revealing, given, correct }: ArcadeVie
     if (!presa || presa.pid !== e.pointerId) return;
     const p = presa;
     setPresa(null);
-    if (!posizione(p).vicino) return; // lontano dal gancio: l'anello torna al suo posto
+    const tocco = Math.hypot(e.clientX - p.ox, e.clientY - p.oy) <= 12;
+    if (locked || dato.current || (!tocco && !posizione(p).vicino)) return;
     dato.current = true;
     setAgganciato({ v: p.v, dx: p.hook.x - p.home.x, dy: p.hook.y - p.home.y });
     onAnswer(p.v);
@@ -105,7 +107,7 @@ function Vista({ round, onAnswer, locked, revealing, given, correct }: ArcadeVie
             {round.inizio} {round.passi.map((p) => ` → ${testoPasso(p)}`).join('')} = <b className="text-oro-400">{round.risultato}</b>
           </p>
         ) : (
-          <p className="text-center text-2xl">Aggancia il risultato</p>
+          <p className="text-center text-2xl">Tocca il risultato</p>
         )}
       </div>
 
@@ -170,6 +172,16 @@ function Vista({ round, onAnswer, locked, revealing, given, correct }: ArcadeVie
               style={{ zIndex: sposta ? 40 : undefined }}
             >
               <div
+                role="button"
+                aria-disabled={locked}
+                tabIndex={locked ? -1 : 0}
+                onKeyDown={(e) => {
+                  if (!locked && !dato.current && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    dato.current = true;
+                    onAnswer(o);
+                  }
+                }}
                 onPointerDown={giu(i, o)}
                 onPointerMove={muovi}
                 onPointerUp={su}
@@ -214,11 +226,11 @@ export const catena: ArcadeGame<RoundCatena, number> = {
   id: 'catena',
   mode: 'arcade',
   title: 'Catena',
-  hint: 'Le operazioni passano una alla volta: tieni il conto a mente e aggancia il risultato.',
-  generate: genera,
+  hint: 'Le operazioni passano una alla volta: tieni il conto a mente e tocca il risultato.',
+  generate: (d, rng, _, n) => genera(d, rng, n),
   View: Vista,
   check: (r, a) => a === r.risultato,
-  timeFor: () => 4500,
+  timeFor: tempoCatena,
   revealFor: rivelazione,
   roundPerPartita: 5,
   fluido: true,

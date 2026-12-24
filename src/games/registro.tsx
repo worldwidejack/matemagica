@@ -30,7 +30,7 @@ export type VoceGioco = {
   titolo: string;
   icona: string;
   tipo: 'arcade' | 'rompicapo';
-  /** «Oltre la porta»: si gioca col gesto e senza fermate; niente scheda di spiegazione prima. */
+  /** Passaggio diretto fra i quesiti della stessa partita. */
   fluido?: boolean;
   Play: FC<PlayProps>;
 };

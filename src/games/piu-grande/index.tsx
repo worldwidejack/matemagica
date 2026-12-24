@@ -145,7 +145,7 @@ export const piuGrande: ArcadeGame<RoundPiuGrande, Lato> = {
   generate: genera,
   View: Vista,
   check: giusta,
-  timeFor: (round, d) => tempo(d, round),
+  timeFor: (round, d, n) => tempo(d, round, n),
   roundPerPartita: 8,
   fluido: true,
   reazione: (giusta) => (giusta ? 750 : 1300),

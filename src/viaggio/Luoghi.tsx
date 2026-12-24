@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { livelliTappa } from '@/content/sentiero';
 import { Micio, Passero } from '@/citta/Attori';
 import { campana, suona } from '@/audio/sfx';
 import { primoAccordo } from './partitura';
@@ -369,8 +370,9 @@ function Osservatorio({ k }: { k: number }) {
 
 const tappe = [Archi, Tartaruga, Sole, Giardino, Orologio, Leva, Osservatorio];
 function Bis({ k, n }: { k: number; n: number }) {
-  const punti = conta(6).map(
-    (i) => [48 + i * 55, 224 + Math.round((148 * (1 + Math.sin((n * 17 + i * 29) * 0.3))) / 2)] as const,
+  const prove = livelliTappa(n).length;
+  const punti = conta(prove + 1).map(
+    (i) => [48 + i * 275 / prove, 224 + Math.round((148 * (1 + Math.sin((n * 17 + i * 29) * 0.3))) / 2)] as const,
   );
   return (
     <>
@@ -395,7 +397,9 @@ function Bis({ k, n }: { k: number; n: number }) {
 }
 export function Luogo({ n, k, nuovo, entra }: { n: number; k: number; nuovo: boolean; entra?: () => void }) {
   const Vista = tappe[n - 2];
-  const x = 61 + 50 * k;
+  const prove = livelliTappa(n).length;
+  const passo = 250 / prove;
+  const x = 61 + passo * k;
   return (
     <>
       <g className={nuovo ? 'vi-sorge' : ''} style={centro(188, 310)}>
@@ -411,8 +415,8 @@ export function Luogo({ n, k, nuovo, entra }: { n: number; k: number; nuovo: boo
       {conta(k).map((i) => (
         <Stella
           key={i}
-          x={61 + 50 * i}
-          y={510 + 0.34 * (61 + 50 * i) - 0.001 * (61 + 50 * i) ** 2}
+          x={61 + passo * i}
+          y={510 + 0.34 * (61 + passo * i) - 0.001 * (61 + passo * i) ** 2}
           c={oro}
           r={6}
         />
@@ -426,7 +430,7 @@ export function Luogo({ n, k, nuovo, entra }: { n: number; k: number; nuovo: boo
           <path d="M-58 -5L52 -10L20 26L-28 18Z" fill={viola} />
           <path d="M-63 -7L57 -12L34 -1L-56 2Z" fill={rosso} />
           <svg x="-55" y="-109" width="110" height="102" overflow="visible">
-            <Micio inGiro sguardo={k > 2 ? -1 : 1} posa={k === 5 ? 'evviva' : nuovo ? 'complice' : 'riposo'} />
+            <Micio inGiro sguardo={k > 2 ? -1 : 1} posa={k === prove ? 'evviva' : nuovo ? 'complice' : 'riposo'} />
           </svg>
           <rect x="-55" y="-110" width="109" height="129" fill="transparent" />
         </g>

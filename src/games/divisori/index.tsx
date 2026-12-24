@@ -169,7 +169,7 @@ export const dueDivisori: ArcadeGame<RoundDivisori, Spacco> = {
   generate: genera,
   View: Vista,
   check: giusta,
-  timeFor: (r, d) => tempo(d, r),
+  timeFor: (r, d, n) => tempo(d, r, n),
   roundPerPartita: 6,
   fluido: true,
   reazione: (ok) => (ok ? 950 : 1700),

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { GattoVivo } from '@/anim/Attore';
 import { ascolta, menoMovimento } from '@/anim/orologio';
-import { SENTIERO, SENTIERO_BASE, nomeTappa, type Livello } from '@/content/sentiero';
+import { SENTIERO, livelliTappa, SENTIERO_BASE, nomeTappa, type Livello } from '@/content/sentiero';
 import type { Stelle } from '@/engine/regole';
 import { useProfilo } from '@/profilo/store';
 import { Bottone } from './kit';
@@ -84,7 +84,7 @@ export function SentieroPaese({
   const finito = prossimo >= livelli.length;
   const sfidaFatta = useProfilo(p => p.sfide[giornoLocale(new Date())]);
   const rifScorri = useRef<HTMLDivElement>(null);
-  const [daSbocciare] = useState(() => appenaFatto ?? new URLSearchParams(location.search).get('cammino') ?? undefined);
+  const [daSbocciare] = useState(() => appenaFatto ?? SENTIERO[Number(new URLSearchParams(location.search).get('cammino')?.replace(/^L/, '')) - 1]?.id);
   // Completato un livello: fiore → il gatto cammina fino al sasso dopo (la camera lo segue) → la nebbia si ritira.
   const [cammino] = useState<{ da: number; a: number } | null>(() => {
     const da = daSbocciare ? SENTIERO.slice(0, 40).findIndex((l) => l.id === daSbocciare) : -1;
@@ -248,12 +248,13 @@ export function SentieroPaese({
   const partenza = cammino ? gattoDi(cammino.da) : null;
   const attuale = SENTIERO[prossimo]!;
   const tappa = attuale.tappa;
-  const prima = (tappa - 1) * 5;
+  const livelliQui = livelliTappa(tappa);
+  const prima = livelliQui[0]!.numero - 1;
   const carta = SENTIERO.find(l => l.id === daSbocciare)?.storia;
   const album = useProfilo(p => p.carte);
   const ultima = (stelle[attuale.id] ?? 0) > 0;
   const titolo = finito ? (ultima ? 'Tutte le stelle!' : 'Oltre il paese') : corrente === 0 ? 'Il primo fiore' : GIOCHI[attuale.gioco].titolo;
-  const invito = finito ? nomeTappa(tappa) + ' · ' + (prossimo - prima + 1) + '/5' : 'Tappa ' + tappa + ' di 8  ·  Livello ' + attuale.numero + ' di 40';
+  const invito = finito ? nomeTappa(tappa) + ' · ' + (prossimo - prima + 1) + '/' + livelliQui.length : 'Tappa ' + tappa + ' di 8  ·  Livello ' + attuale.numero + ' di 40';
 
   return (
     <section className="viaggio">
@@ -261,7 +262,7 @@ export function SentieroPaese({
         <p className="occhiello">{invito}</p>
         <h1>{titolo}</h1>
         <div className="stelle-tappa" aria-label="Progressi della tappa">
-          {SENTIERO.slice(prima, prima + 5).map((l, k) =>
+          {livelliQui.map((l, k) =>
             <span key={l.id} className={stelle[l.id] ? 'presa' : prossimo === prima + k ? 'qui' : ''}>
               {stelle[l.id] ? '★' : '✦'}
             </span>

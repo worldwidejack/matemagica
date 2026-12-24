@@ -272,8 +272,4 @@ export function testoArea(area: number): string {
   return Number.isInteger(area) ? String(area) : `${Math.floor(area)}½`;
 }
 
-/** Da 6 a 10 secondi; mezzo secondo in più se c'è un lato obliquo da ricomporre. */
-export function tempo(round: RoundSpazio, d: number): number {
-  const obliqua = round.figure.some((f) => f.famiglia !== 'rettangolo' && f.famiglia !== 'ortogonale');
-  return Math.min(10000, Math.round(6000 + 350 * d) + (obliqua ? 500 : 0));
-}
+export { tempoSpazio as tempo } from '../../engine/tempi.ts';

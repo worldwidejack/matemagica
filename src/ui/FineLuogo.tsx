@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { GIOCHI } from '@/games/registro';
-import { SENTIERO } from '@/content/sentiero';
+import { SENTIERO, livelliTappa } from '@/content/sentiero';
 import { StoriaSchermo } from './Schede';
 import type { FinePartita } from '@/engine/partita';
 import type { RiepilogoPartita } from '@/profilo/store';
@@ -39,9 +39,10 @@ export function FineLuogo({
   const storia = livello.storia;
   const presa = useProfilo((p) => !!storia && p.carte.includes(storia));
   const dopo = SENTIERO[luogo + 1];
-  const passo = 1 + (luogo % 5);
-  const tappaAttuale = useProfilo((p) => Math.floor(livelloCorrente(p.stelleLivelli) / 5));
-  const prossimoCapitolo = passo === 5 && dopo && tappaAttuale === capitolo;
+  const passo = livelliTappa(capitolo).indexOf(livello) + 1;
+  const ultima = dopo?.tappa !== capitolo;
+  const tappaAttuale = useProfilo((p) => SENTIERO[livelloCorrente(p.stelleLivelli)]!.tappa);
+  const prossimoCapitolo = ultima && dopo && tappaAttuale === dopo.tappa;
   const vinto = stelle > 0 && !allenamento;
   const finale = luogo === 39 && vinto;
   const primo = primoAccordo();
@@ -85,7 +86,7 @@ export function FineLuogo({
             <Icona nome="chiudi" />
           </button>
           <small>
-            {allenamento ? 'Sala giochi' : finale ? 'Finale' : 'Livello ' + livello.numero} <b>✦</b>{' '}
+            {allenamento ? 'Sala giochi' : finale ? 'Finale' : 'Livello ' + livello.numero + (vinto ? ' superato' : '')} <b>✦</b>{' '}
             {fine.punteggio} punti
           </small>
           <Suoni />
@@ -112,8 +113,8 @@ export function FineLuogo({
           <Azione
             sopra={
               vinto
-                ? passo !== 5
-                  ? 'Gioca · Livello ' + (luogo + 2)
+                ? !ultima
+                  ? 'Prossimo · Livello ' + dopo.numero
                   : !prossimoCapitolo
                     ? 'Capitolo completo'
                     : finale || capitolo > 8
@@ -125,7 +126,7 @@ export function FineLuogo({
             }
             testo={
               vinto
-                ? passo === 5
+                ? ultima
                   ? prossimoCapitolo
                     ? titolo(capitolo + 1)
                     : 'Torna al viaggio'
@@ -137,7 +138,7 @@ export function FineLuogo({
             scegli={vinto ? onEsci : onAncora}
           />
           <div className="vi-nav">
-            {vinto && passo !== 5 && (
+            {vinto && !ultima && (
               <button onClick={onCasa}>
                 <Icona nome="mappa" />
                 Viaggio
